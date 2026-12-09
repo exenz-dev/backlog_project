@@ -9,11 +9,13 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/catalog_search_result.dart';
+import '../domain/catalog_sort_option.dart';
 import '../domain/game.dart';
 import '../domain/platform_filter.dart';
 import 'catalog_providers.dart';
 import 'game_cover_image.dart';
 import 'igdb_attribution_footer.dart';
+import 'search_results_skeleton.dart';
 
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key});
@@ -24,17 +26,67 @@ class SearchScreen extends ConsumerStatefulWidget {
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+  bool _showRecentSearches = false;
 
   @override
   void initState() {
     super.initState();
     _searchController.text = ref.read(catalogSearchControllerProvider).query;
+    _searchFocusNode.addListener(_handleFocusChange);
   }
 
   @override
   void dispose() {
+    _searchFocusNode.removeListener(_handleFocusChange);
+    _searchFocusNode.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _handleFocusChange() {
+    if (!mounted) {
+      return;
+    }
+    if (_searchFocusNode.hasFocus) {
+      final history = ref.read(searchHistoryProvider);
+      if (history.isNotEmpty) {
+        setState(() {
+          _showRecentSearches = true;
+        });
+      }
+    } else if (_showRecentSearches) {
+      setState(() {
+        _showRecentSearches = false;
+      });
+    }
+  }
+
+  void _onQueryChanged(String value) {
+    if (_showRecentSearches) {
+      setState(() {
+        _showRecentSearches = false;
+      });
+    }
+    ref.read(catalogSearchControllerProvider.notifier).updateQuery(value);
+  }
+
+  void _onQuerySubmitted(String value) {
+    setState(() {
+      _showRecentSearches = false;
+    });
+    _searchFocusNode.unfocus();
+    ref.read(catalogSearchControllerProvider.notifier).submitQuery(value);
+  }
+
+  void _onSelectRecentQuery(String query) {
+    setState(() {
+      _showRecentSearches = false;
+    });
+    _searchController.text = query;
+    _searchController.selection = TextSelection.collapsed(offset: query.length);
+    _searchFocusNode.unfocus();
+    ref.read(catalogSearchControllerProvider.notifier).submitQuery(query);
   }
 
   String _labelForPlatform(
@@ -54,7 +106,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final searchState = ref.watch(catalogSearchControllerProvider);
+    final history = ref.watch(searchHistoryProvider);
     final controller = ref.read(catalogSearchControllerProvider.notifier);
+
+    final showingHistory = _showRecentSearches && history.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.searchTitle)),
@@ -65,14 +120,22 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               spacing.md,
               spacing.sm,
               spacing.md,
-              spacing.xs,
+              spacing.sm,
             ),
             child: TextField(
               key: const ValueKey<String>('catalog-search-field'),
               controller: _searchController,
+              focusNode: _searchFocusNode,
               textInputAction: TextInputAction.search,
-              onChanged: controller.updateQuery,
-              onSubmitted: controller.submitQuery,
+              onTap: () {
+                if (history.isNotEmpty && !_showRecentSearches) {
+                  setState(() {
+                    _showRecentSearches = true;
+                  });
+                }
+              },
+              onChanged: _onQueryChanged,
+              onSubmitted: _onQuerySubmitted,
               decoration: InputDecoration(
                 hintText: l10n.searchHint,
                 prefixIcon: const Icon(Icons.search_outlined),
@@ -84,38 +147,71 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         onPressed: () {
                           _searchController.clear();
                           controller.clearQuery();
+                          if (history.isNotEmpty && _searchFocusNode.hasFocus) {
+                            setState(() {
+                              _showRecentSearches = true;
+                            });
+                          }
                         },
                       )
                     : null,
               ),
             ),
           ),
-          SizedBox(
-            height: spacing.xl + spacing.md,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: spacing.md),
-              itemCount: CatalogPlatformFilter.values.length,
-              separatorBuilder: (BuildContext _, int _) =>
-                  SizedBox(width: spacing.sm),
-              itemBuilder: (BuildContext context, int index) {
-                final filter = CatalogPlatformFilter.values[index];
-                final selected = searchState.selectedPlatforms.contains(filter);
-                return FilterChip(
-                  key: ValueKey<String>('platform-chip-${filter.apiKey}'),
-                  label: Text(_labelForPlatform(filter, l10n)),
-                  selected: selected,
-                  onSelected: (_) => controller.togglePlatform(filter),
-                );
-              },
+          Padding(
+            padding: EdgeInsets.only(bottom: spacing.sm + spacing.xs),
+            child: SizedBox(
+              height: spacing.xl + spacing.sm,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: spacing.md),
+                itemCount: CatalogPlatformFilter.values.length,
+                separatorBuilder: (BuildContext _, int _) =>
+                    SizedBox(width: spacing.sm),
+                itemBuilder: (BuildContext context, int index) {
+                  final filter = CatalogPlatformFilter.values[index];
+                  final selected = searchState.selectedPlatforms.contains(
+                    filter,
+                  );
+                  return FilterChip(
+                    key: ValueKey<String>('platform-chip-${filter.apiKey}'),
+                    label: Text(_labelForPlatform(filter, l10n)),
+                    selected: selected,
+                    onSelected: (_) {
+                      if (_showRecentSearches) {
+                        setState(() {
+                          _showRecentSearches = false;
+                        });
+                      }
+                      controller.togglePlatform(filter);
+                    },
+                  );
+                },
+              ),
             ),
           ),
           const Divider(),
           Expanded(
-            child: _SearchBody(
-              searchState: searchState,
-              onRetry: controller.retry,
-            ),
+            child: showingHistory
+                ? _RecentSearchesList(
+                    history: history,
+                    onSelect: _onSelectRecentQuery,
+                    onRemove: (String query) =>
+                        ref.read(searchHistoryProvider.notifier).remove(query),
+                    onClearAll: () {
+                      setState(() {
+                        _showRecentSearches = false;
+                      });
+                      ref.read(searchHistoryProvider.notifier).clear();
+                    },
+                  )
+                : _SearchBody(
+                    searchState: searchState,
+                    onRetry: controller.retry,
+                    onClearFilters: controller.clearPlatforms,
+                    onSortChanged: controller.setSortOption,
+                    onLoadMore: controller.loadMore,
+                  ),
           ),
         ],
       ),
@@ -123,11 +219,87 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   }
 }
 
+class _RecentSearchesList extends StatelessWidget {
+  const _RecentSearchesList({
+    required this.history,
+    required this.onSelect,
+    required this.onRemove,
+    required this.onClearAll,
+  });
+
+  final List<String> history;
+  final ValueChanged<String> onSelect;
+  final ValueChanged<String> onRemove;
+  final VoidCallback onClearAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+
+    return ListView(
+      key: const ValueKey<String>('recent-searches-list'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.symmetric(vertical: spacing.sm),
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: spacing.md,
+            vertical: spacing.xs,
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.searchRecentTitle,
+                    style: context.textTheme.titleSmall?.copyWith(
+                      color: context.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey<String>('clear-search-history-button'),
+                onPressed: onClearAll,
+                child: Text(l10n.searchClearHistory),
+              ),
+            ],
+          ),
+        ),
+        for (final entry in history)
+          ListTile(
+            key: ValueKey<String>('recent-search-item-$entry'),
+            leading: const Icon(Icons.history),
+            title: Text(entry, maxLines: 1, overflow: TextOverflow.ellipsis),
+            trailing: IconButton(
+              key: ValueKey<String>('recent-search-remove-$entry'),
+              tooltip: l10n.searchRemoveRecentTooltip,
+              icon: const Icon(Icons.close),
+              onPressed: () => onRemove(entry),
+            ),
+            onTap: () => onSelect(entry),
+          ),
+      ],
+    );
+  }
+}
+
 class _SearchBody extends StatelessWidget {
-  const _SearchBody({required this.searchState, required this.onRetry});
+  const _SearchBody({
+    required this.searchState,
+    required this.onRetry,
+    required this.onClearFilters,
+    required this.onSortChanged,
+    required this.onLoadMore,
+  });
 
   final CatalogSearchState searchState;
   final VoidCallback onRetry;
+  final VoidCallback onClearFilters;
+  final ValueChanged<CatalogSortOption> onSortChanged;
+  final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +322,7 @@ class _SearchBody extends StatelessWidget {
     }
 
     return searchState.results.when(
-      loading: () => const LoadingStateView(),
+      loading: () => const SearchResultsSkeleton(),
       error: (Object error, StackTrace _) {
         if (error is NetworkFailure) {
           return OfflineStateView(onRetry: onRetry);
@@ -169,6 +341,16 @@ class _SearchBody extends StatelessWidget {
                   icon: Icons.search_off_outlined,
                   title: l10n.searchEmptyResultsTitle,
                   subtitle: l10n.searchEmptyResultsSubtitle,
+                  action: searchState.selectedPlatforms.isNotEmpty
+                      ? FilledButton.tonalIcon(
+                          key: const ValueKey<String>(
+                            'empty-clear-filters-button',
+                          ),
+                          onPressed: onClearFilters,
+                          icon: const Icon(Icons.filter_alt_off_outlined),
+                          label: Text(l10n.searchClearFilters),
+                        )
+                      : null,
                 ),
               ),
               const IgdbAttributionFooter(),
@@ -176,31 +358,181 @@ class _SearchBody extends StatelessWidget {
           );
         }
 
+        final games = sortCatalogGames(result.games, searchState.sortOption);
+        final headerItems = 1 + (result.isStaleCache ? 1 : 0);
+        final footerItems = 1 + (result.hasMore ? 1 : 0);
+
         return ListView.separated(
+          key: const ValueKey<String>('catalog-results-list'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.all(spacing.md),
-          itemCount:
-              result.games.length + (result.isStaleCache ? 2 : 1),
+          itemCount: headerItems + games.length + footerItems,
           separatorBuilder: (BuildContext _, int _) =>
               SizedBox(height: spacing.sm),
           itemBuilder: (BuildContext context, int index) {
-            if (result.isStaleCache && index == 0) {
+            if (index == 0) {
+              return _ResultsControlBar(
+                count: games.length,
+                hasActiveFilters: searchState.selectedPlatforms.isNotEmpty,
+                sortOption: searchState.sortOption,
+                onClearFilters: onClearFilters,
+                onSortChanged: onSortChanged,
+              );
+            }
+            if (result.isStaleCache && index == 1) {
               return _StaleCacheBanner(message: l10n.searchStaleCacheNotice);
             }
-            final gameIndex = result.isStaleCache ? index - 1 : index;
-            if (gameIndex == result.games.length) {
-              return const IgdbAttributionFooter();
+
+            final gameIndex = index - headerItems;
+            if (gameIndex < games.length) {
+              final game = games[gameIndex];
+              return _GameResultCard(
+                game: game,
+                onTap: () => context.push(
+                  AppRoutes.gameDetail(game.igdbId),
+                  extra: game,
+                ),
+              );
             }
-            final game = result.games[gameIndex];
-            return _GameResultCard(
-              game: game,
-              onTap: () => context.push(
-                AppRoutes.gameDetail(game.igdbId),
-                extra: game,
-              ),
-            );
+
+            if (result.hasMore && gameIndex == games.length) {
+              return Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: spacing.sm),
+                  child: FilledButton.tonal(
+                    key: const ValueKey<String>('catalog-load-more-button'),
+                    onPressed: searchState.isLoadingMore ? null : onLoadMore,
+                    child: searchState.isLoadingMore
+                        ? SizedBox(
+                            width: spacing.iconSm,
+                            height: spacing.iconSm,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(l10n.searchLoadMore),
+                  ),
+                ),
+              );
+            }
+
+            return const IgdbAttributionFooter();
           },
         );
       },
+    );
+  }
+}
+
+class _ResultsControlBar extends StatelessWidget {
+  const _ResultsControlBar({
+    required this.count,
+    required this.hasActiveFilters,
+    required this.sortOption,
+    required this.onClearFilters,
+    required this.onSortChanged,
+  });
+
+  final int count;
+  final bool hasActiveFilters;
+  final CatalogSortOption sortOption;
+  final VoidCallback onClearFilters;
+  final ValueChanged<CatalogSortOption> onSortChanged;
+
+  String _sortLabel(CatalogSortOption option, AppLocalizations l10n) {
+    return switch (option) {
+      CatalogSortOption.relevance => l10n.searchSortRelevance,
+      CatalogSortOption.newestFirst => l10n.searchSortNewest,
+      CatalogSortOption.oldestFirst => l10n.searchSortOldest,
+      CatalogSortOption.titleAsc => l10n.searchSortTitleAsc,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: spacing.sm,
+      runSpacing: spacing.xs,
+      children: <Widget>[
+        Text(
+          l10n.searchResultsCount(count),
+          key: const ValueKey<String>('catalog-results-count'),
+          style: context.textTheme.labelLarge?.copyWith(
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (hasActiveFilters)
+              TextButton.icon(
+                key: const ValueKey<String>('bar-clear-filters-button'),
+                onPressed: onClearFilters,
+                icon: Icon(Icons.filter_alt_off_outlined, size: spacing.iconSm),
+                label: Text(l10n.searchClearFilters),
+              ),
+            PopupMenuButton<CatalogSortOption>(
+              key: const ValueKey<String>('catalog-sort-button'),
+              tooltip: l10n.searchSortLabel,
+              initialValue: sortOption,
+              onSelected: onSortChanged,
+              itemBuilder: (BuildContext _) {
+                return <PopupMenuEntry<CatalogSortOption>>[
+                  for (final option in CatalogSortOption.values)
+                    PopupMenuItem<CatalogSortOption>(
+                      key: ValueKey<String>('sort-option-${option.name}'),
+                      value: option,
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            option == sortOption
+                                ? Icons.check
+                                : Icons.sort_outlined,
+                            size: spacing.iconSm,
+                            color: option == sortOption
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          ),
+                          SizedBox(width: spacing.sm),
+                          Text(_sortLabel(option, l10n)),
+                        ],
+                      ),
+                    ),
+                ];
+              },
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: spacing.sm,
+                  vertical: spacing.xs,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      Icons.sort_outlined,
+                      size: spacing.iconSm,
+                      color: colorScheme.primary,
+                    ),
+                    SizedBox(width: spacing.xs),
+                    Text(
+                      _sortLabel(sortOption, l10n),
+                      style: context.textTheme.labelLarge?.copyWith(
+                        color: colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

@@ -19,6 +19,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
     required String query,
     Set<CatalogPlatformFilter> platforms = const <CatalogPlatformFilter>{},
     int limit = 20,
+    int offset = 0,
   }) async {
     final trimmedQuery = query.trim();
     if (trimmedQuery.isEmpty && platforms.isEmpty) {
@@ -35,6 +36,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
               .map((CatalogPlatformFilter filter) => filter.apiKey)
               .toList(),
           'limit': limit,
+          'offset': offset,
         },
       );
 
@@ -55,9 +57,12 @@ class SupabaseCatalogRepository implements CatalogRepository {
         }
       }
 
+      final deduplicated = deduplicateGamesById(parsedGames);
       return CatalogSearchResult(
-        games: deduplicateGamesById(parsedGames),
+        games: deduplicated,
         isStaleCache: data['stale'] == true,
+        hasMore: data['hasMore'] == true,
+        nextOffset: offset + deduplicated.length,
       );
     } on AppFailure {
       rethrow;

@@ -7,6 +7,7 @@ abstract interface class CatalogRepository {
     required String query,
     Set<CatalogPlatformFilter> platforms = const <CatalogPlatformFilter>{},
     int limit = 20,
+    int offset = 0,
   });
 
   Future<Game> getGameById(int igdbId, {bool forceRefresh = false});

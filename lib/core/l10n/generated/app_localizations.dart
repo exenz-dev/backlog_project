@@ -181,6 +181,72 @@ abstract class AppLocalizations {
   /// **'Mostrando resultados guardados en caché porque IGDB no responde en este momento.'**
   String get searchStaleCacheNotice;
 
+  /// No description provided for @searchRecentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas recientes'**
+  String get searchRecentTitle;
+
+  /// No description provided for @searchClearHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar historial'**
+  String get searchClearHistory;
+
+  /// No description provided for @searchRemoveRecentTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar búsqueda reciente'**
+  String get searchRemoveRecentTooltip;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get searchClearFilters;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 resultado} other{{count} resultados}}'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @searchLoadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get searchLoadMore;
+
+  /// No description provided for @searchSortLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get searchSortLabel;
+
+  /// No description provided for @searchSortRelevance.
+  ///
+  /// In es, this message translates to:
+  /// **'Relevancia'**
+  String get searchSortRelevance;
+
+  /// No description provided for @searchSortNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más recientes'**
+  String get searchSortNewest;
+
+  /// No description provided for @searchSortOldest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más antiguos'**
+  String get searchSortOldest;
+
+  /// No description provided for @searchSortTitleAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfabético (A–Z)'**
+  String get searchSortTitleAsc;
+
   /// No description provided for @platformFilterPc.
   ///
   /// In es, this message translates to:

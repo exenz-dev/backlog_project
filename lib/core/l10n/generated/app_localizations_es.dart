@@ -60,6 +60,47 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mostrando resultados guardados en caché porque IGDB no responde en este momento.';
 
   @override
+  String get searchRecentTitle => 'Búsquedas recientes';
+
+  @override
+  String get searchClearHistory => 'Borrar historial';
+
+  @override
+  String get searchRemoveRecentTooltip => 'Eliminar búsqueda reciente';
+
+  @override
+  String get searchClearFilters => 'Quitar filtros';
+
+  @override
+  String searchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados',
+      one: '1 resultado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchLoadMore => 'Cargar más';
+
+  @override
+  String get searchSortLabel => 'Ordenar';
+
+  @override
+  String get searchSortRelevance => 'Relevancia';
+
+  @override
+  String get searchSortNewest => 'Más recientes';
+
+  @override
+  String get searchSortOldest => 'Más antiguos';
+
+  @override
+  String get searchSortTitleAsc => 'Alfabético (A–Z)';
+
+  @override
   String get platformFilterPc => 'PC';
 
   @override

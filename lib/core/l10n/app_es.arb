@@ -15,6 +15,24 @@
   "searchEmptyResultsTitle": "No se han encontrado videojuegos",
   "searchEmptyResultsSubtitle": "Prueba con otro título o ajusta los filtros de plataforma.",
   "searchStaleCacheNotice": "Mostrando resultados guardados en caché porque IGDB no responde en este momento.",
+  "searchRecentTitle": "Búsquedas recientes",
+  "searchClearHistory": "Borrar historial",
+  "searchRemoveRecentTooltip": "Eliminar búsqueda reciente",
+  "searchClearFilters": "Quitar filtros",
+  "searchResultsCount": "{count, plural, =1{1 resultado} other{{count} resultados}}",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchLoadMore": "Cargar más",
+  "searchSortLabel": "Ordenar",
+  "searchSortRelevance": "Relevancia",
+  "searchSortNewest": "Más recientes",
+  "searchSortOldest": "Más antiguos",
+  "searchSortTitleAsc": "Alfabético (A–Z)",
   "platformFilterPc": "PC",
   "platformFilterPlayStation": "PlayStation",
   "platformFilterXbox": "Xbox",

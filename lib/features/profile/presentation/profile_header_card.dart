@@ -30,9 +30,27 @@ class ProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bannerUrl = profile.bannerUrl?.trim();
     final hasBanner = bannerUrl != null && bannerUrl.isNotEmpty;
     final bioText = profile.bio.trim();
+
+    final Color primaryTextColor = hasBanner && !isDark
+        ? colorScheme.onInverseSurface
+        : colorScheme.onSurface;
+    final Color secondaryTextColor = hasBanner
+        ? (isDark
+              ? colorScheme.onSurface
+              : colorScheme.onInverseSurface.withValues(alpha: 0.9))
+        : colorScheme.onSurfaceVariant;
+    final List<Shadow>? bannerTextShadows = hasBanner && !isDark
+        ? <Shadow>[
+            Shadow(
+              color: colorScheme.scrim.withValues(alpha: 0.45),
+              blurRadius: 4,
+            ),
+          ]
+        : null;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -85,11 +103,17 @@ class ProfileHeaderCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           stops: const <double>[0.0, 0.45, 1.0],
-                          colors: <Color>[
-                            colorScheme.surface.withValues(alpha: 0.18),
-                            colorScheme.surface.withValues(alpha: 0.58),
-                            colorScheme.surface.withValues(alpha: 0.88),
-                          ],
+                          colors: isDark
+                              ? <Color>[
+                                  colorScheme.surface.withValues(alpha: 0.18),
+                                  colorScheme.surface.withValues(alpha: 0.58),
+                                  colorScheme.surface.withValues(alpha: 0.88),
+                                ]
+                              : <Color>[
+                                  colorScheme.scrim.withValues(alpha: 0.12),
+                                  colorScheme.scrim.withValues(alpha: 0.42),
+                                  colorScheme.scrim.withValues(alpha: 0.76),
+                                ],
                         ),
                       ),
                     ),
@@ -108,16 +132,18 @@ class ProfileHeaderCard extends StatelessWidget {
                         SizedBox(height: spacing.md),
                         Text(
                           profile.effectiveDisplayName,
-                          style: context.textTheme.headlineSmall,
+                          style: context.textTheme.headlineSmall?.copyWith(
+                            color: primaryTextColor,
+                            shadows: bannerTextShadows,
+                          ),
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: spacing.xs),
                         Text(
                           '@${profile.username}',
                           style: context.textTheme.bodyMedium?.copyWith(
-                            color: hasBanner
-                                ? colorScheme.onSurface
-                                : colorScheme.onSurfaceVariant,
+                            color: secondaryTextColor,
+                            shadows: bannerTextShadows,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -126,7 +152,10 @@ class ProfileHeaderCard extends StatelessWidget {
                           Text(
                             bioText,
                             key: const ValueKey<String>('profile-bio-text'),
-                            style: context.textTheme.bodyMedium,
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: primaryTextColor,
+                              shadows: bannerTextShadows,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ],

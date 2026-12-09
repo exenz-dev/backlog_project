@@ -8,7 +8,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 | 0 Repositorio | Completado | 2026-12-09 | `main` (commit inicial) | Verificados `git status` limpio, `.gitignore` conservado, remoto `origin` apuntando a GitHub y push inicial en `main` |
 | 1 Base | Completado | 2026-12-09 | `hito-1-base` (`cf69c69`) | `flutter analyze` sin avisos y `flutter test` (15/15 en verde): navegación por 3 pestañas + Ajustes, persistencia del tema tras reinicio (`RF-21`), extensibilidad de temas (`RNF-02`), estados comunes en español y aviso de configuración de Supabase |
 | 2 Cuenta y perfil | Completado | 2026-12-09 | `hito-2-cuenta` | `flutter analyze` (0 avisos), `flutter test` (26/26 en verde), `get_advisors` de Supabase (0 avisos de esquema/RLS) y pruebas E2E reales en remoto (registro, unicidad case-insensitive de `@nombre`, límite de 250 caracteres en `bio`, rechazo de frase/contraseña erróneas en `delete-account` y borrado completo) |
-| 3 Buscador y ficha | Pendiente | | | |
+| 3 Buscador y ficha | Completado (pendiente secretos IGDB) | 2026-12-09 | `hito-3-catalogo` | `flutter analyze` (0 avisos), `flutter test` (30/30 en verde), `get_advisors` (0 avisos de esquema/RLS) y verificación remota de RLS en `games` + invocación anónima de `igdb-search` e `igdb-game`; pendiente configurar `IGDB_CLIENT_ID` e `IGDB_CLIENT_SECRET` en Supabase para prueba en vivo contra IGDB |
 | 4 Listas | Pendiente | | | |
 | 5 Reseñas y moderación | Pendiente | | | |
 | 6 Feedback | Pendiente | | | |
@@ -25,6 +25,8 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 - **Aislamiento modular de sesión y cuenta (Hito 2, RNF-01):** los contratos compartidos (`authSessionProvider`, `AccountActionsPort`, `RemoteThemeSyncPort`, `currentUsernameProvider`) viven en `lib/core/auth/auth_session.dart` y se enlazan en `lib/core/composition/app_composition.dart`, evitando importaciones cruzadas entre módulos de `lib/features/`.
 - **Confirmación de borrado de cuenta (Hito 2, RF-06):** el diálogo de *Eliminar cuenta* exige `@nombre`, contraseña (verificada en servidor dentro de `delete-account`) y escribir `"ELIMINAR MI CUENTA"` antes de eliminar la cuenta, `profiles`, `avatars` y `banners`.
 - **Recortador/redimensionador de imágenes en puro Flutter (Hito 2, RF-04):** implementado en `ImageCropScreen` con `InteractiveViewer` + `dart:ui` (gestos táctiles + controles accesibles de zoom), evitando dependencias nativas que rompan compilación multiplataforma (`RNF-03`).
+- **Filtros de plataforma en el buscador (Hito 3, RF-17):** 4 chips principales combinables (**PC**, **PlayStation**, **Xbox**, **Nintendo Switch**). Los IDs de plataforma de IGDB se consultan dinámicamente desde `/v4/platforms` y se cachean en `private.igdb_platform_groups` (sin IDs escritos de memoria).
+- **Respeto del límite de IGDB y caché (Hito 3, RNF-04):** el token OAuth de Twitch, los grupos de plataforma y un control de ritmo (`>= 260 ms` entre llamadas, <= 4 req/s) viven en el esquema `private` accesibles solo por `service_role` vía RPCs internas; los juegos consultados se cachean en `public.games` (TTL 24 h para ficha) con fallback a caché si IGDB cae.
 
 ## Cambios respecto a la especificación
 - **Edición de `@nombre` (RF-02 / CU-06):** además de elegirse al registrarse, se permite modificar el `@nombre` desde *Editar perfil* siempre que sea único sin distinguir mayúsculas/minúsculas.

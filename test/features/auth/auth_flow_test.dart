@@ -89,7 +89,7 @@ class _InMemoryAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({required String password}) async {
     if (_current == null) {
       return;
     }
@@ -126,11 +126,13 @@ class _MapProfileRepository implements ProfileRepository {
     required String userId,
     required String username,
     required String displayName,
+    required String bio,
   }) async {
     final current = _profiles[userId]!;
     final updated = current.copyWith(
       username: username,
       displayName: displayName,
+      bio: bio,
     );
     _profiles[userId] = updated;
     return updated;
@@ -151,6 +153,25 @@ class _MapProfileRepository implements ProfileRepository {
   @override
   Future<UserProfile> removeAvatar({required String userId}) async {
     final updated = _profiles[userId]!.copyWith(clearAvatarUrl: true);
+    _profiles[userId] = updated;
+    return updated;
+  }
+
+  @override
+  Future<UserProfile> uploadBanner({
+    required String userId,
+    required AvatarFile file,
+  }) async {
+    final updated = _profiles[userId]!.copyWith(
+      bannerUrl: 'https://example.com/${file.fileName}',
+    );
+    _profiles[userId] = updated;
+    return updated;
+  }
+
+  @override
+  Future<UserProfile> removeBanner({required String userId}) async {
+    final updated = _profiles[userId]!.copyWith(clearBannerUrl: true);
     _profiles[userId] = updated;
     return updated;
   }

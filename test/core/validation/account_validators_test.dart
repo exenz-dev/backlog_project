@@ -57,6 +57,15 @@ void main() {
       );
     });
 
+    test('validates bio max length of 250 characters', () {
+      expect(AccountValidators.validateBio(''), isNull);
+      expect(AccountValidators.validateBio('a' * 250), isNull);
+      expect(
+        AccountValidators.validateBio('a' * 251),
+        BioValidationError.tooLong,
+      );
+    });
+
     test('validates avatar format (JPG/PNG/WebP) and max 5 MB size', () {
       expect(
         AccountValidators.validateAvatar(

@@ -13,7 +13,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeProfileRepository implements ProfileRepository {
-  _FakeProfileRepository(this.profile, {this.takenUsernames = const <String>{}});
+  _FakeProfileRepository(
+    this.profile, {
+    this.takenUsernames = const <String>{},
+  });
 
   UserProfile profile;
   final Set<String> takenUsernames;
@@ -40,11 +43,16 @@ class _FakeProfileRepository implements ProfileRepository {
     required String userId,
     required String username,
     required String displayName,
+    required String bio,
   }) async {
     if (takenUsernames.contains(username.toLowerCase())) {
       throw const AuthFailure(code: AuthFailureCode.usernameAlreadyTaken);
     }
-    profile = profile.copyWith(username: username, displayName: displayName);
+    profile = profile.copyWith(
+      username: username,
+      displayName: displayName,
+      bio: bio,
+    );
     return profile;
   }
 
@@ -64,6 +72,21 @@ class _FakeProfileRepository implements ProfileRepository {
   }
 
   @override
+  Future<UserProfile> uploadBanner({
+    required String userId,
+    required AvatarFile file,
+  }) async {
+    profile = profile.copyWith(bannerUrl: 'https://example.com/banner.png');
+    return profile;
+  }
+
+  @override
+  Future<UserProfile> removeBanner({required String userId}) async {
+    profile = profile.copyWith(clearBannerUrl: true);
+    return profile;
+  }
+
+  @override
   Future<void> updateThemePreference({
     required String userId,
     required String? themeId,
@@ -73,6 +96,7 @@ class _FakeProfileRepository implements ProfileRepository {
 class _FakeAccountActions implements AccountActionsPort {
   bool signedOut = false;
   bool deleted = false;
+  String? deletedWithPassword;
 
   @override
   Future<void> signOut() async {
@@ -80,14 +104,15 @@ class _FakeAccountActions implements AccountActionsPort {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({required String password}) async {
     deleted = true;
+    deletedWithPassword = password;
   }
 }
 
 void main() {
   testWidgets(
-    'edits profile display name & username and requires handle confirmation to delete account (RF-02, RF-03, RF-06)',
+    'edits profile display name, username & bio and enforces full delete confirmation (RF-02, RF-03, RF-06)',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final preferences = await SharedPreferences.getInstance();
@@ -116,11 +141,20 @@ void main() {
             currentUsernameProvider.overrideWith((Ref ref) {
               return ref.watch(myProfileProvider).asData?.value?.username;
             }),
+            currentAvatarUrlProvider.overrideWith((Ref ref) {
+              return ref.watch(myProfileProvider).asData?.value?.avatarUrl;
+            }),
           ],
           child: const BacklogApp(),
         ),
       );
       await tester.pumpAndSettle();
+
+      // Sin foto de perfil, el menú inferior muestra el icono por defecto.
+      expect(
+        find.byKey(const ValueKey<String>('nav-profile-avatar')),
+        findsNothing,
+      );
 
       // Abrir Perfil.
       await tester.tap(find.text('Perfil'));
@@ -128,19 +162,23 @@ void main() {
 
       expect(find.text('Sergio'), findsOneWidget);
       expect(find.text('@Exenz'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('profile-bio-text')), findsNothing);
 
       // Abrir Editar perfil.
-      await tester.tap(find.byKey(const ValueKey<String>('profile-edit-button')));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('profile-edit-button')),
+      );
       await tester.pumpAndSettle();
 
       // Intentar cambiar a un @nombre ocupado (en mayúsculas distintas).
       final saveButton = find.byKey(
         const ValueKey<String>('edit-profile-save-button'),
       );
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('edit-profile-username-field')),
-        'OCUPADO',
+      final usernameField = find.byKey(
+        const ValueKey<String>('edit-profile-username-field'),
       );
+      await tester.ensureVisible(usernameField);
+      await tester.enterText(usernameField, 'OCUPADO');
       await tester.ensureVisible(saveButton);
       await tester.tap(saveButton);
       await tester.pumpAndSettle();
@@ -150,15 +188,21 @@ void main() {
         findsOneWidget,
       );
 
-      // Cambiar a nombre libre y nuevo display_name.
+      // Cambiar nombre de perfil, @nombre libre y descripción.
       final displayNameField = find.byKey(
         const ValueKey<String>('edit-profile-display-name-field'),
       );
+      final bioField = find.byKey(
+        const ValueKey<String>('edit-profile-bio-field'),
+      );
       await tester.ensureVisible(displayNameField);
       await tester.enterText(displayNameField, 'Sergio Gamer');
+      await tester.ensureVisible(usernameField);
+      await tester.enterText(usernameField, 'Exenz_Dev');
+      await tester.ensureVisible(bioField);
       await tester.enterText(
-        find.byKey(const ValueKey<String>('edit-profile-username-field')),
-        'Exenz_Dev',
+        bioField,
+        'Fan de los RPG y los metroidvania clásicos.',
       );
       await tester.ensureVisible(saveButton);
       await tester.tap(saveButton);
@@ -166,8 +210,12 @@ void main() {
 
       expect(find.text('Sergio Gamer'), findsOneWidget);
       expect(find.text('@Exenz_Dev'), findsOneWidget);
+      expect(
+        find.text('Fan de los RPG y los metroidvania clásicos.'),
+        findsOneWidget,
+      );
 
-      // Ir a Ajustes -> Eliminar cuenta y comprobar la confirmación con @nombre.
+      // Ir a Ajustes -> Eliminar cuenta y comprobar los 3 requisitos de confirmación.
       await tester.tap(find.byTooltip('Abrir ajustes'));
       await tester.pumpAndSettle();
 
@@ -180,15 +228,31 @@ void main() {
       await tester.tap(deleteTile);
       await tester.pumpAndSettle();
 
-      // El botón de eliminar empieza deshabilitado hasta escribir el @nombre.
       final confirmFinder = find.byKey(
         const ValueKey<String>('confirm-delete-account-button'),
       );
       expect(tester.widget<FilledButton>(confirmFinder).onPressed, isNull);
 
+      // 1. Solo @nombre -> sigue deshabilitado.
       await tester.enterText(
         find.byKey(const ValueKey<String>('delete-account-confirm-field')),
         'exenz_dev',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirmFinder).onPressed, isNull);
+
+      // 2. @nombre + contraseña -> sigue deshabilitado sin la frase.
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('delete-account-password-field')),
+        'MiClaveSegura123',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(confirmFinder).onPressed, isNull);
+
+      // 3. Con "ELIMINAR MI CUENTA" -> habilitado y envía la contraseña.
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('delete-account-phrase-field')),
+        'ELIMINAR MI CUENTA',
       );
       await tester.pumpAndSettle();
 
@@ -197,6 +261,61 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(accountActions.deleted, isTrue);
+      expect(accountActions.deletedWithPassword, 'MiClaveSegura123');
+    },
+  );
+
+  testWidgets(
+    'shows profile avatar in bottom navigation bar and banner background when configured',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final preferences = await SharedPreferences.getInstance();
+      final profileRepo = _FakeProfileRepository(
+        const UserProfile(
+          id: 'u-1',
+          username: 'Exenz',
+          displayName: 'Sergio',
+          bio: 'Coleccionista de JRPG',
+          avatarUrl: 'https://example.com/avatar.png',
+          bannerUrl: 'https://example.com/banner.png',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            supabaseStatusProvider.overrideWithValue(
+              const SupabaseStatus.configured(),
+            ),
+            authSessionProvider.overrideWithValue(
+              const AuthSessionUser(id: 'u-1', email: 'sergio@example.com'),
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepo),
+            currentAvatarUrlProvider.overrideWith((Ref ref) {
+              return ref.watch(myProfileProvider).asData?.value?.avatarUrl;
+            }),
+          ],
+          child: const BacklogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // La barra de navegación muestra el avatar del usuario cuando existe.
+      expect(
+        find.byKey(const ValueKey<String>('nav-profile-avatar')),
+        findsOneWidget,
+      );
+
+      // En la pestaña Perfil aparece la imagen de banner como fondo de la tarjeta.
+      await tester.tap(find.text('Perfil'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey<String>('profile-banner-image')),
+        findsOneWidget,
+      );
+      expect(find.text('Coleccionista de JRPG'), findsOneWidget);
     },
   );
 

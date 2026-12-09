@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
+import '../../features/catalog/domain/game.dart';
+import '../../features/catalog/presentation/game_detail_screen.dart';
 import '../../features/catalog/presentation/search_screen.dart';
 import '../../features/lists/presentation/library_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
@@ -41,6 +43,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.search,
                 builder: (BuildContext context, GoRouterState state) =>
                     const SearchScreen(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: AppRoutes.gameDetailSegment,
+                    builder: (BuildContext context, GoRouterState state) {
+                      final igdbId =
+                          int.tryParse(state.pathParameters['igdbId'] ?? '') ??
+                          0;
+                      final extra = state.extra;
+                      final initialGame = extra is Game ? extra : null;
+                      return GameDetailScreen(
+                        igdbId: igdbId,
+                        initialGame: initialGame,
+                      );
+                    },
+                  ),
+                ],
               ),
             ],
           ),

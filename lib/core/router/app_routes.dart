@@ -1,6 +1,8 @@
 abstract final class AppRoutes {
   static const String library = '/library';
   static const String search = '/search';
+  static const String gameDetailSegment = 'game/:igdbId';
+  static String gameDetail(int igdbId) => '$search/game/$igdbId';
   static const String profile = '/profile';
   static const String editProfileSegment = 'edit';
   static const String editProfile = '$profile/$editProfileSegment';

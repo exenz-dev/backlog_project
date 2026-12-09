@@ -15,6 +15,7 @@ import '../domain/user_profile.dart';
 import 'image_crop_screen.dart';
 import 'profile_avatar.dart';
 import 'profile_controller.dart';
+import 'profile_header_card.dart';
 
 enum _ProfileMediaTarget { avatar, banner }
 
@@ -132,9 +133,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           title: isAvatar
               ? l10n.imageCropAvatarTitle
               : l10n.imageCropBannerTitle,
-          aspectRatio: isAvatar ? 1.0 : 2.6,
-          outputWidth: isAvatar ? 512 : 1200,
-          outputHeight: isAvatar ? 512 : 460,
+          aspectRatio: isAvatar ? 1.0 : ProfileBannerSpec.aspectRatio,
+          outputWidth: isAvatar ? 512 : ProfileBannerSpec.outputWidth,
+          outputHeight: isAvatar ? 512 : ProfileBannerSpec.outputHeight,
           isCircular: isAvatar,
         ),
       ),
@@ -348,7 +349,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
           return SafeArea(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(spacing.lg),
+              padding: EdgeInsets.all(spacing.md),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 480),
@@ -456,107 +457,46 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                         ),
                         SizedBox(height: spacing.sm),
-                        Card(
-                          clipBehavior: Clip.antiAlias,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              AspectRatio(
-                                aspectRatio: 2.6,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: <Widget>[
-                                    if (hasBanner)
-                                      Image.network(
-                                        profile.bannerUrl!,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (
-                                          BuildContext _,
-                                          Object _,
-                                          StackTrace? _,
-                                        ) =>
-                                            Container(
-                                              color: colorScheme
-                                                  .surfaceContainerHighest,
-                                            ),
-                                      )
-                                    else
-                                      Container(
-                                        color:
-                                            colorScheme.surfaceContainerHighest,
-                                        child: Icon(
-                                          Icons.panorama_outlined,
-                                          size: spacing.iconLg,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    if (_updatingBanner)
-                                      Container(
-                                        color: colorScheme.surface.withValues(
-                                          alpha: 0.6,
-                                        ),
-                                        child: const Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                        ProfileHeaderCard(
+                          profile: profile,
+                          isBannerLoading: _updatingBanner,
+                          showBannerPlaceholderIcon: true,
+                        ),
+                        SizedBox(height: spacing.sm),
+                        Wrap(
+                          spacing: spacing.sm,
+                          alignment: WrapAlignment.center,
+                          children: <Widget>[
+                            FilledButton.tonalIcon(
+                              key: const ValueKey<String>(
+                                'edit-profile-change-banner-button',
                               ),
-                              Padding(
-                                padding: EdgeInsets.all(spacing.sm),
-                                child: Column(
-                                  children: <Widget>[
-                                    Wrap(
-                                      spacing: spacing.sm,
-                                      alignment: WrapAlignment.center,
-                                      children: <Widget>[
-                                        FilledButton.tonalIcon(
-                                          key: const ValueKey<String>(
-                                            'edit-profile-change-banner-button',
-                                          ),
-                                          onPressed: isBusy
-                                              ? null
-                                              : () => _showMediaSourceSheet(
-                                                  _ProfileMediaTarget.banner,
-                                                ),
-                                          icon: const Icon(
-                                            Icons.wallpaper_outlined,
-                                          ),
-                                          label: Text(
-                                            l10n.editProfileChangeBanner,
-                                          ),
-                                        ),
-                                        if (hasBanner)
-                                          TextButton.icon(
-                                            key: const ValueKey<String>(
-                                              'edit-profile-remove-banner-button',
-                                            ),
-                                            onPressed: isBusy
-                                                ? null
-                                                : _removeBanner,
-                                            icon: const Icon(
-                                              Icons.delete_outline,
-                                            ),
-                                            label: Text(
-                                              l10n.editProfileRemoveBanner,
-                                            ),
-                                          ),
-                                      ],
+                              onPressed: isBusy
+                                  ? null
+                                  : () => _showMediaSourceSheet(
+                                      _ProfileMediaTarget.banner,
                                     ),
-                                    SizedBox(height: spacing.xs),
-                                    Text(
-                                      l10n.editProfileBannerHelper,
-                                      style: context.textTheme.bodySmall
-                                          ?.copyWith(
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
+                              icon: const Icon(Icons.wallpaper_outlined),
+                              label: Text(l10n.editProfileChangeBanner),
+                            ),
+                            if (hasBanner)
+                              TextButton.icon(
+                                key: const ValueKey<String>(
+                                  'edit-profile-remove-banner-button',
                                 ),
+                                onPressed: isBusy ? null : _removeBanner,
+                                icon: const Icon(Icons.delete_outline),
+                                label: Text(l10n.editProfileRemoveBanner),
                               ),
-                            ],
+                          ],
+                        ),
+                        SizedBox(height: spacing.xs),
+                        Text(
+                          l10n.editProfileBannerHelper,
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
                           ),
+                          textAlign: TextAlign.center,
                         ),
                         SizedBox(height: spacing.lg),
                         TextFormField(

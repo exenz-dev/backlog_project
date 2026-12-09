@@ -1,16 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/auth/auth_session.dart';
+import '../../../core/config/shared_preferences_provider.dart';
 import '../../../core/theme/theme.dart';
 import '../data/shared_prefs_theme_repository.dart';
 import '../domain/theme_preference_repository.dart';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError(
-    'sharedPreferencesProvider debe sobreescribirse en ProviderScope.',
-  );
-});
+export '../../../core/config/shared_preferences_provider.dart'
+    show sharedPreferencesProvider;
 
 final themeRegistryProvider = Provider<AppThemeRegistry>(
   (ref) => AppThemeRegistry.standard(),

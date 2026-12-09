@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +8,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/validation/account_validators.dart';
+import '../../../core/widgets/password_strength_indicator.dart';
+import '../../../core/widgets/username_availability_indicator.dart';
 import 'auth_error_card.dart';
 import 'auth_providers.dart';
 
@@ -17,20 +21,73 @@ class RegisterScreen extends ConsumerStatefulWidget {
 }
 
 class _RegisterScreenState extends ConsumerState<RegisterScreen> {
+  static const Duration _usernameCheckDebounce = Duration(milliseconds: 400);
+
   final _formKey = GlobalKey<FormState>();
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
   bool _obscurePassword = true;
+  Timer? _usernameCheckTimer;
+  int _usernameCheckId = 0;
+  UsernameAvailabilityState _usernameAvailability =
+      UsernameAvailabilityState.idle;
 
   @override
   void dispose() {
+    _usernameCheckTimer?.cancel();
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _onUsernameChanged(String raw) {
+    _usernameCheckTimer?.cancel();
+    final normalized = AccountValidators.normalizeUsername(raw);
+    if (AccountValidators.validateUsername(normalized) != null) {
+      _usernameCheckId++;
+      if (_usernameAvailability != UsernameAvailabilityState.idle) {
+        setState(() {
+          _usernameAvailability = UsernameAvailabilityState.idle;
+        });
+      }
+      return;
+    }
+
+    final repository = ref.read(authRepositoryProvider);
+    if (repository == null) {
+      return;
+    }
+
+    setState(() {
+      _usernameAvailability = UsernameAvailabilityState.checking;
+    });
+
+    final checkId = ++_usernameCheckId;
+    _usernameCheckTimer = Timer(_usernameCheckDebounce, () async {
+      try {
+        final available = await repository.isUsernameAvailable(normalized);
+        if (!mounted || checkId != _usernameCheckId) {
+          return;
+        }
+        setState(() {
+          _usernameAvailability = available
+              ? UsernameAvailabilityState.available
+              : UsernameAvailabilityState.taken;
+        });
+      } catch (_) {
+        if (!mounted || checkId != _usernameCheckId) {
+          return;
+        }
+        setState(() {
+          _usernameAvailability = UsernameAvailabilityState.idle;
+        });
+      }
+    });
   }
 
   Future<void> _submit() async {
@@ -87,11 +144,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         enabled: !isLoading,
                         textInputAction: TextInputAction.next,
                         autofillHints: const <String>[AutofillHints.username],
+                        onChanged: _onUsernameChanged,
                         decoration: InputDecoration(
                           labelText: l10n.authUsernameLabel,
                           helperText: l10n.editProfileUsernameHelper,
                           helperMaxLines: 2,
                           prefixText: '@',
+                          suffixIcon:
+                              _usernameAvailability ==
+                                  UsernameAvailabilityState.idle
+                              ? null
+                              : UsernameAvailabilitySuffix(
+                                  status: _usernameAvailability,
+                                ),
                         ),
                         validator: (String? value) {
                           return switch (AccountValidators.validateUsername(
@@ -105,6 +170,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           };
                         },
                       ),
+                      if (_usernameAvailability !=
+                          UsernameAvailabilityState.idle) ...<Widget>[
+                        SizedBox(height: spacing.xs),
+                        UsernameAvailabilityCaption(
+                          status: _usernameAvailability,
+                        ),
+                      ],
                       SizedBox(height: spacing.md),
                       TextFormField(
                         key: const ValueKey<String>('register-email-field'),
@@ -139,6 +211,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         autofillHints: const <String>[
                           AutofillHints.newPassword,
                         ],
+                        onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           labelText: l10n.authPasswordLabel,
                           helperText: l10n.authPasswordHelper,
@@ -171,6 +244,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           };
                         },
                       ),
+                      if (_passwordController.text.isNotEmpty) ...<Widget>[
+                        SizedBox(height: spacing.xs),
+                        PasswordStrengthIndicator(
+                          password: _passwordController.text,
+                        ),
+                      ],
                       SizedBox(height: spacing.md),
                       TextFormField(
                         key: const ValueKey<String>(

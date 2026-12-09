@@ -36,11 +36,132 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchTitle => 'Buscar';
 
   @override
+  String get searchHint => 'Buscar videojuegos por título…';
+
+  @override
+  String get searchClearTooltip => 'Limpiar búsqueda';
+
+  @override
   String get searchPlaceholderTitle => 'Explora el catálogo de videojuegos';
 
   @override
   String get searchPlaceholderSubtitle =>
-      'Aquí podrás buscar títulos multiplataforma y abrir la ficha completa de cada juego.';
+      'Escribe un título o selecciona una plataforma para descubrir juegos y consultar su ficha.';
+
+  @override
+  String get searchEmptyResultsTitle => 'No se han encontrado videojuegos';
+
+  @override
+  String get searchEmptyResultsSubtitle =>
+      'Prueba con otro título o ajusta los filtros de plataforma.';
+
+  @override
+  String get searchStaleCacheNotice =>
+      'Mostrando resultados guardados en caché porque IGDB no responde en este momento.';
+
+  @override
+  String get searchRecentTitle => 'Búsquedas recientes';
+
+  @override
+  String get searchClearHistory => 'Borrar historial';
+
+  @override
+  String get searchRemoveRecentTooltip => 'Eliminar búsqueda reciente';
+
+  @override
+  String get searchClearFilters => 'Quitar filtros';
+
+  @override
+  String searchResultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count resultados',
+      one: '1 resultado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchLoadMore => 'Cargar más';
+
+  @override
+  String get searchSortLabel => 'Ordenar';
+
+  @override
+  String get searchSortRelevance => 'Relevancia';
+
+  @override
+  String get searchSortNewest => 'Más recientes';
+
+  @override
+  String get searchSortOldest => 'Más antiguos';
+
+  @override
+  String get searchSortTitleAsc => 'Alfabético (A–Z)';
+
+  @override
+  String get platformFilterPc => 'PC';
+
+  @override
+  String get platformFilterPlayStation => 'PlayStation';
+
+  @override
+  String get platformFilterXbox => 'Xbox';
+
+  @override
+  String get platformFilterSwitch => 'Nintendo Switch';
+
+  @override
+  String get catalogAttribution =>
+      'Datos de videojuegos proporcionados por IGDB.com';
+
+  @override
+  String get catalogErrorNotConfigured =>
+      'El catálogo de IGDB aún no tiene configuradas sus credenciales en el servidor de Supabase.';
+
+  @override
+  String get catalogErrorIgdbUnavailable =>
+      'IGDB no está disponible en este momento. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get catalogErrorGameNotFound =>
+      'No se encontró la ficha de este videojuego.';
+
+  @override
+  String get gameDetailTitle => 'Ficha del juego';
+
+  @override
+  String get gameDetailDeveloperLabel => 'Desarrolladora';
+
+  @override
+  String get gameDetailReleaseDateLabel => 'Fecha de lanzamiento';
+
+  @override
+  String get gameDetailUnknownValue => 'No disponible';
+
+  @override
+  String get gameDetailPlatformsSection => 'Plataformas';
+
+  @override
+  String get gameDetailGenresSection => 'Géneros';
+
+  @override
+  String get gameDetailSummarySection => 'Descripción';
+
+  @override
+  String get gameDetailNoSummary =>
+      'Este videojuego todavía no tiene descripción disponible.';
+
+  @override
+  String get gameDetailRatingSection => 'Nota media y reseñas';
+
+  @override
+  String get gameDetailNoRatings => 'Sin valoraciones todavía';
+
+  @override
+  String get gameDetailReviewsEmptySubtitle =>
+      'Todavía no hay reseñas para este videojuego.';
 
   @override
   String get profileTitle => 'Perfil';
@@ -61,6 +182,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileEditButton => 'Editar perfil';
+
+  @override
+  String get profileCopyUsernameTooltip => 'Copiar @nombre';
+
+  @override
+  String profileUsernameCopiedMessage(String username) {
+    return '@$username copiado al portapapeles.';
+  }
 
   @override
   String get profilePublicListsSection => 'Listas públicas';
@@ -136,6 +265,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageCropResetTooltip => 'Restablecer encuadre';
 
   @override
+  String get imageCropRotateTooltip => 'Rotar 90°';
+
+  @override
   String get imageCropApplyButton => 'Aplicar';
 
   @override
@@ -161,6 +293,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProfileSavedMessage => 'Perfil actualizado correctamente.';
+
+  @override
+  String get editProfileDiscardDialogTitle => '¿Descartar cambios?';
+
+  @override
+  String get editProfileDiscardDialogMessage =>
+      'Tienes cambios sin guardar en tu perfil. Si sales ahora se perderán.';
+
+  @override
+  String get editProfileKeepEditing => 'Seguir editando';
+
+  @override
+  String get editProfileDiscardConfirm => 'Descartar';
+
+  @override
+  String get usernameStatusChecking => 'Comprobando disponibilidad…';
+
+  @override
+  String get usernameStatusAvailable => '@nombre disponible';
+
+  @override
+  String get usernameStatusTaken => 'Ese @nombre ya está en uso';
 
   @override
   String get editProfilePhotoUpdatedMessage => 'Foto de perfil actualizada.';
@@ -231,6 +385,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authHidePasswordTooltip => 'Ocultar contraseña';
+
+  @override
+  String get passwordStrengthWeak => 'Seguridad: débil';
+
+  @override
+  String get passwordStrengthFair => 'Seguridad: aceptable';
+
+  @override
+  String get passwordStrengthStrong => 'Seguridad: fuerte';
 
   @override
   String get validationEmailRequired => 'Introduce tu correo electrónico.';
@@ -340,6 +503,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAccountSection => 'Cuenta';
+
+  @override
+  String get settingsActiveAccountLabel => 'Sesión iniciada';
+
+  @override
+  String get settingsChangePasswordTitle => 'Cambiar contraseña';
+
+  @override
+  String get settingsChangePasswordSubtitle => 'Actualiza tu contraseña actual';
+
+  @override
+  String get settingsChangePasswordDialogTitle => 'Cambiar contraseña';
+
+  @override
+  String get settingsCurrentPasswordLabel => 'Contraseña actual';
+
+  @override
+  String get settingsNewPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get settingsConfirmNewPasswordLabel => 'Confirmar nueva contraseña';
+
+  @override
+  String get settingsChangePasswordConfirm => 'Guardar contraseña';
+
+  @override
+  String get settingsPasswordChangedMessage =>
+      'Contraseña actualizada correctamente.';
 
   @override
   String get settingsSignOutTitle => 'Cerrar sesión';
@@ -457,4 +648,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get supabaseStatusConnected => 'Supabase configurado correctamente';
+
+  @override
+  String get searchFiltersButton => 'Filtros';
+
+  @override
+  String get searchFiltersSheetTitle => 'Filtros de contenido';
+
+  @override
+  String get searchFiltersReset => 'Restablecer';
+
+  @override
+  String get searchFilterIncludeDlcsTitle => 'Incluir DLCs y expansiones';
+
+  @override
+  String get searchFilterIncludeDlcsSubtitle =>
+      'Muestra contenido descargable y expansiones oficiales.';
+
+  @override
+  String get searchFilterIncludeModsTitle => 'Incluir Mods';
+
+  @override
+  String get searchFilterIncludeModsSubtitle =>
+      'Muestra modificaciones creadas por la comunidad.';
+
+  @override
+  String get searchFilterIncludeFangamesTitle => 'Incluir Fan games';
+
+  @override
+  String get searchFilterIncludeFangamesSubtitle =>
+      'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.';
 }

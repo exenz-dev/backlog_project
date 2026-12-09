@@ -139,6 +139,18 @@ abstract class AppLocalizations {
   /// **'Buscar'**
   String get searchTitle;
 
+  /// No description provided for @searchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar videojuegos por título…'**
+  String get searchHint;
+
+  /// No description provided for @searchClearTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get searchClearTooltip;
+
   /// No description provided for @searchPlaceholderTitle.
   ///
   /// In es, this message translates to:
@@ -148,8 +160,206 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlaceholderSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Aquí podrás buscar títulos multiplataforma y abrir la ficha completa de cada juego.'**
+  /// **'Escribe un título o selecciona una plataforma para descubrir juegos y consultar su ficha.'**
   String get searchPlaceholderSubtitle;
+
+  /// No description provided for @searchEmptyResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han encontrado videojuegos'**
+  String get searchEmptyResultsTitle;
+
+  /// No description provided for @searchEmptyResultsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otro título o ajusta los filtros de plataforma.'**
+  String get searchEmptyResultsSubtitle;
+
+  /// No description provided for @searchStaleCacheNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando resultados guardados en caché porque IGDB no responde en este momento.'**
+  String get searchStaleCacheNotice;
+
+  /// No description provided for @searchRecentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsquedas recientes'**
+  String get searchRecentTitle;
+
+  /// No description provided for @searchClearHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar historial'**
+  String get searchClearHistory;
+
+  /// No description provided for @searchRemoveRecentTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar búsqueda reciente'**
+  String get searchRemoveRecentTooltip;
+
+  /// No description provided for @searchClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get searchClearFilters;
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 resultado} other{{count} resultados}}'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @searchLoadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargar más'**
+  String get searchLoadMore;
+
+  /// No description provided for @searchSortLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get searchSortLabel;
+
+  /// No description provided for @searchSortRelevance.
+  ///
+  /// In es, this message translates to:
+  /// **'Relevancia'**
+  String get searchSortRelevance;
+
+  /// No description provided for @searchSortNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más recientes'**
+  String get searchSortNewest;
+
+  /// No description provided for @searchSortOldest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más antiguos'**
+  String get searchSortOldest;
+
+  /// No description provided for @searchSortTitleAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Alfabético (A–Z)'**
+  String get searchSortTitleAsc;
+
+  /// No description provided for @platformFilterPc.
+  ///
+  /// In es, this message translates to:
+  /// **'PC'**
+  String get platformFilterPc;
+
+  /// No description provided for @platformFilterPlayStation.
+  ///
+  /// In es, this message translates to:
+  /// **'PlayStation'**
+  String get platformFilterPlayStation;
+
+  /// No description provided for @platformFilterXbox.
+  ///
+  /// In es, this message translates to:
+  /// **'Xbox'**
+  String get platformFilterXbox;
+
+  /// No description provided for @platformFilterSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nintendo Switch'**
+  String get platformFilterSwitch;
+
+  /// No description provided for @catalogAttribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de videojuegos proporcionados por IGDB.com'**
+  String get catalogAttribution;
+
+  /// No description provided for @catalogErrorNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'El catálogo de IGDB aún no tiene configuradas sus credenciales en el servidor de Supabase.'**
+  String get catalogErrorNotConfigured;
+
+  /// No description provided for @catalogErrorIgdbUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'IGDB no está disponible en este momento. Inténtalo de nuevo más tarde.'**
+  String get catalogErrorIgdbUnavailable;
+
+  /// No description provided for @catalogErrorGameNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la ficha de este videojuego.'**
+  String get catalogErrorGameNotFound;
+
+  /// No description provided for @gameDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha del juego'**
+  String get gameDetailTitle;
+
+  /// No description provided for @gameDetailDeveloperLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Desarrolladora'**
+  String get gameDetailDeveloperLabel;
+
+  /// No description provided for @gameDetailReleaseDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de lanzamiento'**
+  String get gameDetailReleaseDateLabel;
+
+  /// No description provided for @gameDetailUnknownValue.
+  ///
+  /// In es, this message translates to:
+  /// **'No disponible'**
+  String get gameDetailUnknownValue;
+
+  /// No description provided for @gameDetailPlatformsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataformas'**
+  String get gameDetailPlatformsSection;
+
+  /// No description provided for @gameDetailGenresSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get gameDetailGenresSection;
+
+  /// No description provided for @gameDetailSummarySection.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get gameDetailSummarySection;
+
+  /// No description provided for @gameDetailNoSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Este videojuego todavía no tiene descripción disponible.'**
+  String get gameDetailNoSummary;
+
+  /// No description provided for @gameDetailRatingSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota media y reseñas'**
+  String get gameDetailRatingSection;
+
+  /// No description provided for @gameDetailNoRatings.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin valoraciones todavía'**
+  String get gameDetailNoRatings;
+
+  /// No description provided for @gameDetailReviewsEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reseñas para este videojuego.'**
+  String get gameDetailReviewsEmptySubtitle;
 
   /// No description provided for @profileTitle.
   ///
@@ -186,6 +396,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Editar perfil'**
   String get profileEditButton;
+
+  /// No description provided for @profileCopyUsernameTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar @nombre'**
+  String get profileCopyUsernameTooltip;
+
+  /// No description provided for @profileUsernameCopiedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'@{username} copiado al portapapeles.'**
+  String profileUsernameCopiedMessage(String username);
 
   /// No description provided for @profilePublicListsSection.
   ///
@@ -319,6 +541,12 @@ abstract class AppLocalizations {
   /// **'Restablecer encuadre'**
   String get imageCropResetTooltip;
 
+  /// No description provided for @imageCropRotateTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Rotar 90°'**
+  String get imageCropRotateTooltip;
+
   /// No description provided for @imageCropApplyButton.
   ///
   /// In es, this message translates to:
@@ -372,6 +600,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Perfil actualizado correctamente.'**
   String get editProfileSavedMessage;
+
+  /// No description provided for @editProfileDiscardDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar cambios?'**
+  String get editProfileDiscardDialogTitle;
+
+  /// No description provided for @editProfileDiscardDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes cambios sin guardar en tu perfil. Si sales ahora se perderán.'**
+  String get editProfileDiscardDialogMessage;
+
+  /// No description provided for @editProfileKeepEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir editando'**
+  String get editProfileKeepEditing;
+
+  /// No description provided for @editProfileDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get editProfileDiscardConfirm;
+
+  /// No description provided for @usernameStatusChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando disponibilidad…'**
+  String get usernameStatusChecking;
+
+  /// No description provided for @usernameStatusAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'@nombre disponible'**
+  String get usernameStatusAvailable;
+
+  /// No description provided for @usernameStatusTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese @nombre ya está en uso'**
+  String get usernameStatusTaken;
 
   /// No description provided for @editProfilePhotoUpdatedMessage.
   ///
@@ -504,6 +774,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ocultar contraseña'**
   String get authHidePasswordTooltip;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: débil'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: aceptable'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: fuerte'**
+  String get passwordStrengthStrong;
 
   /// No description provided for @validationEmailRequired.
   ///
@@ -690,6 +978,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuenta'**
   String get settingsAccountSection;
+
+  /// No description provided for @settingsActiveAccountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión iniciada'**
+  String get settingsActiveAccountLabel;
+
+  /// No description provided for @settingsChangePasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get settingsChangePasswordTitle;
+
+  /// No description provided for @settingsChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza tu contraseña actual'**
+  String get settingsChangePasswordSubtitle;
+
+  /// No description provided for @settingsChangePasswordDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get settingsChangePasswordDialogTitle;
+
+  /// No description provided for @settingsCurrentPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actual'**
+  String get settingsCurrentPasswordLabel;
+
+  /// No description provided for @settingsNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get settingsNewPasswordLabel;
+
+  /// No description provided for @settingsConfirmNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar nueva contraseña'**
+  String get settingsConfirmNewPasswordLabel;
+
+  /// No description provided for @settingsChangePasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar contraseña'**
+  String get settingsChangePasswordConfirm;
+
+  /// No description provided for @settingsPasswordChangedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada correctamente.'**
+  String get settingsPasswordChangedMessage;
 
   /// No description provided for @settingsSignOutTitle.
   ///
@@ -888,6 +1230,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Supabase configurado correctamente'**
   String get supabaseStatusConnected;
+
+  /// No description provided for @searchFiltersButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get searchFiltersButton;
+
+  /// No description provided for @searchFiltersSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de contenido'**
+  String get searchFiltersSheetTitle;
+
+  /// No description provided for @searchFiltersReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get searchFiltersReset;
+
+  /// No description provided for @searchFilterIncludeDlcsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir DLCs y expansiones'**
+  String get searchFilterIncludeDlcsTitle;
+
+  /// No description provided for @searchFilterIncludeDlcsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra contenido descargable y expansiones oficiales.'**
+  String get searchFilterIncludeDlcsSubtitle;
+
+  /// No description provided for @searchFilterIncludeModsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir Mods'**
+  String get searchFilterIncludeModsTitle;
+
+  /// No description provided for @searchFilterIncludeModsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra modificaciones creadas por la comunidad.'**
+  String get searchFilterIncludeModsSubtitle;
+
+  /// No description provided for @searchFilterIncludeFangamesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir Fan games'**
+  String get searchFilterIncludeFangamesTitle;
+
+  /// No description provided for @searchFilterIncludeFangamesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.'**
+  String get searchFilterIncludeFangamesSubtitle;
 }
 
 class _AppLocalizationsDelegate

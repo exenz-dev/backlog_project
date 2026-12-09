@@ -2,6 +2,8 @@ enum EmailValidationError { empty, invalid }
 
 enum PasswordValidationError { empty, tooShort }
 
+enum PasswordStrength { weak, fair, strong }
+
 enum UsernameValidationError { empty, invalidFormat }
 
 enum DisplayNameValidationError { tooLong }
@@ -59,6 +61,33 @@ abstract final class AccountValidators {
       return PasswordValidationError.tooShort;
     }
     return null;
+  }
+
+  static PasswordStrength evaluatePasswordStrength(String raw) {
+    if (raw.length < minPasswordLength) {
+      return PasswordStrength.weak;
+    }
+    var categories = 0;
+    if (RegExp(r'[a-z]').hasMatch(raw)) {
+      categories++;
+    }
+    if (RegExp(r'[A-Z]').hasMatch(raw)) {
+      categories++;
+    }
+    if (RegExp(r'[0-9]').hasMatch(raw)) {
+      categories++;
+    }
+    if (RegExp(r'[^A-Za-z0-9]').hasMatch(raw)) {
+      categories++;
+    }
+    if ((raw.length >= 10 && categories >= 3) ||
+        (raw.length >= 14 && categories >= 2)) {
+      return PasswordStrength.strong;
+    }
+    if (categories >= 2 || raw.length >= 12) {
+      return PasswordStrength.fair;
+    }
+    return PasswordStrength.weak;
   }
 
   static UsernameValidationError? validateUsername(String raw) {

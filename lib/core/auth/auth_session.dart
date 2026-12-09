@@ -34,6 +34,10 @@ final currentAvatarUrlProvider = Provider<String?>((ref) => null);
 /// acciones de cuenta sin importar implementaciones internas de `auth`.
 abstract interface class AccountActionsPort {
   Future<void> signOut();
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
   Future<void> deleteAccount({required String password});
 }
 

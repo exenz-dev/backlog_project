@@ -34,13 +34,16 @@ class ImageCropScreen extends StatefulWidget {
 class _ImageCropScreenState extends State<ImageCropScreen> {
   static const double _minScale = 1.0;
   static const double _maxScale = 4.0;
+  static const double _doubleTapScale = 2.0;
 
   final TransformationController _transformationController =
       TransformationController();
 
+  late Uint8List _displayBytes;
   ui.Image? _decodedImage;
   bool _loadFailed = false;
   bool _exporting = false;
+  bool _rotating = false;
   bool _initialTransformSet = false;
   Size _lastViewportSize = Size.zero;
   double _currentScale = _minScale;
@@ -48,8 +51,9 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
   @override
   void initState() {
     super.initState();
+    _displayBytes = widget.imageBytes;
     _transformationController.addListener(_onTransformChanged);
-    _decodeImage();
+    _decodeImage(_displayBytes);
   }
 
   @override
@@ -71,15 +75,16 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     }
   }
 
-  Future<void> _decodeImage() async {
+  Future<void> _decodeImage(Uint8List bytes) async {
     try {
       final completer = Completer<ui.Image>();
-      ui.decodeImageFromList(widget.imageBytes, completer.complete);
+      ui.decodeImageFromList(bytes, completer.complete);
       final decoded = await completer.future;
       if (!mounted) {
         decoded.dispose();
         return;
       }
+      _decodedImage?.dispose();
       setState(() {
         _decodedImage = decoded;
       });
@@ -123,7 +128,6 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     final centerX = _lastViewportSize.width / 2;
     final centerY = _lastViewportSize.height / 2;
 
-    // Mantener el punto central actual en el centro al hacer zoom.
     final contentCenterX = (centerX - oldTx) / oldScale;
     final contentCenterY = (centerY - oldTy) / oldScale;
 
@@ -146,6 +150,14 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     });
   }
 
+  void _toggleDoubleTapZoom() {
+    if (_rotating || _exporting) {
+      return;
+    }
+    final nextScale = _currentScale < 1.5 ? _doubleTapScale : _minScale;
+    _setScale(nextScale);
+  }
+
   void _resetCrop() {
     final image = _decodedImage;
     if (image == null || _lastViewportSize == Size.zero) {
@@ -156,9 +168,64 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     });
   }
 
+  Future<void> _rotateClockwise() async {
+    final image = _decodedImage;
+    if (image == null || _rotating || _exporting) {
+      return;
+    }
+
+    setState(() {
+      _rotating = true;
+    });
+
+    try {
+      final newWidth = image.height;
+      final newHeight = image.width;
+
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.translate(newWidth.toDouble(), 0);
+      canvas.rotate(math.pi / 2);
+      canvas.drawImage(
+        image,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+
+      final picture = recorder.endRecording();
+      final rotatedImage = await picture.toImage(newWidth, newHeight);
+      final byteData = await rotatedImage.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      picture.dispose();
+
+      if (!mounted || byteData == null) {
+        rotatedImage.dispose();
+        return;
+      }
+
+      image.dispose();
+      setState(() {
+        _decodedImage = rotatedImage;
+        _displayBytes = byteData.buffer.asUint8List();
+        _initialTransformSet = false;
+        _rotating = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _rotating = false;
+        });
+      }
+    }
+  }
+
   Future<void> _applyCrop() async {
     final image = _decodedImage;
-    if (image == null || _lastViewportSize == Size.zero || _exporting) {
+    if (image == null ||
+        _lastViewportSize == Size.zero ||
+        _exporting ||
+        _rotating) {
       return;
     }
 
@@ -179,7 +246,9 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
       final rawWidth = (_lastViewportSize.width / scale) / coverScale;
       final rawHeight = (_lastViewportSize.height / scale) / coverScale;
       final srcWidth = rawWidth.clamp(1.0, image.width.toDouble()).toDouble();
-      final srcHeight = rawHeight.clamp(1.0, image.height.toDouble()).toDouble();
+      final srcHeight = rawHeight
+          .clamp(1.0, image.height.toDouble())
+          .toDouble();
       final srcLeft = ((-tx / scale) / coverScale)
           .clamp(0.0, math.max(0.0, image.width - srcWidth))
           .toDouble();
@@ -238,6 +307,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
+    final busy = _exporting || _rotating;
 
     return Scaffold(
       appBar: AppBar(
@@ -245,7 +315,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
         actions: <Widget>[
           TextButton(
             key: const ValueKey<String>('image-crop-apply-button'),
-            onPressed: _decodedImage == null || _exporting ? null : _applyCrop,
+            onPressed: _decodedImage == null || busy ? null : _applyCrop,
             child: _exporting
                 ? SizedBox(
                     width: spacing.iconSm,
@@ -318,22 +388,27 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                           });
                         }
 
-                        final viewer = SizedBox(
-                          width: viewportSize.width,
-                          height: viewportSize.height,
-                          child: InteractiveViewer(
-                            transformationController: _transformationController,
-                            constrained: false,
-                            minScale: _minScale,
-                            maxScale: _maxScale,
-                            boundaryMargin: EdgeInsets.zero,
-                            child: SizedBox(
-                              width: fitted.width,
-                              height: fitted.height,
-                              child: Image.memory(
-                                widget.imageBytes,
-                                fit: BoxFit.fill,
-                                gaplessPlayback: true,
+                        final viewer = GestureDetector(
+                          key: const ValueKey<String>('image-crop-viewport'),
+                          onDoubleTap: _toggleDoubleTapZoom,
+                          child: SizedBox(
+                            width: viewportSize.width,
+                            height: viewportSize.height,
+                            child: InteractiveViewer(
+                              transformationController:
+                                  _transformationController,
+                              constrained: false,
+                              minScale: _minScale,
+                              maxScale: _maxScale,
+                              boundaryMargin: EdgeInsets.zero,
+                              child: SizedBox(
+                                width: fitted.width,
+                                height: fitted.height,
+                                child: Image.memory(
+                                  _displayBytes,
+                                  fit: BoxFit.fill,
+                                  gaplessPlayback: true,
+                                ),
                               ),
                             ),
                           ),
@@ -382,7 +457,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                               ),
                               tooltip: l10n.imageCropZoomOutTooltip,
                               icon: const Icon(Icons.zoom_out_outlined),
-                              onPressed: _currentScale <= _minScale
+                              onPressed: busy || _currentScale <= _minScale
                                   ? null
                                   : () => _setScale(_currentScale - 0.25),
                             ),
@@ -394,7 +469,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                                 value: _currentScale,
                                 min: _minScale,
                                 max: _maxScale,
-                                onChanged: _setScale,
+                                onChanged: busy ? null : _setScale,
                               ),
                             ),
                             IconButton(
@@ -403,9 +478,17 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                               ),
                               tooltip: l10n.imageCropZoomInTooltip,
                               icon: const Icon(Icons.zoom_in_outlined),
-                              onPressed: _currentScale >= _maxScale
+                              onPressed: busy || _currentScale >= _maxScale
                                   ? null
                                   : () => _setScale(_currentScale + 0.25),
+                            ),
+                            IconButton(
+                              key: const ValueKey<String>(
+                                'image-crop-rotate-button',
+                              ),
+                              tooltip: l10n.imageCropRotateTooltip,
+                              icon: const Icon(Icons.rotate_right_outlined),
+                              onPressed: busy ? null : _rotateClockwise,
                             ),
                             IconButton(
                               key: const ValueKey<String>(
@@ -413,7 +496,7 @@ class _ImageCropScreenState extends State<ImageCropScreen> {
                               ),
                               tooltip: l10n.imageCropResetTooltip,
                               icon: const Icon(Icons.restart_alt_outlined),
-                              onPressed: _resetCrop,
+                              onPressed: busy ? null : _resetCrop,
                             ),
                           ],
                         ),

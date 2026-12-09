@@ -24,6 +24,25 @@ void main() {
       expect(AccountValidators.validatePassword('12345678'), isNull);
     });
 
+    test('evaluates password strength levels', () {
+      expect(
+        AccountValidators.evaluatePasswordStrength('abc'),
+        PasswordStrength.weak,
+      );
+      expect(
+        AccountValidators.evaluatePasswordStrength('password'),
+        PasswordStrength.weak,
+      );
+      expect(
+        AccountValidators.evaluatePasswordStrength('Password1'),
+        PasswordStrength.fair,
+      );
+      expect(
+        AccountValidators.evaluatePasswordStrength('StrongPass123!'),
+        PasswordStrength.strong,
+      );
+    });
+
     test('validates username rules (3-20 chars, alphanumeric + underscore)', () {
       expect(
         AccountValidators.validateUsername(''),

@@ -8,6 +8,8 @@ import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/validation/account_validators.dart';
+import '../../../core/widgets/password_strength_indicator.dart';
 import 'theme_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -19,6 +21,53 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _accountBusy = false;
+
+  Future<void> _openChangePasswordDialog() async {
+    final l10n = context.l10n;
+    final accountActions = ref.read(accountActionsPortProvider);
+    if (accountActions == null) {
+      return;
+    }
+
+    final result = await showDialog<({String current, String next})>(
+      context: context,
+      builder: (BuildContext dialogContext) => const _ChangePasswordDialog(),
+    );
+
+    if (result == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _accountBusy = true;
+    });
+
+    try {
+      await accountActions.changePassword(
+        currentPassword: result.current,
+        newPassword: result.next,
+      );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsPasswordChangedMessage)),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizedFailureMessage(error, l10n))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _accountBusy = false;
+        });
+      }
+    }
+  }
 
   Future<void> _confirmSignOut() async {
     final l10n = context.l10n;
@@ -139,6 +188,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final registry = ref.watch(themeRegistryProvider);
     final supabaseStatus = ref.watch(supabaseStatusProvider);
     final session = ref.watch(authSessionProvider);
+    final currentUsername = ref.watch(currentUsernameProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -211,6 +261,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: <Widget>[
+                  ListTile(
+                    key: const ValueKey<String>('settings-active-account-tile'),
+                    leading: Icon(
+                      Icons.account_circle_outlined,
+                      color: context.colorScheme.primary,
+                    ),
+                    title: Text(
+                      currentUsername != null && currentUsername.isNotEmpty
+                          ? '@$currentUsername'
+                          : l10n.settingsActiveAccountLabel,
+                    ),
+                    subtitle: Text(session.email),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    key: const ValueKey<String>('settings-change-password-tile'),
+                    enabled: !_accountBusy,
+                    leading: const Icon(Icons.password_outlined),
+                    title: Text(l10n.settingsChangePasswordTitle),
+                    subtitle: Text(l10n.settingsChangePasswordSubtitle),
+                    onTap: _openChangePasswordDialog,
+                  ),
+                  const Divider(),
                   ListTile(
                     key: const ValueKey<String>('settings-sign-out-tile'),
                     enabled: !_accountBusy,
@@ -319,6 +392,141 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       AppThemeIds.dark => l10n.themeOptionDarkSubtitle,
       _ => null,
     };
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _obscure = true;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    Navigator.of(context).pop((
+      current: _currentController.text,
+      next: _newController.text,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+
+    return AlertDialog(
+      title: Text(l10n.settingsChangePasswordDialogTitle),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              TextFormField(
+                key: const ValueKey<String>('change-password-current-field'),
+                controller: _currentController,
+                obscureText: _obscure,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l10n.settingsCurrentPasswordLabel,
+                  suffixIcon: IconButton(
+                    tooltip: _obscure
+                        ? l10n.authShowPasswordTooltip
+                        : l10n.authHidePasswordTooltip,
+                    icon: Icon(
+                      _obscure
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                  ),
+                ),
+                validator: (String? value) {
+                  if ((value ?? '').isEmpty) {
+                    return l10n.validationPasswordRequired;
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: spacing.sm),
+              TextFormField(
+                key: const ValueKey<String>('change-password-new-field'),
+                controller: _newController,
+                obscureText: _obscure,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  labelText: l10n.settingsNewPasswordLabel,
+                  helperText: l10n.authPasswordHelper,
+                ),
+                validator: (String? value) {
+                  return switch (AccountValidators.validatePassword(
+                    value ?? '',
+                  )) {
+                    PasswordValidationError.empty =>
+                      l10n.validationPasswordRequired,
+                    PasswordValidationError.tooShort =>
+                      l10n.validationPasswordTooShort,
+                    null => null,
+                  };
+                },
+              ),
+              if (_newController.text.isNotEmpty) ...<Widget>[
+                SizedBox(height: spacing.xs),
+                PasswordStrengthIndicator(password: _newController.text),
+              ],
+              SizedBox(height: spacing.sm),
+              TextFormField(
+                key: const ValueKey<String>('change-password-confirm-field'),
+                controller: _confirmController,
+                obscureText: _obscure,
+                textInputAction: TextInputAction.done,
+                onFieldSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  labelText: l10n.settingsConfirmNewPasswordLabel,
+                ),
+                validator: (String? value) {
+                  if ((value ?? '') != _newController.text) {
+                    return l10n.validationPasswordMismatch;
+                  }
+                  return null;
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('confirm-change-password-button'),
+          onPressed: _submit,
+          child: Text(l10n.settingsChangePasswordConfirm),
+        ),
+      ],
+    );
   }
 }
 

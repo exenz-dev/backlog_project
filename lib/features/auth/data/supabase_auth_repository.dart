@@ -31,6 +31,24 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<bool> isUsernameAvailable(String username) async {
+    final normalized = AccountValidators.normalizeUsername(username);
+    if (AccountValidators.validateUsername(normalized) != null) {
+      return false;
+    }
+    try {
+      final existing = await _client
+          .from('profiles')
+          .select('id')
+          .eq('username_lower', normalized.toLowerCase())
+          .maybeSingle();
+      return existing == null;
+    } catch (error) {
+      throw mapAuthException(error);
+    }
+  }
+
+  @override
   Future<AuthSessionUser> signUp({
     required String email,
     required String password,
@@ -110,6 +128,44 @@ class SupabaseAuthRepository implements AuthRepository {
   Future<void> sendPasswordResetEmail({required String email}) async {
     try {
       await _client.auth.resetPasswordForEmail(email.trim());
+    } catch (error) {
+      throw mapAuthException(error);
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _client.auth.currentUser;
+    final email = user?.email;
+    if (user == null || email == null || email.isEmpty) {
+      throw const AuthFailure(code: AuthFailureCode.unauthenticated);
+    }
+    if (AccountValidators.validatePassword(newPassword) != null) {
+      throw const AuthFailure(code: AuthFailureCode.weakPassword);
+    }
+
+    try {
+      try {
+        await _client.auth.signInWithPassword(
+          email: email,
+          password: currentPassword,
+        );
+      } on AuthException catch (authError) {
+        final code = (authError.code ?? '').toLowerCase();
+        final message = authError.message.toLowerCase();
+        if (code == 'invalid_credentials' ||
+            message.contains('invalid login credentials')) {
+          throw const AuthFailure(code: AuthFailureCode.invalidPassword);
+        }
+        rethrow;
+      }
+
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+    } on AppFailure {
+      rethrow;
     } catch (error) {
       throw mapAuthException(error);
     }

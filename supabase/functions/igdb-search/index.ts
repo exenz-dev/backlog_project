@@ -96,10 +96,10 @@ Deno.serve(async (req: Request) => {
       new Set(requestedGroups.flatMap((group) => platformGroups[group] ?? [])),
     );
 
-    // Excluir versiones duplicadas, mods, DLCs, bundles y packs (game_type: 0=main, 8=remake, 9=remaster, 10=expanded, 11=port).
+    // Incluir juegos principales, DLCs, expansiones, remakes, remasters y ports (excluir mods, bundles y packs).
     const whereClauses: string[] = [
       "version_parent = null",
-      "(game_type = (0,8,9,10,11) | game_type = null)",
+      "(game_type = (0,1,2,4,8,9,10,11) | game_type = null)",
     ];
     if (allowedPlatformIds.length > 0) {
       whereClauses.push(`platforms = (${allowedPlatformIds.join(",")})`);

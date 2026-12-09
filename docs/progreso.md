@@ -35,7 +35,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 - **Banner de perfil (RF-04 / CU-06):** añadido campo `banner_url` y bucket `banners` en Storage (JPG/PNG/WebP hasta 5 MB) mostrado como fondo de la tarjeta del perfil con velo de contraste adaptado al tema.
 - **Confirmación reforzada de borrado de cuenta (RF-06):** se exige introducir `@nombre`, contraseña actual (validada en servidor) y la frase `"ELIMINAR MI CUENTA"`.
 - **Avatar en la barra de navegación:** la pestaña *Perfil* del menú inferior muestra la foto de perfil del usuario cuando tiene una establecida, o el icono por defecto en caso contrario.
-- **Mejoras de calidad de vida del buscador (Hito 3, RF-17 / CU-02):** historial local de últimas 10 búsquedas al enfocar la barra (con borrado individual y total), ocultación del teclado al hacer scroll (`onDrag`), botón rápido *Quitar filtros*, paginación (*Cargar más*), ordenación (*Relevancia*, *Más recientes*, *Más antiguos*, *A–Z*), contador de resultados, esqueletos de carga animados y filtrado/relevancia en IGDB priorizando juegos principales sobre mods/DLCs/bundles.
+- **Mejoras de calidad de vida del buscador (Hito 3, RF-17 / CU-02):** historial local de últimas 10 búsquedas al enfocar la barra (con borrado individual y total), ocultación del teclado al hacer scroll (`onDrag`), botón rápido *Quitar filtros*, paginación (*Cargar más*), ordenación (*Relevancia*, *Más recientes*, *Más antiguos*, *A–Z*), contador de resultados, esqueletos de carga animados y filtrado/relevancia en IGDB incluyendo juegos principales, DLCs y expansiones (excluyendo mods/bundles/packs).
 
 ## Requisitos sin cumplir
 

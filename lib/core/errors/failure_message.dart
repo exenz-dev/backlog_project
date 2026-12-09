@@ -1,0 +1,28 @@
+import '../l10n/l10n.dart';
+import 'app_failure.dart';
+
+String localizedFailureMessage(Object error, AppLocalizations l10n) {
+  if (error is NetworkFailure) {
+    return l10n.stateOfflineSubtitle;
+  }
+  if (error is AuthFailure) {
+    return switch (error.code) {
+      AuthFailureCode.usernameAlreadyTaken => l10n.authErrorUsernameTaken,
+      AuthFailureCode.emailAlreadyInUse => l10n.authErrorEmailInUse,
+      AuthFailureCode.invalidCredentials => l10n.authErrorInvalidCredentials,
+      AuthFailureCode.invalidUsername => l10n.validationUsernameInvalid,
+      AuthFailureCode.weakPassword => l10n.validationPasswordTooShort,
+      AuthFailureCode.rateLimited => l10n.authErrorRateLimited,
+      AuthFailureCode.unauthenticated => l10n.authErrorUnauthenticated,
+      AuthFailureCode.notConfigured => l10n.authErrorSupabaseNotConfigured,
+      AuthFailureCode.unknown => l10n.authErrorGeneric,
+    };
+  }
+  if (error is ValidationFailure) {
+    return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
+  }
+  if (error is StorageFailure) {
+    return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
+  }
+  return l10n.authErrorGeneric;
+}

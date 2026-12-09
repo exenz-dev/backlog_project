@@ -169,6 +169,348 @@ abstract class AppLocalizations {
   /// **'Desde aquí gestionarás tu cuenta, tus listas públicas y las preferencias de la aplicación.'**
   String get profilePlaceholderSubtitle;
 
+  /// No description provided for @profileGuestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para gestionar tu perfil'**
+  String get profileGuestTitle;
+
+  /// No description provided for @profileGuestSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin cuenta puedes buscar juegos y leer fichas. Crea una cuenta o inicia sesión para organizar tus listas y reseñar.'**
+  String get profileGuestSubtitle;
+
+  /// No description provided for @profileEditButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get profileEditButton;
+
+  /// No description provided for @profilePublicListsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Listas públicas'**
+  String get profilePublicListsSection;
+
+  /// No description provided for @profilePublicListsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes listas públicas'**
+  String get profilePublicListsEmptyTitle;
+
+  /// No description provided for @profilePublicListsEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando configures tus listas en el próximo hito, las públicas aparecerán aquí en el orden que elijas.'**
+  String get profilePublicListsEmptySubtitle;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar perfil'**
+  String get editProfileTitle;
+
+  /// No description provided for @editProfileDisplayNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de perfil'**
+  String get editProfileDisplayNameLabel;
+
+  /// No description provided for @editProfileDisplayNameHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede repetirse y cambiarse cuando quieras. Máximo 50 caracteres.'**
+  String get editProfileDisplayNameHelper;
+
+  /// No description provided for @editProfileUsernameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'@nombre'**
+  String get editProfileUsernameLabel;
+
+  /// No description provided for @editProfileUsernameHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Único sin distinguir mayúsculas. Entre 3 y 20 caracteres (letras, números y guion bajo).'**
+  String get editProfileUsernameHelper;
+
+  /// No description provided for @editProfileChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto'**
+  String get editProfileChangePhoto;
+
+  /// No description provided for @editProfileRemovePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get editProfileRemovePhoto;
+
+  /// No description provided for @editProfilePhotoHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'JPG, PNG o WebP de hasta 5 MB.'**
+  String get editProfilePhotoHelper;
+
+  /// No description provided for @editProfileChooseGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get editProfileChooseGallery;
+
+  /// No description provided for @editProfileTakePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer una foto'**
+  String get editProfileTakePhoto;
+
+  /// No description provided for @editProfileSaveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get editProfileSaveButton;
+
+  /// No description provided for @editProfileSavedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil actualizado correctamente.'**
+  String get editProfileSavedMessage;
+
+  /// No description provided for @editProfilePhotoUpdatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil actualizada.'**
+  String get editProfilePhotoUpdatedMessage;
+
+  /// No description provided for @editProfilePhotoRemovedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil eliminada.'**
+  String get editProfilePhotoRemovedMessage;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Accede a tus listas, reseñas y preferencias.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authLoginButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar'**
+  String get authLoginButton;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige tu @nombre único y empieza a organizar tus videojuegos.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authRegisterButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get authRegisterButton;
+
+  /// No description provided for @authForgotPasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get authForgotPasswordTitle;
+
+  /// No description provided for @authForgotPasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.'**
+  String get authForgotPasswordSubtitle;
+
+  /// No description provided for @authForgotPasswordButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar enlace'**
+  String get authForgotPasswordButton;
+
+  /// No description provided for @authForgotPasswordLink.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Has olvidado tu contraseña?'**
+  String get authForgotPasswordLink;
+
+  /// No description provided for @authForgotPasswordSuccess.
+  ///
+  /// In es, this message translates to:
+  /// **'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.'**
+  String get authForgotPasswordSuccess;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authHasAccountPrompt.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta?'**
+  String get authHasAccountPrompt;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get authEmailLabel;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Mínimo 8 caracteres.'**
+  String get authPasswordHelper;
+
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar contraseña'**
+  String get authConfirmPasswordLabel;
+
+  /// No description provided for @authUsernameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'@nombre'**
+  String get authUsernameLabel;
+
+  /// No description provided for @authShowPasswordTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get authShowPasswordTooltip;
+
+  /// No description provided for @authHidePasswordTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get authHidePasswordTooltip;
+
+  /// No description provided for @validationEmailRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu correo electrónico.'**
+  String get validationEmailRequired;
+
+  /// No description provided for @validationEmailInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un correo electrónico válido.'**
+  String get validationEmailInvalid;
+
+  /// No description provided for @validationPasswordRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce tu contraseña.'**
+  String get validationPasswordRequired;
+
+  /// No description provided for @validationPasswordTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres.'**
+  String get validationPasswordTooShort;
+
+  /// No description provided for @validationPasswordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get validationPasswordMismatch;
+
+  /// No description provided for @validationUsernameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Introduce un @nombre.'**
+  String get validationUsernameRequired;
+
+  /// No description provided for @validationUsernameInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Debe tener entre 3 y 20 caracteres (solo letras, números y guion bajo).'**
+  String get validationUsernameInvalid;
+
+  /// No description provided for @validationDisplayNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre de perfil no puede superar los 50 caracteres.'**
+  String get validationDisplayNameTooLong;
+
+  /// No description provided for @validationAvatarInvalidFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Formato de imagen no válido. Usa JPG, PNG o WebP.'**
+  String get validationAvatarInvalidFormat;
+
+  /// No description provided for @validationAvatarTooLarge.
+  ///
+  /// In es, this message translates to:
+  /// **'La imagen supera el tamaño máximo permitido de 5 MB.'**
+  String get validationAvatarTooLarge;
+
+  /// No description provided for @authErrorUsernameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese @nombre ya está en uso. Prueba con otro.'**
+  String get authErrorUsernameTaken;
+
+  /// No description provided for @authErrorEmailInUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta registrada con ese correo electrónico.'**
+  String get authErrorEmailInUse;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico o contraseña incorrectos.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorRateLimited.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.'**
+  String get authErrorRateLimited;
+
+  /// No description provided for @authErrorUnauthenticated.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión ha caducado. Vuelve a iniciar sesión.'**
+  String get authErrorUnauthenticated;
+
+  /// No description provided for @authErrorSupabaseNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'Supabase no está configurado. Añade .env.json para usar cuentas.'**
+  String get authErrorSupabaseNotConfigured;
+
+  /// No description provided for @authErrorGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo completar la operación. Inténtalo de nuevo.'**
+  String get authErrorGeneric;
+
   /// No description provided for @settingsTitle.
   ///
   /// In es, this message translates to:
@@ -234,6 +576,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fondo oscuro con texto claro'**
   String get themeOptionDarkSubtitle;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsSignOutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get settingsSignOutTitle;
+
+  /// No description provided for @settingsSignOutSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cierra tu sesión en este dispositivo'**
+  String get settingsSignOutSubtitle;
+
+  /// No description provided for @settingsSignOutDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get settingsSignOutDialogTitle;
+
+  /// No description provided for @settingsSignOutDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Seguro que quieres cerrar sesión en este dispositivo?'**
+  String get settingsSignOutDialogMessage;
+
+  /// No description provided for @settingsSignOutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get settingsSignOutConfirm;
+
+  /// No description provided for @settingsSignedOutMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Has cerrado sesión.'**
+  String get settingsSignedOutMessage;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get settingsDeleteAccountTitle;
+
+  /// No description provided for @settingsDeleteAccountSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borra permanentemente tu cuenta, tu perfil y tu foto'**
+  String get settingsDeleteAccountSubtitle;
+
+  /// No description provided for @settingsDeleteAccountDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta permanentemente'**
+  String get settingsDeleteAccountDialogTitle;
+
+  /// No description provided for @settingsDeleteAccountDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil y tu foto. Escribe tu @nombre ({username}) para confirmar.'**
+  String settingsDeleteAccountDialogMessage(String username);
+
+  /// No description provided for @settingsDeleteAccountFieldLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe @{username}'**
+  String settingsDeleteAccountFieldLabel(String username);
+
+  /// No description provided for @settingsDeleteAccountConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get settingsDeleteAccountConfirm;
+
+  /// No description provided for @settingsAccountDeletedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta y tus datos han sido eliminados.'**
+  String get settingsAccountDeletedMessage;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get actionCancel;
 
   /// No description provided for @stateLoading.
   ///

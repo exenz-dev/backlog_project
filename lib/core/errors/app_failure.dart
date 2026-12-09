@@ -1,8 +1,41 @@
-sealed class AppFailure {
+enum AuthFailureCode {
+  invalidCredentials,
+  emailAlreadyInUse,
+  usernameAlreadyTaken,
+  invalidUsername,
+  weakPassword,
+  rateLimited,
+  unauthenticated,
+  notConfigured,
+  unknown,
+}
+
+sealed class AppFailure implements Exception {
   const AppFailure({required this.message, this.cause});
 
   final String message;
   final Object? cause;
+
+  @override
+  String toString() => '$runtimeType($message)';
+}
+
+final class AuthFailure extends AppFailure {
+  const AuthFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final AuthFailureCode code;
+}
+
+final class ValidationFailure extends AppFailure {
+  const ValidationFailure({required super.message, super.cause});
+}
+
+final class StorageFailure extends AppFailure {
+  const StorageFailure({required super.message, super.cause});
 }
 
 final class NetworkFailure extends AppFailure {

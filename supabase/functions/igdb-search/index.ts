@@ -20,6 +20,31 @@ function escapeApicalypseString(input: string): string {
   return input.replace(/\\/g, "\\\\").replace(/"/g, '\\"').trim();
 }
 
+function relevanceScore(raw: RawIgdbGame, normalizedQuery: string): number {
+  const title = (raw.name ?? "").trim().toLowerCase();
+  const ratingCount = raw.total_rating_count ?? 0;
+  let score = Math.min(ratingCount, 10000);
+
+  if (normalizedQuery.length > 0) {
+    if (title === normalizedQuery) {
+      score += 100000;
+    } else if (title.startsWith(`${normalizedQuery}:`) || title.startsWith(`${normalizedQuery} `)) {
+      score += 40000;
+    } else if (title.startsWith(normalizedQuery)) {
+      score += 30000;
+    } else if (title.includes(normalizedQuery)) {
+      score += 15000;
+    }
+  }
+
+  // Priorizar juegos principales (game_type 0) frente a remasters/ports secundarios.
+  if (raw.game_type === 0) {
+    score += 5000;
+  }
+
+  return score;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -51,9 +76,14 @@ Deno.serve(async (req: Request) => {
   );
   const rawLimit = typeof payload.limit === "number" ? payload.limit : 20;
   const limit = Math.max(1, Math.min(30, Math.floor(rawLimit)));
+  const rawOffset = typeof payload.offset === "number" ? payload.offset : 0;
+  const offset = Math.max(0, Math.floor(rawOffset));
 
   if (query.length === 0 && requestedGroups.length === 0) {
-    return jsonResponse({ games: [], source: "empty" }, 200);
+    return jsonResponse(
+      { games: [], hasMore: false, offset: 0, source: "empty" },
+      200,
+    );
   }
 
   const adminClient = createServiceClient();
@@ -66,7 +96,11 @@ Deno.serve(async (req: Request) => {
       new Set(requestedGroups.flatMap((group) => platformGroups[group] ?? [])),
     );
 
-    const whereClauses: string[] = ["version_parent = null"];
+    // Excluir versiones duplicadas, mods, DLCs, bundles y packs (game_type: 0=main, 8=remake, 9=remaster, 10=expanded, 11=port).
+    const whereClauses: string[] = [
+      "version_parent = null",
+      "(game_type = (0,8,9,10,11) | game_type = null)",
+    ];
     if (allowedPlatformIds.length > 0) {
       whereClauses.push(`platforms = (${allowedPlatformIds.join(",")})`);
     }
@@ -79,7 +113,11 @@ Deno.serve(async (req: Request) => {
       whereClauses.push("total_rating_count != null");
     }
     lines.push(`where ${whereClauses.join(" & ")};`);
-    lines.push(`limit ${limit};`);
+    // Pedir 1 extra para detectar si hay mas paginas.
+    lines.push(`limit ${limit + 1};`);
+    if (offset > 0) {
+      lines.push(`offset ${offset};`);
+    }
 
     const rawGames = await igdbPost<RawIgdbGame>(
       adminClient,
@@ -88,9 +126,22 @@ Deno.serve(async (req: Request) => {
       lines.join(" "),
     );
 
+    const hasMore = rawGames.length > limit;
+    const pageRaw = hasMore ? rawGames.slice(0, limit) : rawGames;
+
+    // En la primera pagina con texto, mejorar relevancia priorizando coincidencia exacta y juego principal.
+    const orderedRaw =
+      query.length > 0 && offset === 0
+        ? [...pageRaw].sort(
+            (a, b) =>
+              relevanceScore(b, query.toLowerCase()) -
+              relevanceScore(a, query.toLowerCase()),
+          )
+        : pageRaw;
+
     // Garantizar RF-18: deduplicacion estricta por igdb_id.
     const uniqueById = new Map<number, NormalizedGame>();
-    for (const raw of rawGames) {
+    for (const raw of orderedRaw) {
       if (typeof raw.id !== "number" || uniqueById.has(raw.id)) {
         continue;
       }
@@ -108,14 +159,16 @@ Deno.serve(async (req: Request) => {
         .upsert(games, { onConflict: "igdb_id" });
     }
 
-    return jsonResponse({ games, source: "igdb", stale: false }, 200);
+    return jsonResponse(
+      { games, hasMore, offset, source: "igdb", stale: false },
+      200,
+    );
   } catch (error) {
     if (error instanceof IgdbConfigError) {
       return jsonResponse({ error: "igdb_not_configured" }, 503);
     }
 
     if (error instanceof IgdbUnavailableError) {
-      // Fallback a la cache de public.games si hay coincidencias previas.
       if (query.length > 0) {
         const safePattern = query.replace(/[%_]/g, "\\$&");
         const { data: cachedGames } = await adminClient
@@ -124,11 +177,17 @@ Deno.serve(async (req: Request) => {
             "igdb_id, title, cover_url, summary, platforms, genres, developer, release_date, cached_at",
           )
           .ilike("title", `%${safePattern}%`)
-          .limit(limit);
+          .range(offset, offset + limit - 1);
 
         if (cachedGames && cachedGames.length > 0) {
           return jsonResponse(
-            { games: cachedGames, source: "cache", stale: true },
+            {
+              games: cachedGames,
+              hasMore: cachedGames.length >= limit,
+              offset,
+              source: "cache",
+              stale: true,
+            },
             200,
           );
         }

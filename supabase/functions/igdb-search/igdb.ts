@@ -325,6 +325,8 @@ export interface RawIgdbGame {
   name?: string;
   summary?: string;
   first_release_date?: number;
+  total_rating_count?: number;
+  game_type?: number;
   cover?: {
     image_id?: string;
   };
@@ -402,4 +404,4 @@ export function normalizeIgdbGame(raw: RawIgdbGame): NormalizedGame {
 }
 
 export const IGDB_GAME_FIELDS =
-  "id, name, summary, first_release_date, cover.image_id, platforms.id, platforms.name, platforms.abbreviation, genres.name, involved_companies.developer, involved_companies.company.name";
+  "id, name, summary, first_release_date, total_rating_count, game_type, cover.image_id, platforms.id, platforms.name, platforms.abbreviation, genres.name, involved_companies.developer, involved_companies.company.name";

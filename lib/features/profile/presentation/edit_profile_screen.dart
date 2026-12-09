@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,8 +12,11 @@ import '../../../core/validation/account_validators.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/avatar_file.dart';
 import '../domain/user_profile.dart';
+import 'image_crop_screen.dart';
 import 'profile_avatar.dart';
 import 'profile_controller.dart';
+
+enum _ProfileMediaTarget { avatar, banner }
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -25,16 +29,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _displayNameController = TextEditingController();
   final _usernameController = TextEditingController();
+  final _bioController = TextEditingController();
 
   bool _initialized = false;
   bool _savingProfile = false;
   bool _updatingPhoto = false;
+  bool _updatingBanner = false;
   String? _errorMessage;
 
   @override
   void dispose() {
     _displayNameController.dispose();
     _usernameController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
@@ -44,10 +51,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
     _displayNameController.text = profile.displayName;
     _usernameController.text = profile.username;
+    _bioController.text = profile.bio;
     _initialized = true;
   }
 
-  Future<void> _showPhotoSourceSheet() async {
+  Future<void> _showMediaSourceSheet(_ProfileMediaTarget target) async {
     final l10n = context.l10n;
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -76,10 +84,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    await _pickAndUploadPhoto(source);
+    await _pickCropAndUpload(source: source, target: target);
   }
 
-  Future<void> _pickAndUploadPhoto(ImageSource source) async {
+  Future<void> _pickCropAndUpload({
+    required ImageSource source,
+    required _ProfileMediaTarget target,
+  }) async {
     final l10n = context.l10n;
     setState(() {
       _errorMessage = null;
@@ -91,16 +102,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    final bytes = await picked.readAsBytes();
-    final validationError = AccountValidators.validateAvatar(
-      sizeInBytes: bytes.length,
+    final rawBytes = await picked.readAsBytes();
+    if (!mounted) {
+      return;
+    }
+    final initialValidation = AccountValidators.validateAvatar(
+      sizeInBytes: rawBytes.length,
       fileName: picked.name,
       declaredMimeType: picked.mimeType,
     );
 
-    if (validationError != null) {
+    if (initialValidation != null) {
       setState(() {
-        _errorMessage = switch (validationError) {
+        _errorMessage = switch (initialValidation) {
           AvatarValidationError.invalidFormat =>
             l10n.validationAvatarInvalidFormat,
           AvatarValidationError.tooLarge => l10n.validationAvatarTooLarge,
@@ -109,28 +123,69 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    final mimeType = AccountValidators.resolveAvatarMimeType(
-      fileName: picked.name,
-      declaredMimeType: picked.mimeType,
-    )!;
+    final isAvatar = target == _ProfileMediaTarget.avatar;
+    final croppedBytes = await Navigator.of(context).push<Uint8List>(
+      MaterialPageRoute<Uint8List>(
+        fullscreenDialog: true,
+        builder: (BuildContext _) => ImageCropScreen(
+          imageBytes: rawBytes,
+          title: isAvatar
+              ? l10n.imageCropAvatarTitle
+              : l10n.imageCropBannerTitle,
+          aspectRatio: isAvatar ? 1.0 : 2.6,
+          outputWidth: isAvatar ? 512 : 1200,
+          outputHeight: isAvatar ? 512 : 460,
+          isCircular: isAvatar,
+        ),
+      ),
+    );
+
+    if (croppedBytes == null || !mounted) {
+      return;
+    }
+
+    final croppedValidation = AccountValidators.validateAvatar(
+      sizeInBytes: croppedBytes.length,
+      fileName: isAvatar ? 'avatar.png' : 'banner.png',
+      declaredMimeType: 'image/png',
+    );
+    if (croppedValidation != null) {
+      setState(() {
+        _errorMessage = l10n.validationAvatarTooLarge;
+      });
+      return;
+    }
 
     setState(() {
-      _updatingPhoto = true;
+      if (isAvatar) {
+        _updatingPhoto = true;
+      } else {
+        _updatingBanner = true;
+      }
     });
 
     try {
-      await ref.read(myProfileProvider.notifier).uploadAvatar(
-            AvatarFile(
-              bytes: bytes,
-              fileName: picked.name,
-              mimeType: mimeType,
-            ),
-          );
+      final file = AvatarFile(
+        bytes: croppedBytes,
+        fileName: isAvatar ? 'avatar.png' : 'banner.png',
+        mimeType: 'image/png',
+      );
+      if (isAvatar) {
+        await ref.read(myProfileProvider.notifier).uploadAvatar(file);
+      } else {
+        await ref.read(myProfileProvider.notifier).uploadBanner(file);
+      }
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.editProfilePhotoUpdatedMessage)),
+        SnackBar(
+          content: Text(
+            isAvatar
+                ? l10n.editProfilePhotoUpdatedMessage
+                : l10n.editProfileBannerUpdatedMessage,
+          ),
+        ),
       );
     } catch (error) {
       if (!mounted) {
@@ -143,6 +198,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (mounted) {
         setState(() {
           _updatingPhoto = false;
+          _updatingBanner = false;
         });
       }
     }
@@ -179,6 +235,37 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
+  Future<void> _removeBanner() async {
+    final l10n = context.l10n;
+    setState(() {
+      _errorMessage = null;
+      _updatingBanner = true;
+    });
+
+    try {
+      await ref.read(myProfileProvider.notifier).removeBanner();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.editProfileBannerRemovedMessage)),
+      );
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _errorMessage = localizedFailureMessage(error, l10n);
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _updatingBanner = false;
+        });
+      }
+    }
+  }
+
   Future<void> _saveProfile() async {
     final l10n = context.l10n;
     setState(() {
@@ -197,6 +284,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(myProfileProvider.notifier).updateProfile(
             username: _usernameController.text,
             displayName: _displayNameController.text,
+            bio: _bioController.text,
           );
       if (!mounted) {
         return;
@@ -225,6 +313,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
     final profileAsync = ref.watch(myProfileProvider);
 
     return Scaffold(
@@ -253,7 +342,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           }
 
           _syncControllersIfNeeded(profile);
-          final isBusy = _savingProfile || _updatingPhoto;
+          final isBusy = _savingProfile || _updatingPhoto || _updatingBanner;
+          final hasBanner =
+              profile.bannerUrl != null && profile.bannerUrl!.trim().isNotEmpty;
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -272,7 +363,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             child: Container(
                               padding: EdgeInsets.all(spacing.md),
                               decoration: BoxDecoration(
-                                color: context.colorScheme.errorContainer,
+                                color: colorScheme.errorContainer,
                                 borderRadius: BorderRadius.circular(
                                   spacing.radiusMd,
                                 ),
@@ -282,7 +373,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 children: <Widget>[
                                   Icon(
                                     Icons.error_outline,
-                                    color: context.colorScheme.onErrorContainer,
+                                    color: colorScheme.onErrorContainer,
                                     size: spacing.iconSm,
                                   ),
                                   SizedBox(width: spacing.sm),
@@ -291,9 +382,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                       _errorMessage!,
                                       style: context.textTheme.bodyMedium
                                           ?.copyWith(
-                                        color: context
-                                            .colorScheme
-                                            .onErrorContainer,
+                                        color: colorScheme.onErrorContainer,
                                       ),
                                     ),
                                   ),
@@ -328,7 +417,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                     ),
                                     onPressed: isBusy
                                         ? null
-                                        : _showPhotoSourceSheet,
+                                        : () => _showMediaSourceSheet(
+                                            _ProfileMediaTarget.avatar,
+                                          ),
                                     icon: const Icon(
                                       Icons.photo_camera_outlined,
                                     ),
@@ -350,7 +441,118 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               Text(
                                 l10n.editProfilePhotoHelper,
                                 style: context.textTheme.bodySmall?.copyWith(
-                                  color: context.colorScheme.onSurfaceVariant,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: spacing.lg),
+                        Text(
+                          l10n.editProfileBannerSection,
+                          style: context.textTheme.titleSmall?.copyWith(
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                        SizedBox(height: spacing.sm),
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              AspectRatio(
+                                aspectRatio: 2.6,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: <Widget>[
+                                    if (hasBanner)
+                                      Image.network(
+                                        profile.bannerUrl!,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (
+                                          BuildContext _,
+                                          Object _,
+                                          StackTrace? _,
+                                        ) =>
+                                            Container(
+                                              color: colorScheme
+                                                  .surfaceContainerHighest,
+                                            ),
+                                      )
+                                    else
+                                      Container(
+                                        color:
+                                            colorScheme.surfaceContainerHighest,
+                                        child: Icon(
+                                          Icons.panorama_outlined,
+                                          size: spacing.iconLg,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    if (_updatingBanner)
+                                      Container(
+                                        color: colorScheme.surface.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                        child: const Center(
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.all(spacing.sm),
+                                child: Column(
+                                  children: <Widget>[
+                                    Wrap(
+                                      spacing: spacing.sm,
+                                      alignment: WrapAlignment.center,
+                                      children: <Widget>[
+                                        FilledButton.tonalIcon(
+                                          key: const ValueKey<String>(
+                                            'edit-profile-change-banner-button',
+                                          ),
+                                          onPressed: isBusy
+                                              ? null
+                                              : () => _showMediaSourceSheet(
+                                                  _ProfileMediaTarget.banner,
+                                                ),
+                                          icon: const Icon(
+                                            Icons.wallpaper_outlined,
+                                          ),
+                                          label: Text(
+                                            l10n.editProfileChangeBanner,
+                                          ),
+                                        ),
+                                        if (hasBanner)
+                                          TextButton.icon(
+                                            key: const ValueKey<String>(
+                                              'edit-profile-remove-banner-button',
+                                            ),
+                                            onPressed: isBusy
+                                                ? null
+                                                : _removeBanner,
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                            ),
+                                            label: Text(
+                                              l10n.editProfileRemoveBanner,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    SizedBox(height: spacing.xs),
+                                    Text(
+                                      l10n.editProfileBannerHelper,
+                                      style: context.textTheme.bodySmall
+                                          ?.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
@@ -385,8 +587,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                           controller: _usernameController,
                           enabled: !isBusy,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) => _saveProfile(),
+                          textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             labelText: l10n.editProfileUsernameLabel,
                             helperText: l10n.editProfileUsernameHelper,
@@ -401,6 +602,33 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 l10n.validationUsernameRequired,
                               UsernameValidationError.invalidFormat =>
                                 l10n.validationUsernameInvalid,
+                              null => null,
+                            };
+                          },
+                        ),
+                        SizedBox(height: spacing.md),
+                        TextFormField(
+                          key: const ValueKey<String>(
+                            'edit-profile-bio-field',
+                          ),
+                          controller: _bioController,
+                          enabled: !isBusy,
+                          minLines: 3,
+                          maxLines: 5,
+                          maxLength: AccountValidators.maxBioLength,
+                          textInputAction: TextInputAction.newline,
+                          decoration: InputDecoration(
+                            labelText: l10n.editProfileBioLabel,
+                            helperText: l10n.editProfileBioHelper,
+                            helperMaxLines: 2,
+                            alignLabelWithHint: true,
+                          ),
+                          validator: (String? value) {
+                            return switch (AccountValidators.validateBio(
+                              value ?? '',
+                            )) {
+                              BioValidationError.tooLong =>
+                                l10n.validationBioTooLong,
                               null => null,
                             };
                           },

@@ -235,6 +235,102 @@ abstract class AppLocalizations {
   /// **'Único sin distinguir mayúsculas. Entre 3 y 20 caracteres (letras, números y guion bajo).'**
   String get editProfileUsernameHelper;
 
+  /// No description provided for @editProfileBioLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get editProfileBioLabel;
+
+  /// No description provided for @editProfileBioHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntales qué juegas o qué géneros te gustan. Máximo 250 caracteres.'**
+  String get editProfileBioHelper;
+
+  /// No description provided for @editProfileBannerSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Banner de perfil'**
+  String get editProfileBannerSection;
+
+  /// No description provided for @editProfileChangeBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar banner'**
+  String get editProfileChangeBanner;
+
+  /// No description provided for @editProfileRemoveBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar banner'**
+  String get editProfileRemoveBanner;
+
+  /// No description provided for @editProfileBannerHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Se mostrará como fondo de tu tarjeta de perfil. JPG, PNG o WebP de hasta 5 MB.'**
+  String get editProfileBannerHelper;
+
+  /// No description provided for @editProfileBannerUpdatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Banner de perfil actualizado.'**
+  String get editProfileBannerUpdatedMessage;
+
+  /// No description provided for @editProfileBannerRemovedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Banner de perfil eliminado.'**
+  String get editProfileBannerRemovedMessage;
+
+  /// No description provided for @imageCropAvatarTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar foto de perfil'**
+  String get imageCropAvatarTitle;
+
+  /// No description provided for @imageCropBannerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustar banner de perfil'**
+  String get imageCropBannerTitle;
+
+  /// No description provided for @imageCropInstructions.
+  ///
+  /// In es, this message translates to:
+  /// **'Arrastra y pellizca (o usa los botones) para encuadrar y redimensionar la imagen.'**
+  String get imageCropInstructions;
+
+  /// No description provided for @imageCropZoomInTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Acercar imagen'**
+  String get imageCropZoomInTooltip;
+
+  /// No description provided for @imageCropZoomOutTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Alejar imagen'**
+  String get imageCropZoomOutTooltip;
+
+  /// No description provided for @imageCropResetTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer encuadre'**
+  String get imageCropResetTooltip;
+
+  /// No description provided for @imageCropApplyButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Aplicar'**
+  String get imageCropApplyButton;
+
+  /// No description provided for @imageCropErrorLoad.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la imagen seleccionada.'**
+  String get imageCropErrorLoad;
+
   /// No description provided for @editProfileChangePhoto.
   ///
   /// In es, this message translates to:
@@ -457,6 +553,12 @@ abstract class AppLocalizations {
   /// **'El nombre de perfil no puede superar los 50 caracteres.'**
   String get validationDisplayNameTooLong;
 
+  /// No description provided for @validationBioTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La descripción no puede superar los 250 caracteres.'**
+  String get validationBioTooLong;
+
   /// No description provided for @validationAvatarInvalidFormat.
   ///
   /// In es, this message translates to:
@@ -486,6 +588,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Correo electrónico o contraseña incorrectos.'**
   String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorInvalidPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña introducida no es correcta.'**
+  String get authErrorInvalidPassword;
 
   /// No description provided for @authErrorRateLimited.
   ///
@@ -628,7 +736,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Borra permanentemente tu cuenta, tu perfil y tu foto'**
+  /// **'Borra permanentemente tu cuenta, tu perfil, tu foto y tu banner'**
   String get settingsDeleteAccountSubtitle;
 
   /// No description provided for @settingsDeleteAccountDialogTitle.
@@ -640,14 +748,32 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDeleteAccountDialogMessage.
   ///
   /// In es, this message translates to:
-  /// **'Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil y tu foto. Escribe tu @nombre ({username}) para confirmar.'**
-  String settingsDeleteAccountDialogMessage(String username);
+  /// **'Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil, tu foto y tu banner. Introduce tu @nombre ({username}), tu contraseña y escribe \"{phrase}\" para confirmar.'**
+  String settingsDeleteAccountDialogMessage(String username, String phrase);
 
   /// No description provided for @settingsDeleteAccountFieldLabel.
   ///
   /// In es, this message translates to:
-  /// **'Escribe @{username}'**
+  /// **'Tu @nombre (@{username})'**
   String settingsDeleteAccountFieldLabel(String username);
+
+  /// No description provided for @settingsDeleteAccountPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña'**
+  String get settingsDeleteAccountPasswordLabel;
+
+  /// No description provided for @settingsDeleteAccountPhraseLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe {phrase}'**
+  String settingsDeleteAccountPhraseLabel(String phrase);
+
+  /// No description provided for @settingsDeleteAccountPhraseValue.
+  ///
+  /// In es, this message translates to:
+  /// **'ELIMINAR MI CUENTA'**
+  String get settingsDeleteAccountPhraseValue;
 
   /// No description provided for @settingsDeleteAccountConfirm.
   ///

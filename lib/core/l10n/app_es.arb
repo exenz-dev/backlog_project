@@ -24,6 +24,22 @@
   "editProfileDisplayNameHelper": "Puede repetirse y cambiarse cuando quieras. Máximo 50 caracteres.",
   "editProfileUsernameLabel": "@nombre",
   "editProfileUsernameHelper": "Único sin distinguir mayúsculas. Entre 3 y 20 caracteres (letras, números y guion bajo).",
+  "editProfileBioLabel": "Descripción",
+  "editProfileBioHelper": "Cuéntales qué juegas o qué géneros te gustan. Máximo 250 caracteres.",
+  "editProfileBannerSection": "Banner de perfil",
+  "editProfileChangeBanner": "Cambiar banner",
+  "editProfileRemoveBanner": "Quitar banner",
+  "editProfileBannerHelper": "Se mostrará como fondo de tu tarjeta de perfil. JPG, PNG o WebP de hasta 5 MB.",
+  "editProfileBannerUpdatedMessage": "Banner de perfil actualizado.",
+  "editProfileBannerRemovedMessage": "Banner de perfil eliminado.",
+  "imageCropAvatarTitle": "Ajustar foto de perfil",
+  "imageCropBannerTitle": "Ajustar banner de perfil",
+  "imageCropInstructions": "Arrastra y pellizca (o usa los botones) para encuadrar y redimensionar la imagen.",
+  "imageCropZoomInTooltip": "Acercar imagen",
+  "imageCropZoomOutTooltip": "Alejar imagen",
+  "imageCropResetTooltip": "Restablecer encuadre",
+  "imageCropApplyButton": "Aplicar",
+  "imageCropErrorLoad": "No se pudo abrir la imagen seleccionada.",
   "editProfileChangePhoto": "Cambiar foto",
   "editProfileRemovePhoto": "Quitar foto",
   "editProfilePhotoHelper": "JPG, PNG o WebP de hasta 5 MB.",
@@ -61,11 +77,13 @@
   "validationUsernameRequired": "Introduce un @nombre.",
   "validationUsernameInvalid": "Debe tener entre 3 y 20 caracteres (solo letras, números y guion bajo).",
   "validationDisplayNameTooLong": "El nombre de perfil no puede superar los 50 caracteres.",
+  "validationBioTooLong": "La descripción no puede superar los 250 caracteres.",
   "validationAvatarInvalidFormat": "Formato de imagen no válido. Usa JPG, PNG o WebP.",
   "validationAvatarTooLarge": "La imagen supera el tamaño máximo permitido de 5 MB.",
   "authErrorUsernameTaken": "Ese @nombre ya está en uso. Prueba con otro.",
   "authErrorEmailInUse": "Ya existe una cuenta registrada con ese correo electrónico.",
   "authErrorInvalidCredentials": "Correo electrónico o contraseña incorrectos.",
+  "authErrorInvalidPassword": "La contraseña introducida no es correcta.",
   "authErrorRateLimited": "Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.",
   "authErrorUnauthenticated": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
   "authErrorSupabaseNotConfigured": "Supabase no está configurado. Añade .env.json para usar cuentas.",
@@ -89,17 +107,20 @@
   "settingsSignOutConfirm": "Cerrar sesión",
   "settingsSignedOutMessage": "Has cerrado sesión.",
   "settingsDeleteAccountTitle": "Eliminar cuenta",
-  "settingsDeleteAccountSubtitle": "Borra permanentemente tu cuenta, tu perfil y tu foto",
+  "settingsDeleteAccountSubtitle": "Borra permanentemente tu cuenta, tu perfil, tu foto y tu banner",
   "settingsDeleteAccountDialogTitle": "Eliminar cuenta permanentemente",
-  "settingsDeleteAccountDialogMessage": "Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil y tu foto. Escribe tu @nombre ({username}) para confirmar.",
+  "settingsDeleteAccountDialogMessage": "Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil, tu foto y tu banner. Introduce tu @nombre ({username}), tu contraseña y escribe \"{phrase}\" para confirmar.",
   "@settingsDeleteAccountDialogMessage": {
     "placeholders": {
       "username": {
         "type": "String"
+      },
+      "phrase": {
+        "type": "String"
       }
     }
   },
-  "settingsDeleteAccountFieldLabel": "Escribe @{username}",
+  "settingsDeleteAccountFieldLabel": "Tu @nombre (@{username})",
   "@settingsDeleteAccountFieldLabel": {
     "placeholders": {
       "username": {
@@ -107,6 +128,16 @@
       }
     }
   },
+  "settingsDeleteAccountPasswordLabel": "Tu contraseña",
+  "settingsDeleteAccountPhraseLabel": "Escribe {phrase}",
+  "@settingsDeleteAccountPhraseLabel": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsDeleteAccountPhraseValue": "ELIMINAR MI CUENTA",
   "settingsDeleteAccountConfirm": "Eliminar cuenta",
   "settingsAccountDeletedMessage": "Tu cuenta y tus datos han sido eliminados.",
   "actionCancel": "Cancelar",

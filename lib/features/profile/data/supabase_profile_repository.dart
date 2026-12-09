@@ -14,8 +14,9 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   static const String _profilesTable = 'profiles';
   static const String _avatarsBucket = 'avatars';
+  static const String _bannersBucket = 'banners';
   static const String _profileColumns =
-      'id, username, display_name, avatar_url, theme, created_at, updated_at';
+      'id, username, display_name, bio, avatar_url, banner_url, theme, created_at, updated_at';
 
   final SupabaseClient _client;
 
@@ -66,15 +67,20 @@ class SupabaseProfileRepository implements ProfileRepository {
     required String userId,
     required String username,
     required String displayName,
+    required String bio,
   }) async {
     final normalizedUsername = AccountValidators.normalizeUsername(username);
     final normalizedDisplayName = displayName.trim();
+    final normalizedBio = bio.trim();
 
     if (AccountValidators.validateUsername(normalizedUsername) != null) {
       throw const AuthFailure(code: AuthFailureCode.invalidUsername);
     }
     if (AccountValidators.validateDisplayName(normalizedDisplayName) != null) {
       throw const ValidationFailure(message: 'display_name_too_long');
+    }
+    if (AccountValidators.validateBio(normalizedBio) != null) {
+      throw const ValidationFailure(message: 'bio_too_long');
     }
 
     try {
@@ -91,6 +97,7 @@ class SupabaseProfileRepository implements ProfileRepository {
           .update(<String, dynamic>{
             'username': normalizedUsername,
             'display_name': normalizedDisplayName,
+            'bio': normalizedBio,
           })
           .eq('id', userId)
           .select(_profileColumns)
@@ -108,6 +115,54 @@ class SupabaseProfileRepository implements ProfileRepository {
   Future<UserProfile> uploadAvatar({
     required String userId,
     required AvatarFile file,
+  }) {
+    return _uploadProfileImage(
+      userId: userId,
+      file: file,
+      bucket: _avatarsBucket,
+      column: 'avatar_url',
+      prefix: 'avatar',
+    );
+  }
+
+  @override
+  Future<UserProfile> removeAvatar({required String userId}) {
+    return _removeProfileImage(
+      userId: userId,
+      bucket: _avatarsBucket,
+      column: 'avatar_url',
+    );
+  }
+
+  @override
+  Future<UserProfile> uploadBanner({
+    required String userId,
+    required AvatarFile file,
+  }) {
+    return _uploadProfileImage(
+      userId: userId,
+      file: file,
+      bucket: _bannersBucket,
+      column: 'banner_url',
+      prefix: 'banner',
+    );
+  }
+
+  @override
+  Future<UserProfile> removeBanner({required String userId}) {
+    return _removeProfileImage(
+      userId: userId,
+      bucket: _bannersBucket,
+      column: 'banner_url',
+    );
+  }
+
+  Future<UserProfile> _uploadProfileImage({
+    required String userId,
+    required AvatarFile file,
+    required String bucket,
+    required String column,
+    required String prefix,
   }) async {
     final validationError = AccountValidators.validateAvatar(
       sizeInBytes: file.bytes.length,
@@ -124,14 +179,14 @@ class SupabaseProfileRepository implements ProfileRepository {
     )!;
     final extension = AccountValidators.extensionForMimeType(resolvedMime);
     final objectPath =
-        '$userId/avatar_${DateTime.now().millisecondsSinceEpoch}.$extension';
+        '$userId/${prefix}_${DateTime.now().millisecondsSinceEpoch}.$extension';
 
     try {
       final existingFiles = await _client.storage
-          .from(_avatarsBucket)
+          .from(bucket)
           .list(path: userId);
 
-      await _client.storage.from(_avatarsBucket).uploadBinary(
+      await _client.storage.from(bucket).uploadBinary(
             objectPath,
             file.bytes,
             fileOptions: FileOptions(
@@ -141,13 +196,11 @@ class SupabaseProfileRepository implements ProfileRepository {
             ),
           );
 
-      final publicUrl = _client.storage
-          .from(_avatarsBucket)
-          .getPublicUrl(objectPath);
+      final publicUrl = _client.storage.from(bucket).getPublicUrl(objectPath);
 
       final updated = await _client
           .from(_profilesTable)
-          .update(<String, dynamic>{'avatar_url': publicUrl})
+          .update(<String, dynamic>{column: publicUrl})
           .eq('id', userId)
           .select(_profileColumns)
           .single();
@@ -158,9 +211,9 @@ class SupabaseProfileRepository implements ProfileRepository {
           .toList();
       if (stalePaths.isNotEmpty) {
         try {
-          await _client.storage.from(_avatarsBucket).remove(stalePaths);
+          await _client.storage.from(bucket).remove(stalePaths);
         } catch (_) {
-          // No bloqueamos la actualización del perfil si falla la limpieza de archivos antiguos.
+          // No bloqueamos la actualización si falla la limpieza de archivos previos.
         }
       }
 
@@ -172,22 +225,25 @@ class SupabaseProfileRepository implements ProfileRepository {
     }
   }
 
-  @override
-  Future<UserProfile> removeAvatar({required String userId}) async {
+  Future<UserProfile> _removeProfileImage({
+    required String userId,
+    required String bucket,
+    required String column,
+  }) async {
     try {
       final existingFiles = await _client.storage
-          .from(_avatarsBucket)
+          .from(bucket)
           .list(path: userId);
       final paths = existingFiles
           .map((FileObject item) => '$userId/${item.name}')
           .toList();
       if (paths.isNotEmpty) {
-        await _client.storage.from(_avatarsBucket).remove(paths);
+        await _client.storage.from(bucket).remove(paths);
       }
 
       final updated = await _client
           .from(_profilesTable)
-          .update(<String, dynamic>{'avatar_url': null})
+          .update(<String, dynamic>{column: null})
           .eq('id', userId)
           .select(_profileColumns)
           .single();

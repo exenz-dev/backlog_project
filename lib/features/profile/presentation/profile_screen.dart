@@ -122,6 +122,10 @@ class _ProfileContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+    final bannerUrl = profile.bannerUrl?.trim();
+    final hasBanner = bannerUrl != null && bannerUrl.isNotEmpty;
+    final bioText = profile.bio.trim();
 
     return RefreshIndicator(
       onRefresh: () => ref.read(myProfileProvider.notifier).refreshProfile(),
@@ -129,37 +133,84 @@ class _ProfileContent extends ConsumerWidget {
         padding: EdgeInsets.all(spacing.md),
         children: <Widget>[
           Card(
-            child: Padding(
-              padding: EdgeInsets.all(spacing.lg),
-              child: Column(
-                children: <Widget>[
-                  ProfileAvatar(
-                    initial: profile.initial,
-                    avatarUrl: profile.avatarUrl,
-                  ),
-                  SizedBox(height: spacing.md),
-                  Text(
-                    profile.effectiveDisplayName,
-                    style: context.textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: spacing.xs),
-                  Text(
-                    '@${profile.username}',
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
+            key: const ValueKey<String>('profile-header-card'),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              children: <Widget>[
+                if (hasBanner)
+                  Positioned.fill(
+                    child: Image.network(
+                      bannerUrl,
+                      key: const ValueKey<String>('profile-banner-image'),
+                      fit: BoxFit.cover,
+                      errorBuilder: (
+                        BuildContext _,
+                        Object _,
+                        StackTrace? _,
+                      ) =>
+                          const SizedBox.shrink(),
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: spacing.md),
-                  FilledButton.tonalIcon(
-                    key: const ValueKey<String>('profile-edit-button'),
-                    onPressed: () => context.go(AppRoutes.editProfile),
-                    icon: const Icon(Icons.edit_outlined),
-                    label: Text(l10n.profileEditButton),
+                if (hasBanner)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[
+                            colorScheme.surface.withValues(alpha: 0.55),
+                            colorScheme.surface.withValues(alpha: 0.88),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ],
-              ),
+                Padding(
+                  padding: EdgeInsets.all(spacing.lg),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      children: <Widget>[
+                        ProfileAvatar(
+                          initial: profile.initial,
+                          avatarUrl: profile.avatarUrl,
+                        ),
+                        SizedBox(height: spacing.md),
+                        Text(
+                          profile.effectiveDisplayName,
+                          style: context.textTheme.headlineSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: spacing.xs),
+                        Text(
+                          '@${profile.username}',
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        if (bioText.isNotEmpty) ...<Widget>[
+                          SizedBox(height: spacing.md),
+                          Text(
+                            bioText,
+                            key: const ValueKey<String>('profile-bio-text'),
+                            style: context.textTheme.bodyMedium,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                        SizedBox(height: spacing.md),
+                        FilledButton.tonalIcon(
+                          key: const ValueKey<String>('profile-edit-button'),
+                          onPressed: () => context.go(AppRoutes.editProfile),
+                          icon: const Icon(Icons.edit_outlined),
+                          label: Text(l10n.profileEditButton),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           SizedBox(height: spacing.lg),
@@ -168,7 +219,7 @@ class _ProfileContent extends ConsumerWidget {
             child: Text(
               l10n.profilePublicListsSection,
               style: context.textTheme.titleSmall?.copyWith(
-                color: context.colorScheme.primary,
+                color: colorScheme.primary,
               ),
             ),
           ),
@@ -181,7 +232,7 @@ class _ProfileContent extends ConsumerWidget {
                   Icon(
                     Icons.collections_bookmark_outlined,
                     size: spacing.iconLg,
-                    color: context.colorScheme.onSurfaceVariant,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   SizedBox(height: spacing.sm),
                   Text(
@@ -193,7 +244,7 @@ class _ProfileContent extends ConsumerWidget {
                   Text(
                     l10n.profilePublicListsEmptySubtitle,
                     style: context.textTheme.bodyMedium?.copyWith(
-                      color: context.colorScheme.onSurfaceVariant,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                     textAlign: TextAlign.center,
                   ),

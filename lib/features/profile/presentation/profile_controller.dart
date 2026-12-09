@@ -43,6 +43,7 @@ class MyProfileController extends AsyncNotifier<UserProfile?> {
   Future<UserProfile> updateProfile({
     required String username,
     required String displayName,
+    required String bio,
   }) async {
     final session = ref.read(authSessionProvider);
     final repository = ref.read(profileRepositoryProvider);
@@ -57,6 +58,7 @@ class MyProfileController extends AsyncNotifier<UserProfile?> {
       userId: session.id,
       username: username,
       displayName: displayName,
+      bio: bio,
     );
     state = AsyncData<UserProfile?>(updated);
     return updated;
@@ -91,6 +93,39 @@ class MyProfileController extends AsyncNotifier<UserProfile?> {
     }
 
     final updated = await repository.removeAvatar(userId: session.id);
+    state = AsyncData<UserProfile?>(updated);
+    return updated;
+  }
+
+  Future<UserProfile> uploadBanner(AvatarFile file) async {
+    final session = ref.read(authSessionProvider);
+    final repository = ref.read(profileRepositoryProvider);
+    if (session == null) {
+      throw const AuthFailure(code: AuthFailureCode.unauthenticated);
+    }
+    if (repository == null) {
+      throw const AuthFailure(code: AuthFailureCode.notConfigured);
+    }
+
+    final updated = await repository.uploadBanner(
+      userId: session.id,
+      file: file,
+    );
+    state = AsyncData<UserProfile?>(updated);
+    return updated;
+  }
+
+  Future<UserProfile> removeBanner() async {
+    final session = ref.read(authSessionProvider);
+    final repository = ref.read(profileRepositoryProvider);
+    if (session == null) {
+      throw const AuthFailure(code: AuthFailureCode.unauthenticated);
+    }
+    if (repository == null) {
+      throw const AuthFailure(code: AuthFailureCode.notConfigured);
+    }
+
+    final updated = await repository.removeBanner(userId: session.id);
     state = AsyncData<UserProfile?>(updated);
     return updated;
   }

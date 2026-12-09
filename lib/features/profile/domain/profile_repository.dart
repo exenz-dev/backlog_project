@@ -10,6 +10,7 @@ abstract interface class ProfileRepository {
     required String userId,
     required String username,
     required String displayName,
+    required String bio,
   });
 
   Future<UserProfile> uploadAvatar({
@@ -18,6 +19,13 @@ abstract interface class ProfileRepository {
   });
 
   Future<UserProfile> removeAvatar({required String userId});
+
+  Future<UserProfile> uploadBanner({
+    required String userId,
+    required AvatarFile file,
+  });
+
+  Future<UserProfile> removeBanner({required String userId});
 
   Future<void> updateThemePreference({
     required String userId,

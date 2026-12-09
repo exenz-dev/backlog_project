@@ -6,6 +6,8 @@ enum UsernameValidationError { empty, invalidFormat }
 
 enum DisplayNameValidationError { tooLong }
 
+enum BioValidationError { tooLong }
+
 enum AvatarValidationError { invalidFormat, tooLarge }
 
 abstract final class AccountValidators {
@@ -13,7 +15,9 @@ abstract final class AccountValidators {
   static const int maxUsernameLength = 20;
   static const int minPasswordLength = 8;
   static const int maxDisplayNameLength = 50;
+  static const int maxBioLength = 250;
   static const int maxAvatarSizeBytes = 5 * 1024 * 1024;
+  static const String deleteAccountConfirmationPhrase = 'ELIMINAR MI CUENTA';
 
   static final RegExp _emailRegex = RegExp(
     r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$',
@@ -71,6 +75,13 @@ abstract final class AccountValidators {
   static DisplayNameValidationError? validateDisplayName(String raw) {
     if (raw.trim().length > maxDisplayNameLength) {
       return DisplayNameValidationError.tooLong;
+    }
+    return null;
+  }
+
+  static BioValidationError? validateBio(String raw) {
+    if (raw.trim().length > maxBioLength) {
+      return BioValidationError.tooLong;
     }
     return null;
   }

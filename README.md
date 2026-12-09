@@ -11,7 +11,7 @@ App móvil (Android e iOS) en Flutter para organizar videojuegos en listas y res
 
 ## Cómo ejecutar la app en local
 
-1. Copia `env.example.json` a `.env.json` (archivo ignorado por Git) y completa `SUPABASE_URL` y `SUPABASE_ANON_KEY`.
+1. Copia `env.example.json` a `.env.json` (archivo ignorado por Git) y completa `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` (también se admite `SUPABASE_ANON_KEY`).
 2. Ejecuta:
 
 ```bash

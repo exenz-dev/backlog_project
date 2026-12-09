@@ -54,7 +54,7 @@ Future<SupabaseStatus> initializeSupabase(AppEnv env) async {
   try {
     await Supabase.initialize(
       url: env.supabaseUrl.trim(),
-      anonKey: env.supabaseAnonKey.trim(),
+      publishableKey: env.supabasePublishableKey.trim(),
     );
     return const SupabaseStatus.configured();
   } catch (error) {

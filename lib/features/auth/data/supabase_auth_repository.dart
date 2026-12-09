@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/auth/auth_session.dart';
@@ -153,8 +152,8 @@ AppFailure mapAuthException(Object error) {
     return error;
   }
   if (error is SocketException ||
-      error is http.ClientException ||
-      error is TimeoutException) {
+      error is TimeoutException ||
+      error.runtimeType.toString().contains('ClientException')) {
     return NetworkFailure(message: error.toString(), cause: error);
   }
   if (error is AuthRetryableFetchException) {

@@ -39,10 +39,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   bool _initialized = false;
   bool _savingProfile = false;
-  bool _updatingPhoto = false;
-  bool _updatingBanner = false;
   bool _allowDiscardPop = false;
   String? _errorMessage;
+
+  Uint8List? _pendingAvatarBytes;
+  bool _pendingRemoveAvatar = false;
+  Uint8List? _pendingBannerBytes;
+  bool _pendingRemoveBanner = false;
 
   Timer? _usernameCheckTimer;
   int _usernameCheckId = 0;
@@ -68,10 +71,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _initialized = true;
   }
 
-  bool _hasUnsavedChanges(UserProfile? profile) {
-    if (!_initialized || profile == null) {
-      return false;
-    }
+  bool _hasTextChanges(UserProfile profile) {
     final currentDisplay = _displayNameController.text.trim();
     final currentUsername = AccountValidators.normalizeUsername(
       _usernameController.text,
@@ -80,6 +80,19 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return currentDisplay != profile.displayName.trim() ||
         currentUsername != profile.username ||
         currentBio != profile.bio.trim();
+  }
+
+  bool get _hasMediaChanges =>
+      _pendingAvatarBytes != null ||
+      _pendingRemoveAvatar ||
+      _pendingBannerBytes != null ||
+      _pendingRemoveBanner;
+
+  bool _hasUnsavedChanges(UserProfile? profile) {
+    if (!_initialized || profile == null) {
+      return false;
+    }
+    return _hasTextChanges(profile) || _hasMediaChanges;
   }
 
   void _onUsernameChanged(String raw, UserProfile profile) {
@@ -197,10 +210,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       return;
     }
 
-    await _pickCropAndUpload(source: source, target: target);
+    await _pickAndCropMedia(source: source, target: target);
   }
 
-  Future<void> _pickCropAndUpload({
+  Future<void> _pickAndCropMedia({
     required ImageSource source,
     required _ProfileMediaTarget target,
   }) async {
@@ -270,116 +283,38 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
 
     setState(() {
+      _errorMessage = null;
       if (isAvatar) {
-        _updatingPhoto = true;
+        _pendingAvatarBytes = croppedBytes;
+        _pendingRemoveAvatar = false;
       } else {
-        _updatingBanner = true;
+        _pendingBannerBytes = croppedBytes;
+        _pendingRemoveBanner = false;
       }
     });
-
-    try {
-      final file = AvatarFile(
-        bytes: croppedBytes,
-        fileName: isAvatar ? 'avatar.png' : 'banner.png',
-        mimeType: 'image/png',
-      );
-      if (isAvatar) {
-        await ref.read(myProfileProvider.notifier).uploadAvatar(file);
-      } else {
-        await ref.read(myProfileProvider.notifier).uploadBanner(file);
-      }
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            isAvatar
-                ? l10n.editProfilePhotoUpdatedMessage
-                : l10n.editProfileBannerUpdatedMessage,
-          ),
-        ),
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _errorMessage = localizedFailureMessage(error, l10n);
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _updatingPhoto = false;
-          _updatingBanner = false;
-        });
-      }
-    }
   }
 
-  Future<void> _removePhoto() async {
-    final l10n = context.l10n;
+  void _stageRemovePhoto(UserProfile profile) {
+    final hadSavedAvatar =
+        profile.avatarUrl != null && profile.avatarUrl!.trim().isNotEmpty;
     setState(() {
       _errorMessage = null;
-      _updatingPhoto = true;
+      _pendingAvatarBytes = null;
+      _pendingRemoveAvatar = hadSavedAvatar;
     });
-
-    try {
-      await ref.read(myProfileProvider.notifier).removeAvatar();
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.editProfilePhotoRemovedMessage)),
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _errorMessage = localizedFailureMessage(error, l10n);
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _updatingPhoto = false;
-        });
-      }
-    }
   }
 
-  Future<void> _removeBanner() async {
-    final l10n = context.l10n;
+  void _stageRemoveBanner(UserProfile profile) {
+    final hadSavedBanner =
+        profile.bannerUrl != null && profile.bannerUrl!.trim().isNotEmpty;
     setState(() {
       _errorMessage = null;
-      _updatingBanner = true;
+      _pendingBannerBytes = null;
+      _pendingRemoveBanner = hadSavedBanner;
     });
-
-    try {
-      await ref.read(myProfileProvider.notifier).removeBanner();
-      if (!mounted) {
-        return;
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.editProfileBannerRemovedMessage)),
-      );
-    } catch (error) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _errorMessage = localizedFailureMessage(error, l10n);
-      });
-    } finally {
-      if (mounted) {
-        setState(() {
-          _updatingBanner = false;
-        });
-      }
-    }
   }
 
-  Future<void> _saveProfile() async {
+  Future<void> _saveProfile(UserProfile profile) async {
     final l10n = context.l10n;
     setState(() {
       _errorMessage = null;
@@ -394,11 +329,44 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     });
 
     try {
-      await ref.read(myProfileProvider.notifier).updateProfile(
-            username: _usernameController.text,
-            displayName: _displayNameController.text,
-            bio: _bioController.text,
-          );
+      final notifier = ref.read(myProfileProvider.notifier);
+
+      if (_hasTextChanges(profile) || !_hasMediaChanges) {
+        await notifier.updateProfile(
+          username: _usernameController.text,
+          displayName: _displayNameController.text,
+          bio: _bioController.text,
+        );
+      }
+
+      if (_pendingAvatarBytes != null) {
+        await notifier.uploadAvatar(
+          AvatarFile(
+            bytes: _pendingAvatarBytes!,
+            fileName: 'avatar.png',
+            mimeType: 'image/png',
+          ),
+        );
+        _pendingAvatarBytes = null;
+      } else if (_pendingRemoveAvatar) {
+        await notifier.removeAvatar();
+        _pendingRemoveAvatar = false;
+      }
+
+      if (_pendingBannerBytes != null) {
+        await notifier.uploadBanner(
+          AvatarFile(
+            bytes: _pendingBannerBytes!,
+            fileName: 'banner.png',
+            mimeType: 'image/png',
+          ),
+        );
+        _pendingBannerBytes = null;
+      } else if (_pendingRemoveBanner) {
+        await notifier.removeBanner();
+        _pendingRemoveBanner = false;
+      }
+
       if (!mounted) {
         return;
       }
@@ -467,10 +435,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             }
 
             _syncControllersIfNeeded(profile);
-            final isBusy = _savingProfile || _updatingPhoto || _updatingBanner;
-            final hasBanner =
-                profile.bannerUrl != null &&
-                profile.bannerUrl!.trim().isNotEmpty;
+            final isBusy = _savingProfile;
+            final hasEffectiveAvatar =
+                _pendingAvatarBytes != null ||
+                (!_pendingRemoveAvatar &&
+                    profile.avatarUrl != null &&
+                    profile.avatarUrl!.trim().isNotEmpty);
+            final hasEffectiveBanner =
+                _pendingBannerBytes != null ||
+                (!_pendingRemoveBanner &&
+                    profile.bannerUrl != null &&
+                    profile.bannerUrl!.trim().isNotEmpty);
 
             final normalizedDraftUsername = AccountValidators.normalizeUsername(
               _usernameController.text,
@@ -481,6 +456,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ? normalizedDraftUsername
                   : profile.username,
               bio: _bioController.text,
+              clearAvatarUrl: _pendingRemoveAvatar,
+              clearBannerUrl: _pendingRemoveBanner,
             );
 
             return SafeArea(
@@ -538,8 +515,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                     ProfileAvatar(
                                       initial: previewProfile.initial,
                                       avatarUrl: previewProfile.avatarUrl,
+                                      imageBytes: _pendingAvatarBytes,
                                     ),
-                                    if (_updatingPhoto)
+                                    if (_savingProfile &&
+                                        (_pendingAvatarBytes != null ||
+                                            _pendingRemoveAvatar))
                                       const CircularProgressIndicator(),
                                   ],
                                 ),
@@ -562,13 +542,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                       ),
                                       label: Text(l10n.editProfileChangePhoto),
                                     ),
-                                    if (profile.avatarUrl != null &&
-                                        profile.avatarUrl!.isNotEmpty)
+                                    if (hasEffectiveAvatar)
                                       TextButton.icon(
                                         key: const ValueKey<String>(
                                           'edit-profile-remove-photo-button',
                                         ),
-                                        onPressed: isBusy ? null : _removePhoto,
+                                        onPressed: isBusy
+                                            ? null
+                                            : () => _stageRemovePhoto(profile),
                                         icon: const Icon(Icons.delete_outline),
                                         label: Text(
                                           l10n.editProfileRemovePhoto,
@@ -597,7 +578,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           SizedBox(height: spacing.sm),
                           ProfileHeaderCard(
                             profile: previewProfile,
-                            isBannerLoading: _updatingBanner,
+                            avatarPreviewBytes: _pendingAvatarBytes,
+                            bannerPreviewBytes: _pendingBannerBytes,
+                            isBannerLoading: _savingProfile &&
+                                (_pendingBannerBytes != null ||
+                                    _pendingRemoveBanner),
                             showBannerPlaceholderIcon: true,
                           ),
                           SizedBox(height: spacing.sm),
@@ -617,12 +602,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 icon: const Icon(Icons.wallpaper_outlined),
                                 label: Text(l10n.editProfileChangeBanner),
                               ),
-                              if (hasBanner)
+                              if (hasEffectiveBanner)
                                 TextButton.icon(
                                   key: const ValueKey<String>(
                                     'edit-profile-remove-banner-button',
                                   ),
-                                  onPressed: isBusy ? null : _removeBanner,
+                                  onPressed: isBusy
+                                      ? null
+                                      : () => _stageRemoveBanner(profile),
                                   icon: const Icon(Icons.delete_outline),
                                   label: Text(l10n.editProfileRemoveBanner),
                                 ),
@@ -734,7 +721,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             key: const ValueKey<String>(
                               'edit-profile-save-button',
                             ),
-                            onPressed: isBusy ? null : _saveProfile,
+                            onPressed: isBusy
+                                ? null
+                                : () => _saveProfile(profile),
                             child: _savingProfile
                                 ? SizedBox(
                                     height: spacing.iconSm,

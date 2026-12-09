@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
@@ -7,25 +9,36 @@ class ProfileAvatar extends StatelessWidget {
     super.key,
     required this.initial,
     this.avatarUrl,
+    this.imageBytes,
     this.radius,
   });
 
   final String initial;
   final String? avatarUrl;
+  final Uint8List? imageBytes;
   final double? radius;
 
   @override
   Widget build(BuildContext context) {
     final effectiveRadius = radius ?? context.spacing.xl + context.spacing.sm;
     final url = avatarUrl?.trim();
-    final hasImage = url != null && url.isNotEmpty;
+    final ImageProvider<Object>? foregroundImage;
+    if (imageBytes != null) {
+      foregroundImage = MemoryImage(imageBytes!);
+    } else if (url != null && url.isNotEmpty) {
+      foregroundImage = NetworkImage(url);
+    } else {
+      foregroundImage = null;
+    }
 
     return CircleAvatar(
       radius: effectiveRadius,
       backgroundColor: context.colorScheme.primaryContainer,
       foregroundColor: context.colorScheme.onPrimaryContainer,
-      foregroundImage: hasImage ? NetworkImage(url) : null,
-      onForegroundImageError: hasImage ? (Object _, StackTrace? _) {} : null,
+      foregroundImage: foregroundImage,
+      onForegroundImageError: foregroundImage != null
+          ? (Object _, StackTrace? _) {}
+          : null,
       child: Text(
         initial,
         style: context.textTheme.headlineMedium?.copyWith(

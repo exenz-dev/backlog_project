@@ -22,6 +22,8 @@ class _FakeProfileRepository implements ProfileRepository {
   UserProfile profile;
   final Set<String> takenUsernames;
   bool throwNetworkError = false;
+  int removeAvatarCalls = 0;
+  int removeBannerCalls = 0;
 
   @override
   Future<UserProfile?> getProfile(String userId) async {
@@ -68,6 +70,7 @@ class _FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<UserProfile> removeAvatar({required String userId}) async {
+    removeAvatarCalls++;
     profile = profile.copyWith(clearAvatarUrl: true);
     return profile;
   }
@@ -83,6 +86,7 @@ class _FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<UserProfile> removeBanner({required String userId}) async {
+    removeBannerCalls++;
     profile = profile.copyWith(clearBannerUrl: true);
     return profile;
   }
@@ -511,4 +515,113 @@ void main() {
     expect(find.text('Sin conexión a internet'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
   });
+
+  testWidgets(
+    'stages avatar and banner removal until saving and supports discarding (RF-04)',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final preferences = await SharedPreferences.getInstance();
+      final profileRepo = _FakeProfileRepository(
+        const UserProfile(
+          id: 'u-1',
+          username: 'Exenz',
+          displayName: 'Sergio',
+          avatarUrl: 'https://example.com/avatar.png',
+          bannerUrl: 'https://example.com/banner.png',
+        ),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            supabaseStatusProvider.overrideWithValue(
+              const SupabaseStatus.configured(),
+            ),
+            authSessionProvider.overrideWithValue(
+              const AuthSessionUser(id: 'u-1', email: 'sergio@example.com'),
+            ),
+            profileRepositoryProvider.overrideWithValue(profileRepo),
+          ],
+          child: const BacklogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Perfil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('profile-edit-button')));
+      await tester.pumpAndSettle();
+
+      // 1. Quitar foto y banner solo actualiza el borrador; no llama aún al repositorio.
+      final removePhotoBtn = find.byKey(
+        const ValueKey<String>('edit-profile-remove-photo-button'),
+      );
+      final removeBannerBtn = find.byKey(
+        const ValueKey<String>('edit-profile-remove-banner-button'),
+      );
+      await tester.ensureVisible(removePhotoBtn);
+      await tester.tap(removePhotoBtn);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(removeBannerBtn);
+      await tester.tap(removeBannerBtn);
+      await tester.pumpAndSettle();
+
+      expect(profileRepo.removeAvatarCalls, 0);
+      expect(profileRepo.removeBannerCalls, 0);
+      expect(removePhotoBtn, findsNothing);
+      expect(removeBannerBtn, findsNothing);
+
+      // 2. Volver atrás pide confirmación y al descartar conserva foto y banner.
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('¿Descartar cambios?'), findsOneWidget);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('confirm-discard-profile-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(profileRepo.removeAvatarCalls, 0);
+      expect(profileRepo.removeBannerCalls, 0);
+      expect(profileRepo.profile.avatarUrl, isNotNull);
+      expect(profileRepo.profile.bannerUrl, isNotNull);
+
+      // 3. Volver a Editar perfil, quitar foto y banner y confirmar con Guardar cambios.
+      await tester.tap(find.byKey(const ValueKey<String>('profile-edit-button')));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(removePhotoBtn);
+      await tester.tap(removePhotoBtn);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(removeBannerBtn);
+      await tester.tap(removeBannerBtn);
+      await tester.pumpAndSettle();
+
+      final saveButton = find.byKey(
+        const ValueKey<String>('edit-profile-save-button'),
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(saveButton);
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
+
+      expect(profileRepo.removeAvatarCalls, 1);
+      expect(profileRepo.removeBannerCalls, 1);
+      expect(profileRepo.profile.avatarUrl, isNull);
+      expect(profileRepo.profile.bannerUrl, isNull);
+    },
+  );
 }

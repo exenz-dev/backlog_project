@@ -22,6 +22,8 @@ class ProfileHeaderCard extends StatelessWidget {
     this.isBannerLoading = false,
     this.showBannerPlaceholderIcon = false,
     this.enableCopyUsername = false,
+    this.avatarPreviewBytes,
+    this.bannerPreviewBytes,
   });
 
   final UserProfile profile;
@@ -29,6 +31,8 @@ class ProfileHeaderCard extends StatelessWidget {
   final bool isBannerLoading;
   final bool showBannerPlaceholderIcon;
   final bool enableCopyUsername;
+  final Uint8List? avatarPreviewBytes;
+  final Uint8List? bannerPreviewBytes;
 
   Future<void> _copyUsername(BuildContext context) async {
     final handle = '@${profile.username}';
@@ -54,7 +58,9 @@ class ProfileHeaderCard extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bannerUrl = profile.bannerUrl?.trim();
-    final hasBanner = bannerUrl != null && bannerUrl.isNotEmpty;
+    final hasBanner =
+        bannerPreviewBytes != null ||
+        (bannerUrl != null && bannerUrl.isNotEmpty);
     final bioText = profile.bio.trim();
 
     final Color primaryTextColor = hasBanner && !isDark
@@ -98,7 +104,16 @@ class ProfileHeaderCard extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: <Widget>[
-                if (hasBanner)
+                if (bannerPreviewBytes != null)
+                  Positioned.fill(
+                    child: Image.memory(
+                      bannerPreviewBytes!,
+                      key: const ValueKey<String>('profile-banner-image'),
+                      fit: BoxFit.cover,
+                      alignment: Alignment.center,
+                    ),
+                  )
+                else if (bannerUrl != null && bannerUrl.isNotEmpty)
                   Positioned.fill(
                     child: Image.network(
                       bannerUrl,
@@ -159,6 +174,7 @@ class ProfileHeaderCard extends StatelessWidget {
                         ProfileAvatar(
                           initial: profile.initial,
                           avatarUrl: profile.avatarUrl,
+                          imageBytes: avatarPreviewBytes,
                         ),
                         SizedBox(height: spacing.md),
                         Text(

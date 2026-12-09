@@ -5,6 +5,8 @@ abstract interface class AuthRepository implements AccountActionsPort {
 
   AuthSessionUser? get currentUser;
 
+  Future<bool> isUsernameAvailable(String username);
+
   Future<AuthSessionUser> signUp({
     required String email,
     required String password,

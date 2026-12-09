@@ -397,6 +397,18 @@ abstract class AppLocalizations {
   /// **'Editar perfil'**
   String get profileEditButton;
 
+  /// No description provided for @profileCopyUsernameTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar @nombre'**
+  String get profileCopyUsernameTooltip;
+
+  /// No description provided for @profileUsernameCopiedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'@{username} copiado al portapapeles.'**
+  String profileUsernameCopiedMessage(String username);
+
   /// No description provided for @profilePublicListsSection.
   ///
   /// In es, this message translates to:
@@ -529,6 +541,12 @@ abstract class AppLocalizations {
   /// **'Restablecer encuadre'**
   String get imageCropResetTooltip;
 
+  /// No description provided for @imageCropRotateTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Rotar 90°'**
+  String get imageCropRotateTooltip;
+
   /// No description provided for @imageCropApplyButton.
   ///
   /// In es, this message translates to:
@@ -582,6 +600,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Perfil actualizado correctamente.'**
   String get editProfileSavedMessage;
+
+  /// No description provided for @editProfileDiscardDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar cambios?'**
+  String get editProfileDiscardDialogTitle;
+
+  /// No description provided for @editProfileDiscardDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes cambios sin guardar en tu perfil. Si sales ahora se perderán.'**
+  String get editProfileDiscardDialogMessage;
+
+  /// No description provided for @editProfileKeepEditing.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir editando'**
+  String get editProfileKeepEditing;
+
+  /// No description provided for @editProfileDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get editProfileDiscardConfirm;
+
+  /// No description provided for @usernameStatusChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando disponibilidad…'**
+  String get usernameStatusChecking;
+
+  /// No description provided for @usernameStatusAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'@nombre disponible'**
+  String get usernameStatusAvailable;
+
+  /// No description provided for @usernameStatusTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese @nombre ya está en uso'**
+  String get usernameStatusTaken;
 
   /// No description provided for @editProfilePhotoUpdatedMessage.
   ///
@@ -714,6 +774,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ocultar contraseña'**
   String get authHidePasswordTooltip;
+
+  /// No description provided for @passwordStrengthWeak.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: débil'**
+  String get passwordStrengthWeak;
+
+  /// No description provided for @passwordStrengthFair.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: aceptable'**
+  String get passwordStrengthFair;
+
+  /// No description provided for @passwordStrengthStrong.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad: fuerte'**
+  String get passwordStrengthStrong;
 
   /// No description provided for @validationEmailRequired.
   ///
@@ -900,6 +978,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuenta'**
   String get settingsAccountSection;
+
+  /// No description provided for @settingsActiveAccountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión iniciada'**
+  String get settingsActiveAccountLabel;
+
+  /// No description provided for @settingsChangePasswordTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get settingsChangePasswordTitle;
+
+  /// No description provided for @settingsChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza tu contraseña actual'**
+  String get settingsChangePasswordSubtitle;
+
+  /// No description provided for @settingsChangePasswordDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get settingsChangePasswordDialogTitle;
+
+  /// No description provided for @settingsCurrentPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actual'**
+  String get settingsCurrentPasswordLabel;
+
+  /// No description provided for @settingsNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva contraseña'**
+  String get settingsNewPasswordLabel;
+
+  /// No description provided for @settingsConfirmNewPasswordLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar nueva contraseña'**
+  String get settingsConfirmNewPasswordLabel;
+
+  /// No description provided for @settingsChangePasswordConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar contraseña'**
+  String get settingsChangePasswordConfirm;
+
+  /// No description provided for @settingsPasswordChangedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada correctamente.'**
+  String get settingsPasswordChangedMessage;
 
   /// No description provided for @settingsSignOutTitle.
   ///

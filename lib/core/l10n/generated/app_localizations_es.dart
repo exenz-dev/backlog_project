@@ -184,6 +184,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileEditButton => 'Editar perfil';
 
   @override
+  String get profileCopyUsernameTooltip => 'Copiar @nombre';
+
+  @override
+  String profileUsernameCopiedMessage(String username) {
+    return '@$username copiado al portapapeles.';
+  }
+
+  @override
   String get profilePublicListsSection => 'Listas públicas';
 
   @override
@@ -257,6 +265,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imageCropResetTooltip => 'Restablecer encuadre';
 
   @override
+  String get imageCropRotateTooltip => 'Rotar 90°';
+
+  @override
   String get imageCropApplyButton => 'Aplicar';
 
   @override
@@ -282,6 +293,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProfileSavedMessage => 'Perfil actualizado correctamente.';
+
+  @override
+  String get editProfileDiscardDialogTitle => '¿Descartar cambios?';
+
+  @override
+  String get editProfileDiscardDialogMessage =>
+      'Tienes cambios sin guardar en tu perfil. Si sales ahora se perderán.';
+
+  @override
+  String get editProfileKeepEditing => 'Seguir editando';
+
+  @override
+  String get editProfileDiscardConfirm => 'Descartar';
+
+  @override
+  String get usernameStatusChecking => 'Comprobando disponibilidad…';
+
+  @override
+  String get usernameStatusAvailable => '@nombre disponible';
+
+  @override
+  String get usernameStatusTaken => 'Ese @nombre ya está en uso';
 
   @override
   String get editProfilePhotoUpdatedMessage => 'Foto de perfil actualizada.';
@@ -352,6 +385,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get authHidePasswordTooltip => 'Ocultar contraseña';
+
+  @override
+  String get passwordStrengthWeak => 'Seguridad: débil';
+
+  @override
+  String get passwordStrengthFair => 'Seguridad: aceptable';
+
+  @override
+  String get passwordStrengthStrong => 'Seguridad: fuerte';
 
   @override
   String get validationEmailRequired => 'Introduce tu correo electrónico.';
@@ -461,6 +503,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsAccountSection => 'Cuenta';
+
+  @override
+  String get settingsActiveAccountLabel => 'Sesión iniciada';
+
+  @override
+  String get settingsChangePasswordTitle => 'Cambiar contraseña';
+
+  @override
+  String get settingsChangePasswordSubtitle => 'Actualiza tu contraseña actual';
+
+  @override
+  String get settingsChangePasswordDialogTitle => 'Cambiar contraseña';
+
+  @override
+  String get settingsCurrentPasswordLabel => 'Contraseña actual';
+
+  @override
+  String get settingsNewPasswordLabel => 'Nueva contraseña';
+
+  @override
+  String get settingsConfirmNewPasswordLabel => 'Confirmar nueva contraseña';
+
+  @override
+  String get settingsChangePasswordConfirm => 'Guardar contraseña';
+
+  @override
+  String get settingsPasswordChangedMessage =>
+      'Contraseña actualizada correctamente.';
 
   @override
   String get settingsSignOutTitle => 'Cerrar sesión';

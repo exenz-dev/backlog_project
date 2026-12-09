@@ -82,10 +82,18 @@ void main() {
       findsOneWidget,
     );
 
-    // Acercar y aplicar recorte.
+    // Acercar, rotar 90° y aplicar recorte.
     await tester.tap(
       find.byKey(const ValueKey<String>('image-crop-zoom-in-button')),
     );
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async {
+      await tester.tap(
+        find.byKey(const ValueKey<String>('image-crop-rotate-button')),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
     await tester.pumpAndSettle();
 
     await tester.runAsync(() async {

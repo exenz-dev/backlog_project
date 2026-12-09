@@ -32,6 +32,17 @@ class _InMemoryAuthRepository implements AuthRepository {
   Stream<AuthSessionUser?> watchAuthState() => _controller.stream;
 
   @override
+  Future<bool> isUsernameAvailable(String username) async {
+    return !_usernamesLower.contains(username.trim().toLowerCase());
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {}
+
+  @override
   Future<AuthSessionUser> signUp({
     required String email,
     required String password,
@@ -227,22 +238,34 @@ void main() {
       await tester.tap(find.byKey(const ValueKey<String>('profile-register-button')));
       await tester.pumpAndSettle();
 
-      // Intentar registrar el mismo @nombre en minúsculas.
+      // Intentar registrar el mismo @nombre en minúsculas (comprobación en vivo + envío).
       await tester.enterText(
         find.byKey(const ValueKey<String>('register-username-field')),
         'jugador_uno',
       );
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.byKey(const ValueKey<String>('username-status-taken')),
+        findsOneWidget,
+      );
+
       await tester.enterText(
         find.byKey(const ValueKey<String>('register-email-field')),
         'dos@example.com',
       );
       await tester.enterText(
         find.byKey(const ValueKey<String>('register-password-field')),
-        'password123',
+        'StrongPass123!',
       );
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('password-strength-strong')),
+        findsOneWidget,
+      );
+
       await tester.enterText(
         find.byKey(const ValueKey<String>('register-confirm-password-field')),
-        'password123',
+        'StrongPass123!',
       );
       final submitButton = find.byKey(
         const ValueKey<String>('register-submit-button'),
@@ -256,12 +279,17 @@ void main() {
         findsOneWidget,
       );
 
-      // Cambiar a un @nombre libre y completar el registro.
+      // Cambiar a un @nombre libre y verificar disponibilidad en vivo antes de registrar.
       final usernameField = find.byKey(
         const ValueKey<String>('register-username-field'),
       );
       await tester.ensureVisible(usernameField);
       await tester.enterText(usernameField, 'Jugador_Dos');
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(
+        find.byKey(const ValueKey<String>('username-status-available')),
+        findsOneWidget,
+      );
       await tester.ensureVisible(submitButton);
       await tester.tap(submitButton);
       await tester.pumpAndSettle();

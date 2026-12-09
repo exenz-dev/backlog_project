@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/errors/app_failure.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/catalog_search_result.dart';
+import '../domain/content_filters.dart';
 import '../domain/game.dart';
 import '../domain/platform_filter.dart';
 
@@ -18,6 +19,7 @@ class SupabaseCatalogRepository implements CatalogRepository {
   Future<CatalogSearchResult> searchGames({
     required String query,
     Set<CatalogPlatformFilter> platforms = const <CatalogPlatformFilter>{},
+    CatalogContentFilters contentFilters = CatalogContentFilters.defaults,
     int limit = 20,
     int offset = 0,
   }) async {
@@ -35,6 +37,9 @@ class SupabaseCatalogRepository implements CatalogRepository {
           'platforms': platforms
               .map((CatalogPlatformFilter filter) => filter.apiKey)
               .toList(),
+          'includeDlcs': contentFilters.includeDlcs,
+          'includeMods': contentFilters.includeMods,
+          'includeFangames': contentFilters.includeFangames,
           'limit': limit,
           'offset': offset,
         },

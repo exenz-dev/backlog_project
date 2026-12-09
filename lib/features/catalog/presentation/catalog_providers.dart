@@ -6,13 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/shared_preferences_provider.dart';
 import '../../../core/config/supabase_provider.dart';
 import '../../../core/errors/app_failure.dart';
+import '../data/shared_prefs_search_filters_repository.dart';
 import '../data/shared_prefs_search_history_repository.dart';
 import '../data/supabase_catalog_repository.dart';
 import '../domain/catalog_repository.dart';
 import '../domain/catalog_search_result.dart';
 import '../domain/catalog_sort_option.dart';
+import '../domain/content_filters.dart';
 import '../domain/game.dart';
 import '../domain/platform_filter.dart';
+import '../domain/search_filters_repository.dart';
 import '../domain/search_history_repository.dart';
 
 final catalogRepositoryProvider = Provider<CatalogRepository?>((ref) {
@@ -28,6 +31,13 @@ final searchHistoryRepositoryProvider = Provider<SearchHistoryRepository>((
 ) {
   final preferences = ref.watch(sharedPreferencesProvider);
   return SharedPrefsSearchHistoryRepository(preferences);
+});
+
+final searchFiltersRepositoryProvider = Provider<SearchFiltersRepository>((
+  ref,
+) {
+  final preferences = ref.watch(sharedPreferencesProvider);
+  return SharedPrefsSearchFiltersRepository(preferences);
 });
 
 class SearchHistoryController extends Notifier<List<String>> {
@@ -64,6 +74,7 @@ class CatalogSearchState {
   const CatalogSearchState({
     this.query = '',
     this.selectedPlatforms = const <CatalogPlatformFilter>{},
+    this.contentFilters = CatalogContentFilters.defaults,
     this.sortOption = CatalogSortOption.relevance,
     this.results = const AsyncData<CatalogSearchResult?>(null),
     this.isLoadingMore = false,
@@ -71,6 +82,7 @@ class CatalogSearchState {
 
   final String query;
   final Set<CatalogPlatformFilter> selectedPlatforms;
+  final CatalogContentFilters contentFilters;
   final CatalogSortOption sortOption;
   final AsyncValue<CatalogSearchResult?> results;
   final bool isLoadingMore;
@@ -81,6 +93,7 @@ class CatalogSearchState {
   CatalogSearchState copyWith({
     String? query,
     Set<CatalogPlatformFilter>? selectedPlatforms,
+    CatalogContentFilters? contentFilters,
     CatalogSortOption? sortOption,
     AsyncValue<CatalogSearchResult?>? results,
     bool? isLoadingMore,
@@ -88,6 +101,7 @@ class CatalogSearchState {
     return CatalogSearchState(
       query: query ?? this.query,
       selectedPlatforms: selectedPlatforms ?? this.selectedPlatforms,
+      contentFilters: contentFilters ?? this.contentFilters,
       sortOption: sortOption ?? this.sortOption,
       results: results ?? this.results,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
@@ -107,7 +121,10 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
     ref.onDispose(() {
       _debounceTimer?.cancel();
     });
-    return const CatalogSearchState();
+    final savedFilters = ref
+        .read(searchFiltersRepositoryProvider)
+        .loadContentFilters();
+    return CatalogSearchState(contentFilters: savedFilters);
   }
 
   void updateQuery(String query) {
@@ -187,6 +204,23 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
     await _executeSearch(saveToHistory: false);
   }
 
+  Future<void> updateContentFilters(CatalogContentFilters filters) async {
+    if (filters == state.contentFilters) {
+      return;
+    }
+    _debounceTimer?.cancel();
+    state = state.copyWith(contentFilters: filters, isLoadingMore: false);
+    await ref.read(searchFiltersRepositoryProvider).saveContentFilters(filters);
+
+    if (state.hasActiveCriteria) {
+      await _executeSearch(saveToHistory: false);
+    }
+  }
+
+  Future<void> resetContentFilters() {
+    return updateContentFilters(CatalogContentFilters.defaults);
+  }
+
   void setSortOption(CatalogSortOption option) {
     state = state.copyWith(sortOption: option);
   }
@@ -232,6 +266,7 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
       final nextPage = await repository.searchGames(
         query: state.query,
         platforms: state.selectedPlatforms,
+        contentFilters: state.contentFilters,
         limit: _pageSize,
         offset: currentResult.nextOffset,
       );
@@ -291,6 +326,7 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
       final result = await repository.searchGames(
         query: state.query,
         platforms: state.selectedPlatforms,
+        contentFilters: state.contentFilters,
         limit: _pageSize,
         offset: 0,
       );

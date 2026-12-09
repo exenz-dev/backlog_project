@@ -234,5 +234,14 @@
   "supabaseInitErrorTitle": "No se pudo inicializar Supabase",
   "supabaseInitErrorMessage": "Comprueba las credenciales en .env.json y tu conexión a internet.",
   "supabaseStatusSection": "Conexión",
-  "supabaseStatusConnected": "Supabase configurado correctamente"
+  "supabaseStatusConnected": "Supabase configurado correctamente",
+  "searchFiltersButton": "Filtros",
+  "searchFiltersSheetTitle": "Filtros de contenido",
+  "searchFiltersReset": "Restablecer",
+  "searchFilterIncludeDlcsTitle": "Incluir DLCs y expansiones",
+  "searchFilterIncludeDlcsSubtitle": "Muestra contenido descargable y expansiones oficiales.",
+  "searchFilterIncludeModsTitle": "Incluir Mods",
+  "searchFilterIncludeModsSubtitle": "Muestra modificaciones creadas por la comunidad.",
+  "searchFilterIncludeFangamesTitle": "Incluir Fan games",
+  "searchFilterIncludeFangamesSubtitle": "Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB."
 }

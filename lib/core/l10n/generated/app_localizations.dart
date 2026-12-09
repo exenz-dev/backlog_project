@@ -1230,6 +1230,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Supabase configurado correctamente'**
   String get supabaseStatusConnected;
+
+  /// No description provided for @searchFiltersButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get searchFiltersButton;
+
+  /// No description provided for @searchFiltersSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros de contenido'**
+  String get searchFiltersSheetTitle;
+
+  /// No description provided for @searchFiltersReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get searchFiltersReset;
+
+  /// No description provided for @searchFilterIncludeDlcsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir DLCs y expansiones'**
+  String get searchFilterIncludeDlcsTitle;
+
+  /// No description provided for @searchFilterIncludeDlcsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra contenido descargable y expansiones oficiales.'**
+  String get searchFilterIncludeDlcsSubtitle;
+
+  /// No description provided for @searchFilterIncludeModsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir Mods'**
+  String get searchFilterIncludeModsTitle;
+
+  /// No description provided for @searchFilterIncludeModsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra modificaciones creadas por la comunidad.'**
+  String get searchFilterIncludeModsSubtitle;
+
+  /// No description provided for @searchFilterIncludeFangamesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluir Fan games'**
+  String get searchFilterIncludeFangamesTitle;
+
+  /// No description provided for @searchFilterIncludeFangamesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.'**
+  String get searchFilterIncludeFangamesSubtitle;
 }
 
 class _AppLocalizationsDelegate

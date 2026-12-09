@@ -101,6 +101,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     };
   }
 
+  Future<void> _showContentFiltersSheet(BuildContext context) async {
+    _searchFocusNode.unfocus();
+    if (_showRecentSearches) {
+      setState(() {
+        _showRecentSearches = false;
+      });
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        return const _ContentFiltersSheet();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -110,9 +129,27 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final controller = ref.read(catalogSearchControllerProvider.notifier);
 
     final showingHistory = _showRecentSearches && history.isNotEmpty;
+    final nonDefaultFilters = searchState.contentFilters.nonDefaultCount;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.searchTitle)),
+      appBar: AppBar(
+        title: Text(l10n.searchTitle),
+        actions: <Widget>[
+          Padding(
+            padding: EdgeInsets.only(right: spacing.xs),
+            child: TextButton.icon(
+              key: const ValueKey<String>('catalog-filters-button'),
+              onPressed: () => _showContentFiltersSheet(context),
+              icon: Badge(
+                isLabelVisible: nonDefaultFilters > 0,
+                label: Text('$nonDefaultFilters'),
+                child: const Icon(Icons.tune_outlined),
+              ),
+              label: Text(l10n.searchFiltersButton),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: <Widget>[
           Padding(
@@ -655,6 +692,96 @@ class _GameResultCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ContentFiltersSheet extends ConsumerWidget {
+  const _ContentFiltersSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final filters = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState state) => state.contentFilters,
+      ),
+    );
+    final controller = ref.read(catalogSearchControllerProvider.notifier);
+
+    return SingleChildScrollView(
+      key: const ValueKey<String>('catalog-filters-sheet'),
+      padding: EdgeInsets.fromLTRB(
+        spacing.md,
+        0,
+        spacing.md,
+        spacing.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.searchFiltersSheetTitle,
+                    style: context.textTheme.titleMedium,
+                  ),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey<String>('catalog-filters-reset-button'),
+                onPressed: filters.isDefault
+                    ? null
+                    : controller.resetContentFilters,
+                child: Text(l10n.searchFiltersReset),
+              ),
+            ],
+          ),
+          SizedBox(height: spacing.xs),
+          const Divider(),
+          SwitchListTile(
+            key: const ValueKey<String>('filter-switch-dlcs'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.searchFilterIncludeDlcsTitle),
+            subtitle: Text(l10n.searchFilterIncludeDlcsSubtitle),
+            value: filters.includeDlcs,
+            onChanged: (bool value) {
+              controller.updateContentFilters(
+                filters.copyWith(includeDlcs: value),
+              );
+            },
+          ),
+          SwitchListTile(
+            key: const ValueKey<String>('filter-switch-mods'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.searchFilterIncludeModsTitle),
+            subtitle: Text(l10n.searchFilterIncludeModsSubtitle),
+            value: filters.includeMods,
+            onChanged: (bool value) {
+              controller.updateContentFilters(
+                filters.copyWith(includeMods: value),
+              );
+            },
+          ),
+          SwitchListTile(
+            key: const ValueKey<String>('filter-switch-fangames'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.searchFilterIncludeFangamesTitle),
+            subtitle: Text(l10n.searchFilterIncludeFangamesSubtitle),
+            value: filters.includeFangames,
+            onChanged: (bool value) {
+              controller.updateContentFilters(
+                filters.copyWith(includeFangames: value),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

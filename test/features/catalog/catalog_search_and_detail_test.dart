@@ -3,6 +3,7 @@ import 'package:backlog_project/core/config/supabase_provider.dart';
 import 'package:backlog_project/core/errors/app_failure.dart';
 import 'package:backlog_project/features/catalog/domain/catalog_repository.dart';
 import 'package:backlog_project/features/catalog/domain/catalog_search_result.dart';
+import 'package:backlog_project/features/catalog/domain/content_filters.dart';
 import 'package:backlog_project/features/catalog/domain/game.dart';
 import 'package:backlog_project/features/catalog/domain/platform_filter.dart';
 import 'package:backlog_project/features/catalog/presentation/catalog_providers.dart';
@@ -18,6 +19,7 @@ class _FakeCatalogRepository implements CatalogRepository {
   final List<Game> games;
   final int pageSize;
   Set<CatalogPlatformFilter> lastPlatforms = const <CatalogPlatformFilter>{};
+  CatalogContentFilters lastContentFilters = CatalogContentFilters.defaults;
   String lastQuery = '';
   int lastOffset = 0;
   AppFailure? nextError;
@@ -26,11 +28,13 @@ class _FakeCatalogRepository implements CatalogRepository {
   Future<CatalogSearchResult> searchGames({
     required String query,
     Set<CatalogPlatformFilter> platforms = const <CatalogPlatformFilter>{},
+    CatalogContentFilters contentFilters = CatalogContentFilters.defaults,
     int limit = 20,
     int offset = 0,
   }) async {
     lastQuery = query;
     lastPlatforms = platforms;
+    lastContentFilters = contentFilters;
     lastOffset = offset;
     if (nextError != null) {
       throw nextError!;
@@ -361,4 +365,113 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sin conexión a internet'), findsOneWidget);
   });
+
+  testWidgets(
+    'toggles DLCs, Mods & Fan games content filters, persists across restarts and resets cleanly',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final preferences = await SharedPreferences.getInstance();
+      final catalogRepo = _FakeCatalogRepository(<Game>[eldenRing, bloodborne]);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            supabaseStatusProvider.overrideWithValue(
+              const SupabaseStatus.configured(),
+            ),
+            catalogRepositoryProvider.overrideWithValue(catalogRepo),
+          ],
+          child: const BacklogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Buscar'));
+      await tester.pumpAndSettle();
+
+      // Buscar primero con filtros por defecto: DLCs ON, Mods OFF, Fan games OFF.
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('catalog-search-field')),
+        'Elden',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expect(catalogRepo.lastContentFilters, CatalogContentFilters.defaults);
+
+      // Abrir hoja inferior de filtros.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('catalog-filters-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('catalog-filters-sheet')),
+        findsOneWidget,
+      );
+
+      // Desactivar DLCs, activar Mods y activar Fan games.
+      await tester.tap(find.byKey(const ValueKey<String>('filter-switch-dlcs')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('filter-switch-mods')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('filter-switch-fangames')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        catalogRepo.lastContentFilters,
+        const CatalogContentFilters(
+          includeDlcs: false,
+          includeMods: true,
+          includeFangames: true,
+        ),
+      );
+
+      // Simular reinicio en frío de la app comprobando que SharedPreferences persiste la elección.
+      await tester.pumpWidget(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            supabaseStatusProvider.overrideWithValue(
+              const SupabaseStatus.configured(),
+            ),
+            catalogRepositoryProvider.overrideWithValue(catalogRepo),
+          ],
+          child: const BacklogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Buscar'));
+      await tester.pumpAndSettle();
+
+      // El botón de filtros muestra el badge con 3 cambios respecto a los valores por defecto.
+      expect(find.text('3'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('catalog-filters-button')),
+      );
+      await tester.pumpAndSettle();
+
+      // Restablecer vuelve a los valores por defecto.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('catalog-filters-reset-button')),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('catalog-search-field')),
+        'Elden',
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      expect(catalogRepo.lastContentFilters, CatalogContentFilters.defaults);
+    },
+  );
 }

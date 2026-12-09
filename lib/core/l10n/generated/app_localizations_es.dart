@@ -648,4 +648,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get supabaseStatusConnected => 'Supabase configurado correctamente';
+
+  @override
+  String get searchFiltersButton => 'Filtros';
+
+  @override
+  String get searchFiltersSheetTitle => 'Filtros de contenido';
+
+  @override
+  String get searchFiltersReset => 'Restablecer';
+
+  @override
+  String get searchFilterIncludeDlcsTitle => 'Incluir DLCs y expansiones';
+
+  @override
+  String get searchFilterIncludeDlcsSubtitle =>
+      'Muestra contenido descargable y expansiones oficiales.';
+
+  @override
+  String get searchFilterIncludeModsTitle => 'Incluir Mods';
+
+  @override
+  String get searchFilterIncludeModsSubtitle =>
+      'Muestra modificaciones creadas por la comunidad.';
+
+  @override
+  String get searchFilterIncludeFangamesTitle => 'Incluir Fan games';
+
+  @override
+  String get searchFilterIncludeFangamesSubtitle =>
+      'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.';
 }

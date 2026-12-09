@@ -1,0 +1,34 @@
+# Secretos: nunca al repositorio
+.env
+.env.*
+*.env
+supabase/.env
+supabase/.temp/
+supabase/.branches/
+android/key.properties
+*.jks
+*.keystore
+ios/Runner/GoogleService-Info.plist
+android/app/google-services.json
+
+# Flutter y Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+android/local.properties
+android/.gradle/
+ios/Pods/
+ios/.symlinks/
+**/Flutter/ephemeral/
+*.iml
+
+# Editores y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -18,6 +18,15 @@ enum CatalogFailureCode {
   unknown,
 }
 
+enum ListsFailureCode {
+  duplicateName,
+  fixedListProtected,
+  exclusiveConflict,
+  notFound,
+  offlineWriteRejected,
+  unknown,
+}
+
 sealed class AppFailure implements Exception {
   const AppFailure({required this.message, this.cause});
 
@@ -46,6 +55,16 @@ final class CatalogFailure extends AppFailure {
   });
 
   final CatalogFailureCode code;
+}
+
+final class ListsFailure extends AppFailure {
+  const ListsFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final ListsFailureCode code;
 }
 
 final class ValidationFailure extends AppFailure {

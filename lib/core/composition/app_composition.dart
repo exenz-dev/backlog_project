@@ -35,6 +35,9 @@ List<Override> buildFeatureCompositionOverrides() {
     currentUsernameProvider.overrideWith((Ref ref) {
       return ref.watch(myProfileProvider).asData?.value?.username;
     }),
+    currentAvatarUrlProvider.overrideWith((Ref ref) {
+      return ref.watch(myProfileProvider).asData?.value?.avatarUrl;
+    }),
     remoteThemeSyncPortProvider.overrideWith((Ref ref) {
       final session = ref.watch(authSessionProvider);
       final repository = ref.watch(profileRepositoryProvider);

@@ -91,14 +91,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final expectedHandle = ref.read(currentUsernameProvider) ?? session.email;
 
-    final confirmed = await showDialog<bool>(
+    final password = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) {
         return _DeleteAccountDialog(expectedHandle: expectedHandle);
       },
     );
 
-    if (confirmed != true || !mounted) {
+    if (password == null || password.isEmpty || !mounted) {
       return;
     }
 
@@ -107,7 +107,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     });
 
     try {
-      await accountActions.deleteAccount();
+      await accountActions.deleteAccount(password: password);
       if (!mounted) {
         return;
       }
@@ -332,19 +332,28 @@ class _DeleteAccountDialog extends StatefulWidget {
 }
 
 class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
-  final _controller = TextEditingController();
+  final _handleController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _phraseController = TextEditingController();
+  bool _obscurePassword = true;
 
-  bool get _matches {
-    var typed = _controller.text.trim();
-    if (typed.startsWith('@')) {
-      typed = typed.substring(1).trim();
+  bool _canConfirm(String requiredPhrase) {
+    var typedHandle = _handleController.text.trim();
+    if (typedHandle.startsWith('@')) {
+      typedHandle = typedHandle.substring(1).trim();
     }
-    return typed.toLowerCase() == widget.expectedHandle.toLowerCase();
+    final handleMatches =
+        typedHandle.toLowerCase() == widget.expectedHandle.toLowerCase();
+    final hasPassword = _passwordController.text.isNotEmpty;
+    final phraseMatches = _phraseController.text.trim() == requiredPhrase;
+    return handleMatches && hasPassword && phraseMatches;
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _handleController.dispose();
+    _passwordController.dispose();
+    _phraseController.dispose();
     super.dispose();
   }
 
@@ -352,31 +361,80 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
+    final requiredPhrase = l10n.settingsDeleteAccountPhraseValue;
+    final canConfirm = _canConfirm(requiredPhrase);
 
     return AlertDialog(
       title: Text(l10n.settingsDeleteAccountDialogTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(l10n.settingsDeleteAccountDialogMessage(widget.expectedHandle)),
-          SizedBox(height: spacing.md),
-          TextField(
-            key: const ValueKey<String>('delete-account-confirm-field'),
-            controller: _controller,
-            autofocus: true,
-            decoration: InputDecoration(
-              labelText: l10n.settingsDeleteAccountFieldLabel(
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.settingsDeleteAccountDialogMessage(
                 widget.expectedHandle,
+                requiredPhrase,
               ),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-        ],
+            SizedBox(height: spacing.md),
+            TextField(
+              key: const ValueKey<String>('delete-account-confirm-field'),
+              controller: _handleController,
+              autofocus: true,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.settingsDeleteAccountFieldLabel(
+                  widget.expectedHandle,
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            SizedBox(height: spacing.sm),
+            TextField(
+              key: const ValueKey<String>('delete-account-password-field'),
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: l10n.settingsDeleteAccountPasswordLabel,
+                suffixIcon: IconButton(
+                  tooltip: _obscurePassword
+                      ? l10n.authShowPasswordTooltip
+                      : l10n.authHidePasswordTooltip,
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            SizedBox(height: spacing.sm),
+            TextField(
+              key: const ValueKey<String>('delete-account-phrase-field'),
+              controller: _phraseController,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l10n.settingsDeleteAccountPhraseLabel(
+                  requiredPhrase,
+                ),
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
       ),
       actions: <Widget>[
         TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
+          onPressed: () => Navigator.of(context).pop(null),
           child: Text(l10n.actionCancel),
         ),
         FilledButton(
@@ -385,7 +443,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             backgroundColor: context.colorScheme.error,
             foregroundColor: context.colorScheme.onError,
           ),
-          onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
+          onPressed: canConfirm
+              ? () => Navigator.of(context).pop(_passwordController.text)
+              : null,
           child: Text(l10n.settingsDeleteAccountConfirm),
         ),
       ],

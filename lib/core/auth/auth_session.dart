@@ -26,11 +26,15 @@ final authSessionProvider = Provider<AuthSessionUser?>((ref) => null);
 /// expuesto como contrato de solo lectura para módulos como `settings`.
 final currentUsernameProvider = Provider<String?>((ref) => null);
 
+/// URL de la foto de perfil del usuario autenticado (si ha establecido una),
+/// expuesto como contrato de solo lectura para la barra de navegación.
+final currentAvatarUrlProvider = Provider<String?>((ref) => null);
+
 /// Puerto desacoplado para que otros módulos (como `settings`) ejecuten
 /// acciones de cuenta sin importar implementaciones internas de `auth`.
 abstract interface class AccountActionsPort {
   Future<void> signOut();
-  Future<void> deleteAccount();
+  Future<void> deleteAccount({required String password});
 }
 
 final accountActionsPortProvider = Provider<AccountActionsPort?>((ref) => null);

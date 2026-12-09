@@ -116,7 +116,7 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({required String password}) async {
     final session = _client.auth.currentSession;
     if (session == null) {
       throw const AuthFailure(code: AuthFailureCode.unauthenticated);
@@ -126,7 +126,15 @@ class SupabaseAuthRepository implements AuthRepository {
       final response = await _client.functions.invoke(
         'delete-account',
         method: HttpMethod.post,
+        body: <String, dynamic>{
+          'password': password,
+          'confirmation': AccountValidators.deleteAccountConfirmationPhrase,
+        },
       );
+
+      if (response.status == 403) {
+        throw const AuthFailure(code: AuthFailureCode.invalidPassword);
+      }
 
       if (response.status < 200 || response.status >= 300) {
         throw ServerFailure(
@@ -235,6 +243,13 @@ AppFailure mapAuthException(Object error) {
       return AuthFailure(
         code: AuthFailureCode.unauthenticated,
         message: error.reasonPhrase ?? 'Unauthorized',
+        cause: error,
+      );
+    }
+    if (error.status == 403) {
+      return AuthFailure(
+        code: AuthFailureCode.invalidPassword,
+        message: error.reasonPhrase ?? 'Invalid password',
         cause: error,
       );
     }

@@ -22,5 +22,5 @@ abstract interface class AuthRepository implements AccountActionsPort {
   Future<void> sendPasswordResetEmail({required String email});
 
   @override
-  Future<void> deleteAccount();
+  Future<void> deleteAccount({required String password});
 }

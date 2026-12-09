@@ -10,6 +10,7 @@ String localizedFailureMessage(Object error, AppLocalizations l10n) {
       AuthFailureCode.usernameAlreadyTaken => l10n.authErrorUsernameTaken,
       AuthFailureCode.emailAlreadyInUse => l10n.authErrorEmailInUse,
       AuthFailureCode.invalidCredentials => l10n.authErrorInvalidCredentials,
+      AuthFailureCode.invalidPassword => l10n.authErrorInvalidPassword,
       AuthFailureCode.invalidUsername => l10n.validationUsernameInvalid,
       AuthFailureCode.weakPassword => l10n.validationPasswordTooShort,
       AuthFailureCode.rateLimited => l10n.authErrorRateLimited,

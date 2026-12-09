@@ -1,5 +1,6 @@
 enum AuthFailureCode {
   invalidCredentials,
+  invalidPassword,
   emailAlreadyInUse,
   usernameAlreadyTaken,
   invalidUsername,

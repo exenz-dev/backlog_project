@@ -19,6 +19,14 @@ String localizedFailureMessage(Object error, AppLocalizations l10n) {
       AuthFailureCode.unknown => l10n.authErrorGeneric,
     };
   }
+  if (error is CatalogFailure) {
+    return switch (error.code) {
+      CatalogFailureCode.serviceNotConfigured => l10n.catalogErrorNotConfigured,
+      CatalogFailureCode.serviceUnavailable => l10n.catalogErrorIgdbUnavailable,
+      CatalogFailureCode.notFound => l10n.catalogErrorGameNotFound,
+      CatalogFailureCode.unknown => l10n.stateErrorSubtitle,
+    };
+  }
   if (error is ValidationFailure) {
     return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
   }

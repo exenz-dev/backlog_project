@@ -139,6 +139,18 @@ abstract class AppLocalizations {
   /// **'Buscar'**
   String get searchTitle;
 
+  /// No description provided for @searchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar videojuegos por título…'**
+  String get searchHint;
+
+  /// No description provided for @searchClearTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get searchClearTooltip;
+
   /// No description provided for @searchPlaceholderTitle.
   ///
   /// In es, this message translates to:
@@ -148,8 +160,140 @@ abstract class AppLocalizations {
   /// No description provided for @searchPlaceholderSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Aquí podrás buscar títulos multiplataforma y abrir la ficha completa de cada juego.'**
+  /// **'Escribe un título o selecciona una plataforma para descubrir juegos y consultar su ficha.'**
   String get searchPlaceholderSubtitle;
+
+  /// No description provided for @searchEmptyResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se han encontrado videojuegos'**
+  String get searchEmptyResultsTitle;
+
+  /// No description provided for @searchEmptyResultsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otro título o ajusta los filtros de plataforma.'**
+  String get searchEmptyResultsSubtitle;
+
+  /// No description provided for @searchStaleCacheNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando resultados guardados en caché porque IGDB no responde en este momento.'**
+  String get searchStaleCacheNotice;
+
+  /// No description provided for @platformFilterPc.
+  ///
+  /// In es, this message translates to:
+  /// **'PC'**
+  String get platformFilterPc;
+
+  /// No description provided for @platformFilterPlayStation.
+  ///
+  /// In es, this message translates to:
+  /// **'PlayStation'**
+  String get platformFilterPlayStation;
+
+  /// No description provided for @platformFilterXbox.
+  ///
+  /// In es, this message translates to:
+  /// **'Xbox'**
+  String get platformFilterXbox;
+
+  /// No description provided for @platformFilterSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Nintendo Switch'**
+  String get platformFilterSwitch;
+
+  /// No description provided for @catalogAttribution.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de videojuegos proporcionados por IGDB.com'**
+  String get catalogAttribution;
+
+  /// No description provided for @catalogErrorNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'El catálogo de IGDB aún no tiene configuradas sus credenciales en el servidor de Supabase.'**
+  String get catalogErrorNotConfigured;
+
+  /// No description provided for @catalogErrorIgdbUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'IGDB no está disponible en este momento. Inténtalo de nuevo más tarde.'**
+  String get catalogErrorIgdbUnavailable;
+
+  /// No description provided for @catalogErrorGameNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se encontró la ficha de este videojuego.'**
+  String get catalogErrorGameNotFound;
+
+  /// No description provided for @gameDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ficha del juego'**
+  String get gameDetailTitle;
+
+  /// No description provided for @gameDetailDeveloperLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Desarrolladora'**
+  String get gameDetailDeveloperLabel;
+
+  /// No description provided for @gameDetailReleaseDateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de lanzamiento'**
+  String get gameDetailReleaseDateLabel;
+
+  /// No description provided for @gameDetailUnknownValue.
+  ///
+  /// In es, this message translates to:
+  /// **'No disponible'**
+  String get gameDetailUnknownValue;
+
+  /// No description provided for @gameDetailPlatformsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Plataformas'**
+  String get gameDetailPlatformsSection;
+
+  /// No description provided for @gameDetailGenresSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Géneros'**
+  String get gameDetailGenresSection;
+
+  /// No description provided for @gameDetailSummarySection.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get gameDetailSummarySection;
+
+  /// No description provided for @gameDetailNoSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Este videojuego todavía no tiene descripción disponible.'**
+  String get gameDetailNoSummary;
+
+  /// No description provided for @gameDetailRatingSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota media y reseñas'**
+  String get gameDetailRatingSection;
+
+  /// No description provided for @gameDetailNoRatings.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin valoraciones todavía'**
+  String get gameDetailNoRatings;
+
+  /// No description provided for @gameDetailReviewsEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reseñas para este videojuego.'**
+  String get gameDetailReviewsEmptySubtitle;
 
   /// No description provided for @profileTitle.
   ///

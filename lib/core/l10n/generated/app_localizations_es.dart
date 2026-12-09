@@ -36,11 +36,91 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchTitle => 'Buscar';
 
   @override
+  String get searchHint => 'Buscar videojuegos por título…';
+
+  @override
+  String get searchClearTooltip => 'Limpiar búsqueda';
+
+  @override
   String get searchPlaceholderTitle => 'Explora el catálogo de videojuegos';
 
   @override
   String get searchPlaceholderSubtitle =>
-      'Aquí podrás buscar títulos multiplataforma y abrir la ficha completa de cada juego.';
+      'Escribe un título o selecciona una plataforma para descubrir juegos y consultar su ficha.';
+
+  @override
+  String get searchEmptyResultsTitle => 'No se han encontrado videojuegos';
+
+  @override
+  String get searchEmptyResultsSubtitle =>
+      'Prueba con otro título o ajusta los filtros de plataforma.';
+
+  @override
+  String get searchStaleCacheNotice =>
+      'Mostrando resultados guardados en caché porque IGDB no responde en este momento.';
+
+  @override
+  String get platformFilterPc => 'PC';
+
+  @override
+  String get platformFilterPlayStation => 'PlayStation';
+
+  @override
+  String get platformFilterXbox => 'Xbox';
+
+  @override
+  String get platformFilterSwitch => 'Nintendo Switch';
+
+  @override
+  String get catalogAttribution =>
+      'Datos de videojuegos proporcionados por IGDB.com';
+
+  @override
+  String get catalogErrorNotConfigured =>
+      'El catálogo de IGDB aún no tiene configuradas sus credenciales en el servidor de Supabase.';
+
+  @override
+  String get catalogErrorIgdbUnavailable =>
+      'IGDB no está disponible en este momento. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get catalogErrorGameNotFound =>
+      'No se encontró la ficha de este videojuego.';
+
+  @override
+  String get gameDetailTitle => 'Ficha del juego';
+
+  @override
+  String get gameDetailDeveloperLabel => 'Desarrolladora';
+
+  @override
+  String get gameDetailReleaseDateLabel => 'Fecha de lanzamiento';
+
+  @override
+  String get gameDetailUnknownValue => 'No disponible';
+
+  @override
+  String get gameDetailPlatformsSection => 'Plataformas';
+
+  @override
+  String get gameDetailGenresSection => 'Géneros';
+
+  @override
+  String get gameDetailSummarySection => 'Descripción';
+
+  @override
+  String get gameDetailNoSummary =>
+      'Este videojuego todavía no tiene descripción disponible.';
+
+  @override
+  String get gameDetailRatingSection => 'Nota media y reseñas';
+
+  @override
+  String get gameDetailNoRatings => 'Sin valoraciones todavía';
+
+  @override
+  String get gameDetailReviewsEmptySubtitle =>
+      'Todavía no hay reseñas para este videojuego.';
 
   @override
   String get profileTitle => 'Perfil';

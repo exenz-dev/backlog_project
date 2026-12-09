@@ -11,6 +11,13 @@ enum AuthFailureCode {
   unknown,
 }
 
+enum CatalogFailureCode {
+  serviceNotConfigured,
+  serviceUnavailable,
+  notFound,
+  unknown,
+}
+
 sealed class AppFailure implements Exception {
   const AppFailure({required this.message, this.cause});
 
@@ -29,6 +36,16 @@ final class AuthFailure extends AppFailure {
   });
 
   final AuthFailureCode code;
+}
+
+final class CatalogFailure extends AppFailure {
+  const CatalogFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final CatalogFailureCode code;
 }
 
 final class ValidationFailure extends AppFailure {

@@ -13,11 +13,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeCatalogRepository implements CatalogRepository {
-  _FakeCatalogRepository(this.games);
+  _FakeCatalogRepository(this.games, {this.pageSize = 20});
 
   final List<Game> games;
+  final int pageSize;
   Set<CatalogPlatformFilter> lastPlatforms = const <CatalogPlatformFilter>{};
   String lastQuery = '';
+  int lastOffset = 0;
   AppFailure? nextError;
 
   @override
@@ -25,20 +27,34 @@ class _FakeCatalogRepository implements CatalogRepository {
     required String query,
     Set<CatalogPlatformFilter> platforms = const <CatalogPlatformFilter>{},
     int limit = 20,
+    int offset = 0,
   }) async {
     lastQuery = query;
     lastPlatforms = platforms;
+    lastOffset = offset;
     if (nextError != null) {
       throw nextError!;
     }
     final normalized = query.trim().toLowerCase();
-    final filtered = games.where((Game game) {
-      if (normalized.isEmpty) {
-        return true;
-      }
-      return game.title.toLowerCase().contains(normalized);
-    });
-    return CatalogSearchResult(games: deduplicateGamesById(filtered));
+    final filtered = deduplicateGamesById(
+      games.where((Game game) {
+        if (normalized.isEmpty) {
+          return true;
+        }
+        return game.title.toLowerCase().contains(normalized);
+      }),
+    );
+
+    final effectiveLimit = pageSize < limit ? pageSize : limit;
+    final start = offset.clamp(0, filtered.length);
+    final end = (start + effectiveLimit).clamp(0, filtered.length);
+    final slice = filtered.sublist(start, end);
+
+    return CatalogSearchResult(
+      games: slice,
+      hasMore: end < filtered.length,
+      nextOffset: end,
+    );
   }
 
   @override
@@ -48,13 +64,14 @@ class _FakeCatalogRepository implements CatalogRepository {
     }
     return games.firstWhere(
       (Game g) => g.igdbId == igdbId,
-      orElse: () => throw const CatalogFailure(code: CatalogFailureCode.notFound),
+      orElse: () =>
+          throw const CatalogFailure(code: CatalogFailureCode.notFound),
     );
   }
 }
 
 void main() {
-  final sampleGame = Game(
+  final eldenRing = Game(
     igdbId: 119133,
     title: 'Elden Ring',
     summary: 'Un RPG de acción en un vasto mundo abierto.',
@@ -68,14 +85,26 @@ void main() {
     releaseDate: DateTime(2022, 2, 25),
   );
 
+  final bloodborne = Game(
+    igdbId: 7334,
+    title: 'Bloodborne',
+    summary: 'RPG de acción gótico en Yharnam.',
+    platforms: const <GamePlatform>[
+      GamePlatform(id: 48, name: 'PlayStation 4', abbreviation: 'PS4'),
+    ],
+    genres: const <String>['Role-playing (RPG)'],
+    developer: 'FromSoftware',
+    releaseDate: DateTime(2015, 3, 24),
+  );
+
   testWidgets(
-    'searches without account, applies platform filters, deduplicates multiplatform games and opens detail (RF-17 a RF-19)',
+    'searches without account, applies filters, deduplicates multiplatform games and opens detail (RF-17 a RF-19)',
     (WidgetTester tester) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final preferences = await SharedPreferences.getInstance();
       final catalogRepo = _FakeCatalogRepository(<Game>[
-        sampleGame,
-        sampleGame, // Duplicado intencionado para verificar RF-18.
+        eldenRing,
+        eldenRing, // Duplicado intencionado para verificar RF-18.
       ]);
 
       await tester.pumpWidget(
@@ -116,17 +145,31 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.search);
       await tester.pumpAndSettle();
 
-      // Un juego multiplataforma aparece exactamente una vez.
-      expect(find.byKey(const ValueKey<String>('game-card-119133')), findsOneWidget);
-      expect(find.text('Elden Ring'), findsOneWidget);
+      // Un juego multiplataforma aparece exactamente una vez + contador visible.
+      expect(
+        find.byKey(const ValueKey<String>('game-card-119133')),
+        findsOneWidget,
+      );
+      expect(find.text('1 resultado'), findsOneWidget);
 
-      // Activar filtro PlayStation.
-      await tester.tap(find.byKey(const ValueKey<String>('platform-chip-playstation')));
+      // Activar filtro PlayStation y luego limpiar filtros con el botón rápido.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('platform-chip-playstation')),
+      );
       await tester.pumpAndSettle();
       expect(
         catalogRepo.lastPlatforms,
         contains(CatalogPlatformFilter.playStation),
       );
+      expect(
+        find.byKey(const ValueKey<String>('bar-clear-filters-button')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('bar-clear-filters-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(catalogRepo.lastPlatforms, isEmpty);
 
       // Abrir ficha del juego.
       await tester.tap(find.byKey(const ValueKey<String>('game-card-119133')));
@@ -150,12 +193,127 @@ void main() {
     },
   );
 
+  testWidgets(
+    'shows recent searches on search bar tap, supports selection, deletion, sorting and load more',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final preferences = await SharedPreferences.getInstance();
+      final catalogRepo = _FakeCatalogRepository(
+        <Game>[eldenRing, bloodborne],
+        pageSize: 1,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(preferences),
+            supabaseStatusProvider.overrideWithValue(
+              const SupabaseStatus.configured(),
+            ),
+            catalogRepositoryProvider.overrideWithValue(catalogRepo),
+          ],
+          child: const BacklogApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Buscar'));
+      await tester.pumpAndSettle();
+
+      // Realizar una búsqueda inicial para guardar en historial.
+      final searchField = find.byKey(
+        const ValueKey<String>('catalog-search-field'),
+      );
+      await tester.enterText(searchField, 'Elden');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      // Pulsar la barra de búsqueda muestra las búsquedas previas.
+      await tester.tap(searchField);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('recent-searches-list')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('recent-search-item-Elden')),
+        findsOneWidget,
+      );
+
+      // Si el usuario empieza a escribir otro título, las búsquedas previas se ocultan.
+      await tester.enterText(searchField, 'Blood');
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey<String>('recent-searches-list')),
+        findsNothing,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+
+      // Al volver a pulsar la barra aparecen ambas búsquedas; elegir "Elden" la busca.
+      await tester.tap(searchField);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('recent-search-item-Elden')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('recent-searches-list')),
+        findsNothing,
+      );
+      expect(find.text('Elden Ring'), findsOneWidget);
+
+      // Borrar historial completo desde el botón.
+      await tester.tap(searchField);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('clear-search-history-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('recent-searches-list')),
+        findsNothing,
+      );
+
+      // Probar paginación ("Cargar más") y ordenación A–Z.
+      await tester.tap(find.byKey(const ValueKey<String>('catalog-search-clear')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('platform-chip-playstation')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 resultado'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('catalog-load-more-button')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('catalog-load-more-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 resultados'), findsOneWidget);
+      expect(find.text('Elden Ring'), findsOneWidget);
+      expect(find.text('Bloodborne'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey<String>('catalog-sort-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('sort-option-titleAsc')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Alfabético (A–Z)'), findsOneWidget);
+    },
+  );
+
   testWidgets('handles empty results, IGDB outage and offline state (CU-02)', (
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await SharedPreferences.getInstance();
-    final catalogRepo = _FakeCatalogRepository(<Game>[sampleGame]);
+    final catalogRepo = _FakeCatalogRepository(<Game>[eldenRing]);
 
     await tester.pumpWidget(
       ProviderScope(

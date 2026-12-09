@@ -45,10 +45,13 @@ void main() {
         findsOneWidget,
       );
 
-      // Cambiar a pestaña Perfil.
+      // Cambiar a pestaña Perfil (sin sesión: estado invitado).
       await tester.tap(find.text('Perfil'));
       await tester.pumpAndSettle();
-      expect(find.text('Tu perfil y tus ajustes'), findsOneWidget);
+      expect(
+        find.text('Inicia sesión para gestionar tu perfil'),
+        findsOneWidget,
+      );
 
       // Abrir Ajustes desde Perfil.
       await tester.tap(find.byTooltip('Abrir ajustes'));

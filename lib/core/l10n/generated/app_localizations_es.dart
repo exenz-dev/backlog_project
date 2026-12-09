@@ -53,6 +53,258 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desde aquí gestionarás tu cuenta, tus listas públicas y las preferencias de la aplicación.';
 
   @override
+  String get profileGuestTitle => 'Inicia sesión para gestionar tu perfil';
+
+  @override
+  String get profileGuestSubtitle =>
+      'Sin cuenta puedes buscar juegos y leer fichas. Crea una cuenta o inicia sesión para organizar tus listas y reseñar.';
+
+  @override
+  String get profileEditButton => 'Editar perfil';
+
+  @override
+  String get profilePublicListsSection => 'Listas públicas';
+
+  @override
+  String get profilePublicListsEmptyTitle =>
+      'Todavía no tienes listas públicas';
+
+  @override
+  String get profilePublicListsEmptySubtitle =>
+      'Cuando configures tus listas en el próximo hito, las públicas aparecerán aquí en el orden que elijas.';
+
+  @override
+  String get editProfileTitle => 'Editar perfil';
+
+  @override
+  String get editProfileDisplayNameLabel => 'Nombre de perfil';
+
+  @override
+  String get editProfileDisplayNameHelper =>
+      'Puede repetirse y cambiarse cuando quieras. Máximo 50 caracteres.';
+
+  @override
+  String get editProfileUsernameLabel => '@nombre';
+
+  @override
+  String get editProfileUsernameHelper =>
+      'Único sin distinguir mayúsculas. Entre 3 y 20 caracteres (letras, números y guion bajo).';
+
+  @override
+  String get editProfileBioLabel => 'Descripción';
+
+  @override
+  String get editProfileBioHelper =>
+      'Cuéntales qué juegas o qué géneros te gustan. Máximo 250 caracteres.';
+
+  @override
+  String get editProfileBannerSection => 'Banner de perfil';
+
+  @override
+  String get editProfileChangeBanner => 'Cambiar banner';
+
+  @override
+  String get editProfileRemoveBanner => 'Quitar banner';
+
+  @override
+  String get editProfileBannerHelper =>
+      'Se mostrará como fondo de tu tarjeta de perfil. JPG, PNG o WebP de hasta 5 MB.';
+
+  @override
+  String get editProfileBannerUpdatedMessage => 'Banner de perfil actualizado.';
+
+  @override
+  String get editProfileBannerRemovedMessage => 'Banner de perfil eliminado.';
+
+  @override
+  String get imageCropAvatarTitle => 'Ajustar foto de perfil';
+
+  @override
+  String get imageCropBannerTitle => 'Ajustar banner de perfil';
+
+  @override
+  String get imageCropInstructions =>
+      'Arrastra y pellizca (o usa los botones) para encuadrar y redimensionar la imagen.';
+
+  @override
+  String get imageCropZoomInTooltip => 'Acercar imagen';
+
+  @override
+  String get imageCropZoomOutTooltip => 'Alejar imagen';
+
+  @override
+  String get imageCropResetTooltip => 'Restablecer encuadre';
+
+  @override
+  String get imageCropApplyButton => 'Aplicar';
+
+  @override
+  String get imageCropErrorLoad => 'No se pudo abrir la imagen seleccionada.';
+
+  @override
+  String get editProfileChangePhoto => 'Cambiar foto';
+
+  @override
+  String get editProfileRemovePhoto => 'Quitar foto';
+
+  @override
+  String get editProfilePhotoHelper => 'JPG, PNG o WebP de hasta 5 MB.';
+
+  @override
+  String get editProfileChooseGallery => 'Elegir de la galería';
+
+  @override
+  String get editProfileTakePhoto => 'Hacer una foto';
+
+  @override
+  String get editProfileSaveButton => 'Guardar cambios';
+
+  @override
+  String get editProfileSavedMessage => 'Perfil actualizado correctamente.';
+
+  @override
+  String get editProfilePhotoUpdatedMessage => 'Foto de perfil actualizada.';
+
+  @override
+  String get editProfilePhotoRemovedMessage => 'Foto de perfil eliminada.';
+
+  @override
+  String get authLoginTitle => 'Iniciar sesión';
+
+  @override
+  String get authLoginSubtitle =>
+      'Accede a tus listas, reseñas y preferencias.';
+
+  @override
+  String get authLoginButton => 'Entrar';
+
+  @override
+  String get authRegisterTitle => 'Crear cuenta';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Elige tu @nombre único y empieza a organizar tus videojuegos.';
+
+  @override
+  String get authRegisterButton => 'Crear cuenta';
+
+  @override
+  String get authForgotPasswordTitle => 'Recuperar contraseña';
+
+  @override
+  String get authForgotPasswordSubtitle =>
+      'Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.';
+
+  @override
+  String get authForgotPasswordButton => 'Enviar enlace';
+
+  @override
+  String get authForgotPasswordLink => '¿Has olvidado tu contraseña?';
+
+  @override
+  String get authForgotPasswordSuccess =>
+      'Si existe una cuenta con ese correo, recibirás un enlace para restablecer tu contraseña.';
+
+  @override
+  String get authNoAccountPrompt => '¿No tienes cuenta?';
+
+  @override
+  String get authHasAccountPrompt => '¿Ya tienes cuenta?';
+
+  @override
+  String get authEmailLabel => 'Correo electrónico';
+
+  @override
+  String get authPasswordLabel => 'Contraseña';
+
+  @override
+  String get authPasswordHelper => 'Mínimo 8 caracteres.';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirmar contraseña';
+
+  @override
+  String get authUsernameLabel => '@nombre';
+
+  @override
+  String get authShowPasswordTooltip => 'Mostrar contraseña';
+
+  @override
+  String get authHidePasswordTooltip => 'Ocultar contraseña';
+
+  @override
+  String get validationEmailRequired => 'Introduce tu correo electrónico.';
+
+  @override
+  String get validationEmailInvalid =>
+      'Introduce un correo electrónico válido.';
+
+  @override
+  String get validationPasswordRequired => 'Introduce tu contraseña.';
+
+  @override
+  String get validationPasswordTooShort =>
+      'La contraseña debe tener al menos 8 caracteres.';
+
+  @override
+  String get validationPasswordMismatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get validationUsernameRequired => 'Introduce un @nombre.';
+
+  @override
+  String get validationUsernameInvalid =>
+      'Debe tener entre 3 y 20 caracteres (solo letras, números y guion bajo).';
+
+  @override
+  String get validationDisplayNameTooLong =>
+      'El nombre de perfil no puede superar los 50 caracteres.';
+
+  @override
+  String get validationBioTooLong =>
+      'La descripción no puede superar los 250 caracteres.';
+
+  @override
+  String get validationAvatarInvalidFormat =>
+      'Formato de imagen no válido. Usa JPG, PNG o WebP.';
+
+  @override
+  String get validationAvatarTooLarge =>
+      'La imagen supera el tamaño máximo permitido de 5 MB.';
+
+  @override
+  String get authErrorUsernameTaken =>
+      'Ese @nombre ya está en uso. Prueba con otro.';
+
+  @override
+  String get authErrorEmailInUse =>
+      'Ya existe una cuenta registrada con ese correo electrónico.';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Correo electrónico o contraseña incorrectos.';
+
+  @override
+  String get authErrorInvalidPassword =>
+      'La contraseña introducida no es correcta.';
+
+  @override
+  String get authErrorRateLimited =>
+      'Demasiados intentos seguidos. Espera un momento e inténtalo de nuevo.';
+
+  @override
+  String get authErrorUnauthenticated =>
+      'Tu sesión ha caducado. Vuelve a iniciar sesión.';
+
+  @override
+  String get authErrorSupabaseNotConfigured =>
+      'Supabase no está configurado. Añade .env.json para usar cuentas.';
+
+  @override
+  String get authErrorGeneric =>
+      'No se pudo completar la operación. Inténtalo de nuevo.';
+
+  @override
   String get settingsTitle => 'Ajustes';
 
   @override
@@ -85,6 +337,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get themeOptionDarkSubtitle => 'Fondo oscuro con texto claro';
+
+  @override
+  String get settingsAccountSection => 'Cuenta';
+
+  @override
+  String get settingsSignOutTitle => 'Cerrar sesión';
+
+  @override
+  String get settingsSignOutSubtitle => 'Cierra tu sesión en este dispositivo';
+
+  @override
+  String get settingsSignOutDialogTitle => 'Cerrar sesión';
+
+  @override
+  String get settingsSignOutDialogMessage =>
+      '¿Seguro que quieres cerrar sesión en este dispositivo?';
+
+  @override
+  String get settingsSignOutConfirm => 'Cerrar sesión';
+
+  @override
+  String get settingsSignedOutMessage => 'Has cerrado sesión.';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Eliminar cuenta';
+
+  @override
+  String get settingsDeleteAccountSubtitle =>
+      'Borra permanentemente tu cuenta, tu perfil, tu foto y tu banner';
+
+  @override
+  String get settingsDeleteAccountDialogTitle =>
+      'Eliminar cuenta permanentemente';
+
+  @override
+  String settingsDeleteAccountDialogMessage(String username, String phrase) {
+    return 'Esta acción no se puede deshacer y eliminará tu cuenta, tu perfil, tu foto y tu banner. Introduce tu @nombre ($username), tu contraseña y escribe \"$phrase\" para confirmar.';
+  }
+
+  @override
+  String settingsDeleteAccountFieldLabel(String username) {
+    return 'Tu @nombre (@$username)';
+  }
+
+  @override
+  String get settingsDeleteAccountPasswordLabel => 'Tu contraseña';
+
+  @override
+  String settingsDeleteAccountPhraseLabel(String phrase) {
+    return 'Escribe $phrase';
+  }
+
+  @override
+  String get settingsDeleteAccountPhraseValue => 'ELIMINAR MI CUENTA';
+
+  @override
+  String get settingsDeleteAccountConfirm => 'Eliminar cuenta';
+
+  @override
+  String get settingsAccountDeletedMessage =>
+      'Tu cuenta y tus datos han sido eliminados.';
+
+  @override
+  String get actionCancel => 'Cancelar';
 
   @override
   String get stateLoading => 'Cargando…';

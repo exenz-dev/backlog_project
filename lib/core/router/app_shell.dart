@@ -1,10 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../auth/auth_session.dart';
 import '../l10n/l10n.dart';
+import '../theme/theme.dart';
 import '../widgets/supabase_config_banner.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
@@ -17,8 +20,10 @@ class AppShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final avatarUrl = ref.watch(currentAvatarUrlProvider)?.trim();
+    final hasAvatar = avatarUrl != null && avatarUrl.isNotEmpty;
 
     return Scaffold(
       body: Column(
@@ -42,11 +47,52 @@ class AppShell extends StatelessWidget {
             label: l10n.navSearch,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            selectedIcon: const Icon(Icons.person),
+            icon: hasAvatar
+                ? _NavProfileAvatar(avatarUrl: avatarUrl, selected: false)
+                : const Icon(Icons.person_outline),
+            selectedIcon: hasAvatar
+                ? _NavProfileAvatar(avatarUrl: avatarUrl, selected: true)
+                : const Icon(Icons.person),
             label: l10n.navProfile,
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _NavProfileAvatar extends StatelessWidget {
+  const _NavProfileAvatar({required this.avatarUrl, required this.selected});
+
+  final String avatarUrl;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = context.spacing.iconMd;
+    final colorScheme = context.colorScheme;
+
+    return Container(
+      key: const ValueKey<String>('nav-profile-avatar'),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: selected
+            ? Border.all(color: colorScheme.primary, width: 2)
+            : null,
+      ),
+      child: ClipOval(
+        child: Image.network(
+          avatarUrl,
+          fit: BoxFit.cover,
+          errorBuilder: (BuildContext _, Object _, StackTrace? _) {
+            return Icon(
+              selected ? Icons.person : Icons.person_outline,
+              size: context.spacing.iconSm,
+            );
+          },
+        ),
       ),
     );
   }

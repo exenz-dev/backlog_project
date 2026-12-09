@@ -1,21 +1,144 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/auth_session.dart';
 import '../../../core/config/supabase_provider.dart';
+import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import 'theme_controller.dart';
 
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  bool _accountBusy = false;
+
+  Future<void> _confirmSignOut() async {
+    final l10n = context.l10n;
+    final accountActions = ref.read(accountActionsPortProvider);
+    if (accountActions == null) {
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.settingsSignOutDialogTitle),
+          content: Text(l10n.settingsSignOutDialogMessage),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.actionCancel),
+            ),
+            FilledButton(
+              key: const ValueKey<String>('confirm-sign-out-button'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.settingsSignOutConfirm),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _accountBusy = true;
+    });
+
+    try {
+      await accountActions.signOut();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsSignedOutMessage)),
+      );
+      context.go(AppRoutes.profile);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizedFailureMessage(error, l10n))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _accountBusy = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final l10n = context.l10n;
+    final accountActions = ref.read(accountActionsPortProvider);
+    final session = ref.read(authSessionProvider);
+    if (accountActions == null || session == null) {
+      return;
+    }
+
+    final expectedHandle = ref.read(currentUsernameProvider) ?? session.email;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return _DeleteAccountDialog(expectedHandle: expectedHandle);
+      },
+    );
+
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _accountBusy = true;
+    });
+
+    try {
+      await accountActions.deleteAccount();
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.settingsAccountDeletedMessage)),
+      );
+      context.go(AppRoutes.profile);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(localizedFailureMessage(error, l10n))),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _accountBusy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final selectedThemeId = ref.watch(themeControllerProvider);
     final registry = ref.watch(themeRegistryProvider);
     final supabaseStatus = ref.watch(supabaseStatusProvider);
+    final session = ref.watch(authSessionProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -80,6 +203,52 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          if (session != null) ...<Widget>[
+            SizedBox(height: spacing.lg),
+            _SectionHeader(title: l10n.settingsAccountSection),
+            SizedBox(height: spacing.sm),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: <Widget>[
+                  ListTile(
+                    key: const ValueKey<String>('settings-sign-out-tile'),
+                    enabled: !_accountBusy,
+                    leading: const Icon(Icons.logout_outlined),
+                    title: Text(l10n.settingsSignOutTitle),
+                    subtitle: Text(l10n.settingsSignOutSubtitle),
+                    onTap: _confirmSignOut,
+                  ),
+                  const Divider(),
+                  ListTile(
+                    key: const ValueKey<String>('settings-delete-account-tile'),
+                    enabled: !_accountBusy,
+                    leading: Icon(
+                      Icons.delete_forever_outlined,
+                      color: context.colorScheme.error,
+                    ),
+                    title: Text(
+                      l10n.settingsDeleteAccountTitle,
+                      style: context.textTheme.bodyLarge?.copyWith(
+                        color: context.colorScheme.error,
+                      ),
+                    ),
+                    subtitle: Text(l10n.settingsDeleteAccountSubtitle),
+                    trailing: _accountBusy
+                        ? SizedBox(
+                            height: spacing.iconSm,
+                            width: spacing.iconSm,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : null,
+                    onTap: _confirmDeleteAccount,
+                  ),
+                ],
+              ),
+            ),
+          ],
           SizedBox(height: spacing.lg),
           _SectionHeader(title: l10n.supabaseStatusSection),
           SizedBox(height: spacing.sm),
@@ -150,6 +319,77 @@ class SettingsScreen extends ConsumerWidget {
       AppThemeIds.dark => l10n.themeOptionDarkSubtitle,
       _ => null,
     };
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.expectedHandle});
+
+  final String expectedHandle;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _controller = TextEditingController();
+
+  bool get _matches {
+    var typed = _controller.text.trim();
+    if (typed.startsWith('@')) {
+      typed = typed.substring(1).trim();
+    }
+    return typed.toLowerCase() == widget.expectedHandle.toLowerCase();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+
+    return AlertDialog(
+      title: Text(l10n.settingsDeleteAccountDialogTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(l10n.settingsDeleteAccountDialogMessage(widget.expectedHandle)),
+          SizedBox(height: spacing.md),
+          TextField(
+            key: const ValueKey<String>('delete-account-confirm-field'),
+            controller: _controller,
+            autofocus: true,
+            decoration: InputDecoration(
+              labelText: l10n.settingsDeleteAccountFieldLabel(
+                widget.expectedHandle,
+              ),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.actionCancel),
+        ),
+        FilledButton(
+          key: const ValueKey<String>('confirm-delete-account-button'),
+          style: FilledButton.styleFrom(
+            backgroundColor: context.colorScheme.error,
+            foregroundColor: context.colorScheme.onError,
+          ),
+          onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
+          child: Text(l10n.settingsDeleteAccountConfirm),
+        ),
+      ],
+    );
   }
 }
 

@@ -2,8 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/presentation/forgot_password_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/catalog/presentation/search_screen.dart';
 import '../../features/lists/presentation/library_screen.dart';
+import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'app_routes.dart';
@@ -48,6 +52,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     const ProfileScreen(),
                 routes: <RouteBase>[
                   GoRoute(
+                    path: AppRoutes.editProfileSegment,
+                    builder: (BuildContext context, GoRouterState state) =>
+                        const EditProfileScreen(),
+                  ),
+                  GoRoute(
                     path: AppRoutes.settingsSegment,
                     builder: (BuildContext context, GoRouterState state) =>
                         const SettingsScreen(),
@@ -57,6 +66,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (BuildContext context, GoRouterState state) =>
+            const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (BuildContext context, GoRouterState state) =>
+            const RegisterScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        builder: (BuildContext context, GoRouterState state) =>
+            const ForgotPasswordScreen(),
       ),
     ],
   );

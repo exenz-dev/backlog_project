@@ -8,6 +8,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
+const REQUIRED_CONFIRMATION = "ELIMINAR MI CUENTA";
+
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -16,6 +18,38 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
       "Content-Type": "application/json",
     },
   });
+}
+
+async function deleteUserBucketFolder(
+  adminClient: ReturnType<typeof createClient>,
+  bucket: string,
+  userId: string,
+): Promise<boolean> {
+  const { data: files, error: listError } = await adminClient.storage
+    .from(bucket)
+    .list(userId, { limit: 100 });
+
+  if (listError) {
+    return false;
+  }
+
+  if (!files || files.length === 0) {
+    return true;
+  }
+
+  const paths = files
+    .filter((item) => item.name)
+    .map((item) => `${userId}/${item.name}`);
+
+  if (paths.length === 0) {
+    return true;
+  }
+
+  const { error: removeError } = await adminClient.storage
+    .from(bucket)
+    .remove(paths);
+
+  return !removeError;
 }
 
 Deno.serve(async (req: Request) => {
@@ -30,6 +64,25 @@ Deno.serve(async (req: Request) => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
     return jsonResponse({ error: "unauthorized" }, 401);
+  }
+
+  let payload: Record<string, unknown>;
+  try {
+    payload = (await req.json()) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ error: "invalid_payload" }, 400);
+  }
+
+  const password = typeof payload.password === "string" ? payload.password : "";
+  const confirmation =
+    typeof payload.confirmation === "string" ? payload.confirmation.trim() : "";
+
+  if (!password) {
+    return jsonResponse({ error: "password_required" }, 400);
+  }
+
+  if (confirmation !== REQUIRED_CONFIRMATION) {
+    return jsonResponse({ error: "confirmation_mismatch" }, 400);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -55,8 +108,26 @@ Deno.serve(async (req: Request) => {
     error: userError,
   } = await userClient.auth.getUser();
 
-  if (userError || !user) {
+  if (userError || !user || !user.email) {
     return jsonResponse({ error: "unauthorized" }, 401);
+  }
+
+  // Verificar la contraseña del usuario antes de eliminar su cuenta.
+  const verifyClient = createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+
+  const { data: verifyData, error: verifyError } =
+    await verifyClient.auth.signInWithPassword({
+      email: user.email,
+      password,
+    });
+
+  if (verifyError || !verifyData.user || verifyData.user.id !== user.id) {
+    return jsonResponse({ error: "invalid_password" }, 403);
   }
 
   const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey, {
@@ -66,29 +137,23 @@ Deno.serve(async (req: Request) => {
     },
   });
 
-  // 1. Borrar fotos de perfil del usuario en Storage (bucket avatars).
-  const { data: avatarFiles, error: listError } = await adminClient.storage
-    .from("avatars")
-    .list(user.id, { limit: 100 });
-
-  if (listError) {
-    return jsonResponse({ error: "storage_list_failed" }, 500);
+  // 1. Borrar fotos de perfil y banners del usuario en Storage.
+  const avatarsDeleted = await deleteUserBucketFolder(
+    adminClient,
+    "avatars",
+    user.id,
+  );
+  if (!avatarsDeleted) {
+    return jsonResponse({ error: "storage_delete_failed" }, 500);
   }
 
-  if (avatarFiles && avatarFiles.length > 0) {
-    const paths = avatarFiles
-      .filter((item) => item.name)
-      .map((item) => `${user.id}/${item.name}`);
-
-    if (paths.length > 0) {
-      const { error: removeError } = await adminClient.storage
-        .from("avatars")
-        .remove(paths);
-
-      if (removeError) {
-        return jsonResponse({ error: "storage_delete_failed" }, 500);
-      }
-    }
+  const bannersDeleted = await deleteUserBucketFolder(
+    adminClient,
+    "banners",
+    user.id,
+  );
+  if (!bannersDeleted) {
+    return jsonResponse({ error: "storage_delete_failed" }, 500);
   }
 
   // 2. Eliminar cuenta de auth.users (borra en cascada profiles y datos ligados).

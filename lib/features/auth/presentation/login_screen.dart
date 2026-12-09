@@ -164,8 +164,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             : Text(l10n.authLoginButton),
                       ),
                       SizedBox(height: spacing.lg),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(
                             l10n.authNoAccountPrompt,

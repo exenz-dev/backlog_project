@@ -207,8 +207,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             : Text(l10n.authRegisterButton),
                       ),
                       SizedBox(height: spacing.lg),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(
                             l10n.authHasAccountPrompt,

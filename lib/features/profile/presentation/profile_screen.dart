@@ -131,6 +131,7 @@ class _ProfileContent extends ConsumerWidget {
         children: <Widget>[
           ProfileHeaderCard(
             profile: profile,
+            enableCopyUsername: true,
             action: FilledButton.tonalIcon(
               key: const ValueKey<String>('profile-edit-button'),
               onPressed: () => context.go(AppRoutes.editProfile),

@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
 import '../domain/user_profile.dart';
 import 'profile_avatar.dart';
@@ -19,12 +21,32 @@ class ProfileHeaderCard extends StatelessWidget {
     this.action,
     this.isBannerLoading = false,
     this.showBannerPlaceholderIcon = false,
+    this.enableCopyUsername = false,
   });
 
   final UserProfile profile;
   final Widget? action;
   final bool isBannerLoading;
   final bool showBannerPlaceholderIcon;
+  final bool enableCopyUsername;
+
+  Future<void> _copyUsername(BuildContext context) async {
+    final handle = '@${profile.username}';
+    await Clipboard.setData(ClipboardData(text: handle));
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text(
+            context.l10n.profileUsernameCopiedMessage(profile.username),
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +73,15 @@ class ProfileHeaderCard extends StatelessWidget {
             ),
           ]
         : null;
+
+    final usernameLabel = Text(
+      '@${profile.username}',
+      style: context.textTheme.bodyMedium?.copyWith(
+        color: secondaryTextColor,
+        shadows: bannerTextShadows,
+      ),
+      textAlign: TextAlign.center,
+    );
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -139,14 +170,39 @@ class ProfileHeaderCard extends StatelessWidget {
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: spacing.xs),
-                        Text(
-                          '@${profile.username}',
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            color: secondaryTextColor,
-                            shadows: bannerTextShadows,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
+                        if (enableCopyUsername)
+                          Tooltip(
+                            message: context.l10n.profileCopyUsernameTooltip,
+                            child: InkWell(
+                              key: const ValueKey<String>(
+                                'profile-copy-username-button',
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                spacing.radiusSm,
+                              ),
+                              onTap: () => _copyUsername(context),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: spacing.sm,
+                                  vertical: spacing.xs,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: <Widget>[
+                                    usernameLabel,
+                                    SizedBox(width: spacing.xs),
+                                    Icon(
+                                      Icons.copy_outlined,
+                                      size: spacing.md,
+                                      color: secondaryTextColor,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )
+                        else
+                          usernameLabel,
                         if (bioText.isNotEmpty) ...<Widget>[
                           SizedBox(height: spacing.md),
                           Text(

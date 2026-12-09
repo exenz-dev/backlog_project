@@ -8,7 +8,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 | 0 Repositorio | Completado | 2026-12-09 | `main` (commit inicial) | Verificados `git status` limpio, `.gitignore` conservado, remoto `origin` apuntando a GitHub y push inicial en `main` |
 | 1 Base | Completado | 2026-12-09 | `hito-1-base` (`cf69c69`) | `flutter analyze` sin avisos y `flutter test` (15/15 en verde): navegación por 3 pestañas + Ajustes, persistencia del tema tras reinicio (`RF-21`), extensibilidad de temas (`RNF-02`), estados comunes en español y aviso de configuración de Supabase |
 | 2 Cuenta y perfil | Completado | 2026-12-09 | `hito-2-cuenta` | `flutter analyze` (0 avisos), `flutter test` (26/26 en verde), `get_advisors` de Supabase (0 avisos de esquema/RLS) y pruebas E2E reales en remoto (registro, unicidad case-insensitive de `@nombre`, límite de 250 caracteres en `bio`, rechazo de frase/contraseña erróneas en `delete-account` y borrado completo) |
-| 3 Buscador y ficha | Completado | 2026-12-09 | `hito-3-catalogo` | `flutter analyze` (0 avisos), `flutter test` (30/30 en verde), `get_advisors` (0 avisos de esquema/RLS) y prueba E2E real contra IGDB sin sesión (`igdb-search` en 1,26 s con 4 grupos de plataformas desde `/v4/platforms`, `igdb-game` desde caché `public.games` en 1,18 s, sin duplicados) |
+| 3 Buscador y ficha | Completado | 2026-12-09 | `hito-3-catalogo` | `flutter analyze` (0 avisos), `flutter test` (33/33 en verde), `get_advisors` (0 avisos de esquema/RLS) y pruebas E2E reales contra IGDB sin sesión (relevancia mejorada con *Elden Ring* primero, paginación `offset`/`hasMore`, 4 grupos de plataformas desde `/v4/platforms`, caché en `public.games` < 2 s, sin duplicados) |
 | 4 Listas | Pendiente | | | |
 | 5 Reseñas y moderación | Pendiente | | | |
 | 6 Feedback | Pendiente | | | |
@@ -35,6 +35,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 - **Banner de perfil (RF-04 / CU-06):** añadido campo `banner_url` y bucket `banners` en Storage (JPG/PNG/WebP hasta 5 MB) mostrado como fondo de la tarjeta del perfil con velo de contraste adaptado al tema.
 - **Confirmación reforzada de borrado de cuenta (RF-06):** se exige introducir `@nombre`, contraseña actual (validada en servidor) y la frase `"ELIMINAR MI CUENTA"`.
 - **Avatar en la barra de navegación:** la pestaña *Perfil* del menú inferior muestra la foto de perfil del usuario cuando tiene una establecida, o el icono por defecto en caso contrario.
+- **Mejoras de calidad de vida del buscador (Hito 3, RF-17 / CU-02):** historial local de últimas 10 búsquedas al enfocar la barra (con borrado individual y total), ocultación del teclado al hacer scroll (`onDrag`), botón rápido *Quitar filtros*, paginación (*Cargar más*), ordenación (*Relevancia*, *Más recientes*, *Más antiguos*, *A–Z*), contador de resultados, esqueletos de carga animados y filtrado/relevancia en IGDB priorizando juegos principales sobre mods/DLCs/bundles.
 
 ## Requisitos sin cumplir
 

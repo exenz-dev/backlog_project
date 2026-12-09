@@ -1,0 +1,50 @@
+{
+  "@@locale": "es",
+  "appTitle": "Backlog Project",
+  "navLibrary": "Mi biblioteca",
+  "navSearch": "Buscar",
+  "navProfile": "Perfil",
+  "libraryTitle": "Mi biblioteca",
+  "libraryPlaceholderTitle": "Tus listas de videojuegos aparecerán aquí",
+  "libraryPlaceholderSubtitle": "Podrás organizar tus juegos en Backlog, Jugando, Terminados, Favoritos y listas personalizadas.",
+  "searchTitle": "Buscar",
+  "searchPlaceholderTitle": "Explora el catálogo de videojuegos",
+  "searchPlaceholderSubtitle": "Aquí podrás buscar títulos multiplataforma y abrir la ficha completa de cada juego.",
+  "profileTitle": "Perfil",
+  "profilePlaceholderTitle": "Tu perfil y tus ajustes",
+  "profilePlaceholderSubtitle": "Desde aquí gestionarás tu cuenta, tus listas públicas y las preferencias de la aplicación.",
+  "settingsTitle": "Ajustes",
+  "settingsOpenTooltip": "Abrir ajustes",
+  "settingsAppearanceSection": "Apariencia",
+  "settingsThemeTitle": "Tema",
+  "settingsThemeDescription": "La aplicación usa por defecto el tema del dispositivo hasta que elijas uno.",
+  "themeOptionSystem": "Sistema",
+  "themeOptionSystemSubtitle": "Sigue el ajuste del dispositivo",
+  "themeOptionLight": "Claro",
+  "themeOptionLightSubtitle": "Fondo claro con texto oscuro",
+  "themeOptionDark": "Oscuro",
+  "themeOptionDarkSubtitle": "Fondo oscuro con texto claro",
+  "stateLoading": "Cargando…",
+  "stateEmptyTitle": "No hay nada por aquí todavía",
+  "stateEmptySubtitle": "Cuando haya contenido disponible aparecerá en esta pantalla.",
+  "stateErrorTitle": "Ha ocurrido un error",
+  "stateErrorSubtitle": "No se ha podido completar la operación. Inténtalo de nuevo.",
+  "stateOfflineTitle": "Sin conexión a internet",
+  "stateOfflineSubtitle": "Comprueba tu conexión e inténtalo de nuevo.",
+  "actionRetry": "Reintentar",
+  "supabaseMissingConfigTitle": "Supabase no está configurado",
+  "supabaseMissingConfigMessage": "Faltan las variables de entorno: {missingKeys}. Arranca la app con --dart-define-from-file=.env.json usando env.example.json como plantilla.",
+  "@supabaseMissingConfigMessage": {
+    "placeholders": {
+      "missingKeys": {
+        "type": "String"
+      }
+    }
+  },
+  "supabaseInvalidConfigTitle": "Configuración de Supabase no válida",
+  "supabaseInvalidConfigMessage": "Revisa el valor de SUPABASE_URL en .env.json: debe ser una URL válida con https://.",
+  "supabaseInitErrorTitle": "No se pudo inicializar Supabase",
+  "supabaseInitErrorMessage": "Comprueba las credenciales en .env.json y tu conexión a internet.",
+  "supabaseStatusSection": "Conexión",
+  "supabaseStatusConnected": "Supabase configurado correctamente"
+}

@@ -2,12 +2,14 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   corsHeaders,
   createServiceClient,
+  getFangameKeywordIds,
   getIgdbCredentials,
   getPlatformGroups,
   IGDB_GAME_FIELDS,
   IgdbConfigError,
   igdbPost,
   IgdbUnavailableError,
+  isLikelyFangame,
   jsonResponse,
   NormalizedGame,
   normalizeIgdbGame,
@@ -78,6 +80,14 @@ Deno.serve(async (req: Request) => {
   const limit = Math.max(1, Math.min(30, Math.floor(rawLimit)));
   const rawOffset = typeof payload.offset === "number" ? payload.offset : 0;
   const offset = Math.max(0, Math.floor(rawOffset));
+  const includeDlcs =
+    typeof payload.includeDlcs === "boolean" ? payload.includeDlcs : true;
+  const includeMods =
+    typeof payload.includeMods === "boolean" ? payload.includeMods : false;
+  const includeFangames =
+    typeof payload.includeFangames === "boolean"
+      ? payload.includeFangames
+      : false;
 
   if (query.length === 0 && requestedGroups.length === 0) {
     return jsonResponse(
@@ -96,11 +106,33 @@ Deno.serve(async (req: Request) => {
       new Set(requestedGroups.flatMap((group) => platformGroups[group] ?? [])),
     );
 
-    // Incluir juegos principales, DLCs, expansiones, remakes, remasters y ports (excluir mods, bundles y packs).
+    // Tipos oficiales base: juego principal (0), remake (8), remaster (9), edicion ampliada (10) y port (11).
+    const allowedGameTypes: number[] = [0, 8, 9, 10, 11];
+    if (includeDlcs) {
+      // DLC (1), expansion (2) y expansion independiente (4).
+      allowedGameTypes.push(1, 2, 4);
+    }
+    if (includeMods) {
+      // Mod (5).
+      allowedGameTypes.push(5);
+    }
+    if (includeFangames) {
+      // Fork (12) suele agrupar proyectos derivados/fan-made en IGDB.
+      allowedGameTypes.push(12);
+    }
+
     const whereClauses: string[] = [
       "version_parent = null",
-      "(game_type = (0,1,2,4,8,9,10,11) | game_type = null)",
+      `(game_type = (${allowedGameTypes.join(",")}) | game_type = null)`,
     ];
+    if (!includeFangames) {
+      const fangameKeywordIds = await getFangameKeywordIds(adminClient, creds);
+      if (fangameKeywordIds.length > 0) {
+        whereClauses.push(
+          `(keywords = null | keywords != (${fangameKeywordIds.join(",")}))`,
+        );
+      }
+    }
     if (allowedPlatformIds.length > 0) {
       whereClauses.push(`platforms = (${allowedPlatformIds.join(",")})`);
     }
@@ -127,7 +159,10 @@ Deno.serve(async (req: Request) => {
     );
 
     const hasMore = rawGames.length > limit;
-    const pageRaw = hasMore ? rawGames.slice(0, limit) : rawGames;
+    const rawPage = hasMore ? rawGames.slice(0, limit) : rawGames;
+    const pageRaw = includeFangames
+      ? rawPage
+      : rawPage.filter((raw) => !isLikelyFangame(raw));
 
     // En la primera pagina con texto, mejorar relevancia priorizando coincidencia exacta y juego principal.
     const orderedRaw =

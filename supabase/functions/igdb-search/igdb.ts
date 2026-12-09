@@ -327,6 +327,10 @@ export interface RawIgdbGame {
   first_release_date?: number;
   total_rating_count?: number;
   game_type?: number;
+  keywords?: Array<{
+    id?: number;
+    slug?: string;
+  }>;
   cover?: {
     image_id?: string;
   };
@@ -344,6 +348,74 @@ export interface RawIgdbGame {
       name?: string;
     };
   }>;
+}
+
+const FANGAME_KEYWORD_SLUGS = [
+  "fangame",
+  "fan-game",
+  "fan-made",
+  "fan-made-game",
+  "fan-remake",
+  "fangames",
+  "rom-hack",
+  "romhack",
+  "unofficial-remake",
+] as const;
+
+const FANGAME_SLUG_SET = new Set<string>(FANGAME_KEYWORD_SLUGS);
+
+let cachedFangameKeywordIds: number[] | null = null;
+let cachedFangameKeywordsAtMs = 0;
+
+export async function getFangameKeywordIds(
+  adminClient: ReturnType<typeof createServiceClient>,
+  creds: { clientId: string; clientSecret: string },
+): Promise<number[]> {
+  const twelveHoursMs = 12 * 60 * 60 * 1000;
+  if (
+    cachedFangameKeywordIds !== null &&
+    Date.now() - cachedFangameKeywordsAtMs < twelveHoursMs
+  ) {
+    return cachedFangameKeywordIds;
+  }
+
+  try {
+    const slugList = FANGAME_KEYWORD_SLUGS.map((slug) => `"${slug}"`).join(",");
+    const rawKeywords = await igdbPost<{ id?: number; slug?: string }>(
+      adminClient,
+      creds,
+      "keywords",
+      `fields id, slug; where slug = (${slugList}); limit 50;`,
+    );
+
+    const ids = Array.from(
+      new Set(
+        rawKeywords
+          .map((item) => item.id)
+          .filter((id): id is number => typeof id === "number"),
+      ),
+    ).sort((a, b) => a - b);
+
+    cachedFangameKeywordIds = ids;
+    cachedFangameKeywordsAtMs = Date.now();
+    return ids;
+  } catch {
+    // Si falla la consulta auxiliar de keywords, no bloquear la busqueda principal.
+    return cachedFangameKeywordIds ?? [];
+  }
+}
+
+export function isLikelyFangame(raw: RawIgdbGame): boolean {
+  if (raw.game_type === 12) {
+    return true;
+  }
+  for (const kw of raw.keywords ?? []) {
+    const slug = (kw.slug ?? "").toLowerCase().trim();
+    if (FANGAME_SLUG_SET.has(slug)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function normalizeIgdbGame(raw: RawIgdbGame): NormalizedGame {
@@ -404,4 +476,4 @@ export function normalizeIgdbGame(raw: RawIgdbGame): NormalizedGame {
 }
 
 export const IGDB_GAME_FIELDS =
-  "id, name, summary, first_release_date, total_rating_count, game_type, cover.image_id, platforms.id, platforms.name, platforms.abbreviation, genres.name, involved_companies.developer, involved_companies.company.name";
+  "id, name, summary, first_release_date, total_rating_count, game_type, keywords.slug, cover.image_id, platforms.id, platforms.name, platforms.abbreviation, genres.name, involved_companies.developer, involved_companies.company.name";

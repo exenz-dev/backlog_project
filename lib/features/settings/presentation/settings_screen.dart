@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/auth/auth_session.dart';
@@ -15,6 +16,21 @@ import '../../../core/theme/theme.dart';
 import '../../../core/validation/account_validators.dart';
 import '../../../core/widgets/password_strength_indicator.dart';
 import 'theme_controller.dart';
+
+/// Versión actual de la app mostrada al pie de Ajustes (sobreescribible en tests).
+final settingsAppVersionProvider = FutureProvider<String>((Ref ref) async {
+  try {
+    final info = await PackageInfo.fromPlatform();
+    if (info.version.isEmpty) {
+      return '1.0.0';
+    }
+    return info.buildNumber.isNotEmpty
+        ? '${info.version}+${info.buildNumber}'
+        : info.version;
+  } catch (_) {
+    return '1.0.0';
+  }
+});
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -456,6 +472,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
             ),
           ),
+          SizedBox(height: spacing.lg),
+          const _AppVersionFooter(),
         ],
       ),
     );
@@ -926,6 +944,56 @@ class _ExportDataDialogState extends State<_ExportDataDialog> {
           label: Text(l10n.exportDataShareButton),
         ),
       ],
+    );
+  }
+}
+
+class _AppVersionFooter extends ConsumerWidget {
+  const _AppVersionFooter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+    final versionAsync = ref.watch(settingsAppVersionProvider);
+    final version = versionAsync.asData?.value;
+    if (version == null || version.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Center(
+      child: InkWell(
+        key: const ValueKey<String>('settings-app-version-footer'),
+        borderRadius: BorderRadius.circular(spacing.radiusSm),
+        onTap: () async {
+          await Clipboard.setData(ClipboardData(text: version));
+          if (!context.mounted) {
+            return;
+          }
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                duration: const Duration(seconds: 2),
+                content: Text(l10n.settingsAppVersionCopied(version)),
+              ),
+            );
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: spacing.md,
+            vertical: spacing.sm,
+          ),
+          child: Text(
+            '${l10n.appTitle} · ${l10n.settingsAppVersionLabel(version)}',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
     );
   }
 }

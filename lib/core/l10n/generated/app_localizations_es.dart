@@ -1119,4 +1119,91 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get publicProfileNotFoundSubtitle =>
       'Este perfil no existe o ya no es visible para tu cuenta.';
+
+  @override
+  String get settingsFeedbackSection => 'Feedback';
+
+  @override
+  String get settingsSendFeedbackTitle => 'Enviar feedback';
+
+  @override
+  String get settingsSendFeedbackSubtitle =>
+      'Reporta un error o propón una mejora';
+
+  @override
+  String get feedbackTitle => 'Enviar feedback';
+
+  @override
+  String get feedbackGuestTitle => 'Inicia sesión para enviar feedback';
+
+  @override
+  String get feedbackGuestSubtitle =>
+      'Necesitas iniciar sesión para reportar un error o enviar una sugerencia.';
+
+  @override
+  String get feedbackTypeLabel => 'Tipo de mensaje';
+
+  @override
+  String get feedbackTypeBug => 'Bug / Error';
+
+  @override
+  String get feedbackTypeSuggestion => 'Sugerencia';
+
+  @override
+  String get feedbackDescriptionLabel => 'Descripción';
+
+  @override
+  String get feedbackDescriptionHint =>
+      'Cuéntanos qué ha ocurrido o qué mejora te gustaría ver…';
+
+  @override
+  String get feedbackDescriptionRequired =>
+      'Escribe una descripción antes de enviar.';
+
+  @override
+  String get feedbackDescriptionTooLong => 'Máximo 2000 caracteres.';
+
+  @override
+  String get feedbackMetadataNoticeTitle => 'Datos técnicos que se adjuntarán';
+
+  @override
+  String get feedbackMetadataNoticeSubtitle =>
+      'Para ayudarnos a diagnosticar problemas, al enviar este formulario se adjuntarán automáticamente los siguientes datos:';
+
+  @override
+  String get feedbackMetadataAppVersionLabel => 'Versión de la app';
+
+  @override
+  String get feedbackMetadataOsLabel => 'Sistema operativo';
+
+  @override
+  String get feedbackMetadataDeviceLabel => 'Modelo del dispositivo';
+
+  @override
+  String get feedbackMetadataLoading => 'Obteniendo datos del dispositivo…';
+
+  @override
+  String get feedbackSubmitButton => 'Enviar feedback';
+
+  @override
+  String get feedbackSentTitle => '¡Feedback enviado!';
+
+  @override
+  String get feedbackSentMessage =>
+      'Hemos recibido tu mensaje correctamente. ¡Gracias por ayudarnos a mejorar Backlog Project!';
+
+  @override
+  String get feedbackSendAnotherButton => 'Enviar otro mensaje';
+
+  @override
+  String get feedbackErrorDailyLimit =>
+      'Has alcanzado el límite de 5 envíos de feedback en las últimas 24 horas. Inténtalo más tarde.';
+
+  @override
+  String get feedbackErrorNotConfigured =>
+      'El envío de feedback por correo todavía no está configurado en el servidor.';
+
+  @override
+  String get feedbackErrorDeliveryFailed =>
+      'No hemos podido enviar tu feedback en este momento. Inténtalo de nuevo más tarde.';
 }

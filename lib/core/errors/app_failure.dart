@@ -44,6 +44,14 @@ enum ModerationFailureCode {
   unknown,
 }
 
+enum FeedbackFailureCode {
+  invalidDescription,
+  dailyLimitReached,
+  serviceNotConfigured,
+  deliveryFailed,
+  unknown,
+}
+
 sealed class AppFailure implements Exception {
   const AppFailure({required this.message, this.cause});
 
@@ -102,6 +110,16 @@ final class ModerationFailure extends AppFailure {
   });
 
   final ModerationFailureCode code;
+}
+
+final class FeedbackFailure extends AppFailure {
+  const FeedbackFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final FeedbackFailureCode code;
 }
 
 final class ValidationFailure extends AppFailure {

@@ -8,6 +8,7 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/catalog/domain/game.dart';
 import '../../features/catalog/presentation/game_detail_screen.dart';
 import '../../features/catalog/presentation/search_screen.dart';
+import '../../features/feedback/presentation/feedback_screen.dart';
 import '../../features/lists/presentation/library_screen.dart';
 import '../../features/lists/presentation/list_detail_screen.dart';
 import '../../features/moderation/presentation/blocked_users_screen.dart';
@@ -95,6 +96,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         path: AppRoutes.blockedUsersSegment,
                         builder: (BuildContext context, GoRouterState state) =>
                             const BlockedUsersScreen(),
+                      ),
+                      GoRoute(
+                        path: AppRoutes.feedbackSegment,
+                        builder: (BuildContext context, GoRouterState state) =>
+                            const FeedbackScreen(),
                       ),
                     ],
                   ),

@@ -2034,6 +2034,162 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este perfil no existe o ya no es visible para tu cuenta.'**
   String get publicProfileNotFoundSubtitle;
+
+  /// No description provided for @settingsFeedbackSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Feedback'**
+  String get settingsFeedbackSection;
+
+  /// No description provided for @settingsSendFeedbackTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar feedback'**
+  String get settingsSendFeedbackTitle;
+
+  /// No description provided for @settingsSendFeedbackSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Reporta un error o propón una mejora'**
+  String get settingsSendFeedbackSubtitle;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackGuestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para enviar feedback'**
+  String get feedbackGuestTitle;
+
+  /// No description provided for @feedbackGuestSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas iniciar sesión para reportar un error o enviar una sugerencia.'**
+  String get feedbackGuestSubtitle;
+
+  /// No description provided for @feedbackTypeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de mensaje'**
+  String get feedbackTypeLabel;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In es, this message translates to:
+  /// **'Bug / Error'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeSuggestion.
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerencia'**
+  String get feedbackTypeSuggestion;
+
+  /// No description provided for @feedbackDescriptionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Descripción'**
+  String get feedbackDescriptionLabel;
+
+  /// No description provided for @feedbackDescriptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué ha ocurrido o qué mejora te gustaría ver…'**
+  String get feedbackDescriptionHint;
+
+  /// No description provided for @feedbackDescriptionRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una descripción antes de enviar.'**
+  String get feedbackDescriptionRequired;
+
+  /// No description provided for @feedbackDescriptionTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 2000 caracteres.'**
+  String get feedbackDescriptionTooLong;
+
+  /// No description provided for @feedbackMetadataNoticeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos técnicos que se adjuntarán'**
+  String get feedbackMetadataNoticeTitle;
+
+  /// No description provided for @feedbackMetadataNoticeSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para ayudarnos a diagnosticar problemas, al enviar este formulario se adjuntarán automáticamente los siguientes datos:'**
+  String get feedbackMetadataNoticeSubtitle;
+
+  /// No description provided for @feedbackMetadataAppVersionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión de la app'**
+  String get feedbackMetadataAppVersionLabel;
+
+  /// No description provided for @feedbackMetadataOsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema operativo'**
+  String get feedbackMetadataOsLabel;
+
+  /// No description provided for @feedbackMetadataDeviceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Modelo del dispositivo'**
+  String get feedbackMetadataDeviceLabel;
+
+  /// No description provided for @feedbackMetadataLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Obteniendo datos del dispositivo…'**
+  String get feedbackMetadataLoading;
+
+  /// No description provided for @feedbackSubmitButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar feedback'**
+  String get feedbackSubmitButton;
+
+  /// No description provided for @feedbackSentTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Feedback enviado!'**
+  String get feedbackSentTitle;
+
+  /// No description provided for @feedbackSentMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hemos recibido tu mensaje correctamente. ¡Gracias por ayudarnos a mejorar Backlog Project!'**
+  String get feedbackSentMessage;
+
+  /// No description provided for @feedbackSendAnotherButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar otro mensaje'**
+  String get feedbackSendAnotherButton;
+
+  /// No description provided for @feedbackErrorDailyLimit.
+  ///
+  /// In es, this message translates to:
+  /// **'Has alcanzado el límite de 5 envíos de feedback en las últimas 24 horas. Inténtalo más tarde.'**
+  String get feedbackErrorDailyLimit;
+
+  /// No description provided for @feedbackErrorNotConfigured.
+  ///
+  /// In es, this message translates to:
+  /// **'El envío de feedback por correo todavía no está configurado en el servidor.'**
+  String get feedbackErrorNotConfigured;
+
+  /// No description provided for @feedbackErrorDeliveryFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No hemos podido enviar tu feedback en este momento. Inténtalo de nuevo más tarde.'**
+  String get feedbackErrorDeliveryFailed;
 }
 
 class _AppLocalizationsDelegate

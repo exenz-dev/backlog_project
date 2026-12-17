@@ -26,12 +26,57 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   FeedbackType _selectedType = FeedbackType.bug;
   bool _submitting = false;
   bool _submitted = false;
+  bool _allowPopWithoutConfirm = false;
   String? _errorMessage;
+
+  bool get _hasDraft =>
+      !_submitted && _descriptionController.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _descriptionController.addListener(_onDraftChanged);
+  }
+
+  void _onDraftChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   void dispose() {
+    _descriptionController.removeListener(_onDraftChanged);
     _descriptionController.dispose();
     super.dispose();
+  }
+
+  Future<void> _confirmDiscard() async {
+    final l10n = context.l10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.feedbackDiscardTitle),
+          content: Text(l10n.feedbackDiscardMessage),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              key: const ValueKey<String>('feedback-confirm-discard-button'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.feedbackDiscardConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (discard == true && mounted) {
+      setState(() => _allowPopWithoutConfirm = true);
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _submit(FeedbackDeviceMetadata metadata) async {
@@ -133,8 +178,15 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
           device: '—',
         );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.feedbackTitle)),
+    return PopScope(
+      canPop: _allowPopWithoutConfirm || _submitting || !_hasDraft,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          _confirmDiscard();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.feedbackTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(spacing.md),
@@ -314,6 +366,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

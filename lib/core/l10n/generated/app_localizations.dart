@@ -2610,6 +2610,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este usuario todavía no ha publicado reseñas.'**
   String get publicProfileReviewsEmptySubtitle;
+
+  /// No description provided for @profileStatsListsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 listas públicas} =1{1 lista pública} other{{count} listas públicas}}'**
+  String profileStatsListsLabel(int count);
+
+  /// No description provided for @profileStatsGamesLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 juegos} =1{1 juego} other{{count} juegos}}'**
+  String profileStatsGamesLabel(int count);
+
+  /// No description provided for @profileStatsReviewsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 reseñas} =1{1 reseña} other{{count} reseñas}}'**
+  String profileStatsReviewsLabel(int count);
+
+  /// No description provided for @profileReorderListsAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar listas'**
+  String get profileReorderListsAction;
+
+  /// No description provided for @profileAvatarViewerTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver foto de perfil'**
+  String get profileAvatarViewerTooltip;
+
+  /// No description provided for @profileCloseImageTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar imagen'**
+  String get profileCloseImageTooltip;
+
+  /// No description provided for @settingsAppVersionLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String settingsAppVersionLabel(String version);
+
+  /// No description provided for @settingsAppVersionCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version} copiada al portapapeles.'**
+  String settingsAppVersionCopied(String version);
+
+  /// No description provided for @feedbackDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar mensaje?'**
+  String get feedbackDiscardTitle;
+
+  /// No description provided for @feedbackDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes un borrador escrito. Si sales ahora se perderá.'**
+  String get feedbackDiscardMessage;
+
+  /// No description provided for @feedbackDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get feedbackDiscardConfirm;
+
+  /// No description provided for @globalOfflineBannerMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet. Algunas funciones pueden no estar disponibles.'**
+  String get globalOfflineBannerMessage;
+
+  /// No description provided for @globalOfflineRetryTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobar conexión'**
+  String get globalOfflineRetryTooltip;
 }
 
 class _AppLocalizationsDelegate

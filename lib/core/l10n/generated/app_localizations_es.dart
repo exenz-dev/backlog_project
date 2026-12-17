@@ -1462,4 +1462,76 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get publicProfileReviewsEmptySubtitle =>
       'Este usuario todavía no ha publicado reseñas.';
+
+  @override
+  String profileStatsListsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count listas públicas',
+      one: '1 lista pública',
+      zero: '0 listas públicas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsGamesLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count juegos',
+      one: '1 juego',
+      zero: '0 juegos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String profileStatsReviewsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reseñas',
+      one: '1 reseña',
+      zero: '0 reseñas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get profileReorderListsAction => 'Ordenar listas';
+
+  @override
+  String get profileAvatarViewerTooltip => 'Ver foto de perfil';
+
+  @override
+  String get profileCloseImageTooltip => 'Cerrar imagen';
+
+  @override
+  String settingsAppVersionLabel(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String settingsAppVersionCopied(String version) {
+    return 'Versión $version copiada al portapapeles.';
+  }
+
+  @override
+  String get feedbackDiscardTitle => '¿Descartar mensaje?';
+
+  @override
+  String get feedbackDiscardMessage =>
+      'Tienes un borrador escrito. Si sales ahora se perderá.';
+
+  @override
+  String get feedbackDiscardConfirm => 'Descartar';
+
+  @override
+  String get globalOfflineBannerMessage =>
+      'Sin conexión a internet. Algunas funciones pueden no estar disponibles.';
+
+  @override
+  String get globalOfflineRetryTooltip => 'Comprobar conexión';
 }

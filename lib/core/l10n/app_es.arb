@@ -623,5 +623,53 @@
   "profileReviewsSection": "Reseñas",
   "profileReviewsEmptyTitle": "Todavía no hay reseñas publicadas",
   "profileReviewsEmptySubtitle": "Cuando termines un juego y lo valores, tus reseñas aparecerán aquí.",
-  "publicProfileReviewsEmptySubtitle": "Este usuario todavía no ha publicado reseñas."
+  "publicProfileReviewsEmptySubtitle": "Este usuario todavía no ha publicado reseñas.",
+  "profileStatsListsLabel": "{count, plural, =0{0 listas públicas} =1{1 lista pública} other{{count} listas públicas}}",
+  "@profileStatsListsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsGamesLabel": "{count, plural, =0{0 juegos} =1{1 juego} other{{count} juegos}}",
+  "@profileStatsGamesLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileStatsReviewsLabel": "{count, plural, =0{0 reseñas} =1{1 reseña} other{{count} reseñas}}",
+  "@profileStatsReviewsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileReorderListsAction": "Ordenar listas",
+  "profileAvatarViewerTooltip": "Ver foto de perfil",
+  "profileCloseImageTooltip": "Cerrar imagen",
+  "settingsAppVersionLabel": "Versión {version}",
+  "@settingsAppVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppVersionCopied": "Versión {version} copiada al portapapeles.",
+  "@settingsAppVersionCopied": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackDiscardTitle": "¿Descartar mensaje?",
+  "feedbackDiscardMessage": "Tienes un borrador escrito. Si sales ahora se perderá.",
+  "feedbackDiscardConfirm": "Descartar",
+  "globalOfflineBannerMessage": "Sin conexión a internet. Algunas funciones pueden no estar disponibles.",
+  "globalOfflineRetryTooltip": "Comprobar conexión"
 }

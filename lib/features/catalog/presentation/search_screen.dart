@@ -8,6 +8,7 @@ import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/lists/lists_ports.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/tab_reselect_notifier.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/catalog_search_result.dart';
@@ -160,6 +161,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final history = ref.watch(searchHistoryProvider);
     final controller = ref.read(catalogSearchControllerProvider.notifier);
 
+    ref.listen<int>(
+      tabReselectProvider.select((TabReselectState s) => s.searchTick),
+      (int? previous, int next) {
+        if (previous != null && next != previous) {
+          if (_resultsScrollController.hasClients &&
+              _resultsScrollController.offset > 0) {
+            _scrollToTop();
+          }
+          _searchFocusNode.requestFocus();
+        }
+      },
+    );
+
     final showingHistory = _showRecentSearches && history.isNotEmpty;
     final nonDefaultFilters = searchState.contentFilters.nonDefaultCount;
 
@@ -295,6 +309,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           searchState: searchState,
                           scrollController: _resultsScrollController,
                           onRetry: controller.retry,
+                          onRefresh: controller.retry,
                           onClearFilters: controller.clearPlatforms,
                           onSortChanged: controller.setSortOption,
                           onLoadMore: controller.loadMore,
@@ -388,6 +403,7 @@ class _SearchBody extends StatelessWidget {
     required this.searchState,
     required this.scrollController,
     required this.onRetry,
+    required this.onRefresh,
     required this.onClearFilters,
     required this.onSortChanged,
     required this.onLoadMore,
@@ -397,6 +413,7 @@ class _SearchBody extends StatelessWidget {
   final CatalogSearchState searchState;
   final ScrollController scrollController;
   final VoidCallback onRetry;
+  final Future<void> Function() onRefresh;
   final VoidCallback onClearFilters;
   final ValueChanged<CatalogSortOption> onSortChanged;
   final VoidCallback onLoadMore;
@@ -463,64 +480,68 @@ class _SearchBody extends StatelessWidget {
         final headerItems = 1 + (result.isStaleCache ? 1 : 0);
         final footerItems = 1 + (result.hasMore ? 1 : 0);
 
-        return ListView.separated(
-          key: const ValueKey<String>('catalog-results-list'),
-          controller: scrollController,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: EdgeInsets.all(spacing.md),
-          itemCount: headerItems + games.length + footerItems,
-          separatorBuilder: (BuildContext _, int _) =>
-              SizedBox(height: spacing.sm),
-          itemBuilder: (BuildContext context, int index) {
-            if (index == 0) {
-              return _ResultsControlBar(
-                count: games.length,
-                hasActiveFilters: searchState.selectedPlatforms.isNotEmpty,
-                sortOption: searchState.sortOption,
-                onClearFilters: onClearFilters,
-                onSortChanged: onSortChanged,
-              );
-            }
-            if (result.isStaleCache && index == 1) {
-              return _StaleCacheBanner(message: l10n.searchStaleCacheNotice);
-            }
+        return RefreshIndicator(
+          onRefresh: onRefresh,
+          child: ListView.separated(
+            key: const ValueKey<String>('catalog-results-list'),
+            controller: scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.all(spacing.md),
+            itemCount: headerItems + games.length + footerItems,
+            separatorBuilder: (BuildContext _, int _) =>
+                SizedBox(height: spacing.sm),
+            itemBuilder: (BuildContext context, int index) {
+              if (index == 0) {
+                return _ResultsControlBar(
+                  count: games.length,
+                  hasActiveFilters: searchState.selectedPlatforms.isNotEmpty,
+                  sortOption: searchState.sortOption,
+                  onClearFilters: onClearFilters,
+                  onSortChanged: onSortChanged,
+                );
+              }
+              if (result.isStaleCache && index == 1) {
+                return _StaleCacheBanner(message: l10n.searchStaleCacheNotice);
+              }
 
-            final gameIndex = index - headerItems;
-            if (gameIndex < games.length) {
-              final game = games[gameIndex];
-              return _GameResultCard(
-                game: game,
-                onTap: () => context.push(
-                  AppRoutes.gameDetail(game.igdbId),
-                  extra: game,
-                ),
-                onQuickAdd: () => onQuickAdd(game),
-              );
-            }
-
-            if (result.hasMore && gameIndex == games.length) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: spacing.sm),
-                  child: FilledButton.tonal(
-                    key: const ValueKey<String>('catalog-load-more-button'),
-                    onPressed: searchState.isLoadingMore ? null : onLoadMore,
-                    child: searchState.isLoadingMore
-                        ? SizedBox(
-                            width: spacing.iconSm,
-                            height: spacing.iconSm,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          )
-                        : Text(l10n.searchLoadMore),
+              final gameIndex = index - headerItems;
+              if (gameIndex < games.length) {
+                final game = games[gameIndex];
+                return _GameResultCard(
+                  game: game,
+                  onTap: () => context.push(
+                    AppRoutes.gameDetail(game.igdbId),
+                    extra: game,
                   ),
-                ),
-              );
-            }
+                  onQuickAdd: () => onQuickAdd(game),
+                );
+              }
 
-            return const IgdbAttributionFooter();
-          },
+              if (result.hasMore && gameIndex == games.length) {
+                return Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: spacing.sm),
+                    child: FilledButton.tonal(
+                      key: const ValueKey<String>('catalog-load-more-button'),
+                      onPressed: searchState.isLoadingMore ? null : onLoadMore,
+                      child: searchState.isLoadingMore
+                          ? SizedBox(
+                              width: spacing.iconSm,
+                              height: spacing.iconSm,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(l10n.searchLoadMore),
+                    ),
+                  ),
+                );
+              }
+
+              return const IgdbAttributionFooter();
+            },
+          ),
         );
       },
     );

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/shared_preferences_provider.dart';
 import '../../../core/config/supabase_provider.dart';
 import '../../../core/errors/app_failure.dart';
+import '../../../core/network/connectivity_status.dart';
 import '../data/shared_prefs_search_filters_repository.dart';
 import '../data/shared_prefs_search_history_repository.dart';
 import '../data/supabase_catalog_repository.dart';
@@ -333,6 +334,7 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
       if (currentRequestId != _requestId) {
         return;
       }
+      ref.read(connectivityStatusProvider.notifier).markOnline();
       if (!saveToHistory &&
           currentQuery.length >= 2 &&
           result.games.isNotEmpty) {
@@ -344,6 +346,9 @@ class CatalogSearchController extends Notifier<CatalogSearchState> {
     } catch (error, stackTrace) {
       if (currentRequestId != _requestId) {
         return;
+      }
+      if (error is NetworkFailure) {
+        ref.read(connectivityStatusProvider.notifier).markOffline();
       }
       state = state.copyWith(
         results: AsyncError<CatalogSearchResult?>(error, stackTrace),

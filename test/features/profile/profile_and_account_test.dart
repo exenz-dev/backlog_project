@@ -118,6 +118,9 @@ class _FakeAccountActions implements AccountActionsPort {
   }
 
   @override
+  Future<String> exportMyData() async => '{"account":{"id":"u-1"}}';
+
+  @override
   Future<void> deleteAccount({required String password}) async {
     deleted = true;
     deletedWithPassword = password;

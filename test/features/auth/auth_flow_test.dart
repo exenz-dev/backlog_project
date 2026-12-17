@@ -100,6 +100,9 @@ class _InMemoryAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<String> exportMyData() async => '{"account":{"id":"u-1"}}';
+
+  @override
   Future<void> deleteAccount({required String password}) async {
     if (_current == null) {
       return;
@@ -270,6 +273,23 @@ void main() {
       final submitButton = find.byKey(
         const ValueKey<String>('register-submit-button'),
       );
+      // Sin aceptar consentimiento RGPD -> muestra aviso obligatorio (RNF-07).
+      await tester.ensureVisible(submitButton);
+      await tester.tap(submitButton);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey<String>('register-consent-error-text')),
+        findsOneWidget,
+      );
+
+      // Aceptar consentimiento RGPD y reintentar con @nombre duplicado.
+      final consentCheckbox = find.byKey(
+        const ValueKey<String>('register-privacy-consent-checkbox'),
+      );
+      await tester.ensureVisible(consentCheckbox);
+      await tester.tap(consentCheckbox);
+      await tester.pumpAndSettle();
+
       await tester.ensureVisible(submitButton);
       await tester.tap(submitButton);
       await tester.pumpAndSettle();

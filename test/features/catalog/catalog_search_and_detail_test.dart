@@ -247,6 +247,7 @@ void main() {
       // Si el usuario empieza a escribir otro título, las búsquedas previas se ocultan.
       await tester.enterText(searchField, 'Blood');
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
       expect(
         find.byKey(const ValueKey<String>('recent-searches-list')),
         findsNothing,

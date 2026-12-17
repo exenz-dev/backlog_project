@@ -113,3 +113,12 @@ final myPublicListsProvider = Provider<AsyncValue<List<GameListSummary>>>((
 ) {
   return const AsyncData<List<GameListSummary>>(<GameListSummary>[]);
 });
+
+/// Listas públicas de cualquier usuario visible por su ID (RF-05, perfil público).
+final publicListsByUserProvider =
+    FutureProvider.autoDispose.family<List<GameListSummary>, String>((
+      Ref ref,
+      String userId,
+    ) async {
+      return const <GameListSummary>[];
+    });

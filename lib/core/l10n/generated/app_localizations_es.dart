@@ -882,4 +882,241 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get commonRetry => 'Reintentar';
+
+  @override
+  String get reviewsErrorGameNotFinished =>
+      'Solo puedes publicar una reseña si el juego está en tu lista Terminados.';
+
+  @override
+  String get reviewsErrorInvalidRating =>
+      'Selecciona una puntuación entre 1 y 5 estrellas (con medias).';
+
+  @override
+  String get reviewsErrorBodyTooLong =>
+      'La reseña no puede superar los 5000 caracteres.';
+
+  @override
+  String get reviewsErrorDuplicate =>
+      'Ya tienes una reseña para este videojuego. Puedes editarla.';
+
+  @override
+  String get reviewsErrorNotFound => 'No se ha encontrado la reseña.';
+
+  @override
+  String get moderationErrorAlreadyReported =>
+      'Ya has denunciado este contenido anteriormente.';
+
+  @override
+  String get moderationErrorCannotReportOwn =>
+      'No puedes denunciar tu propio contenido.';
+
+  @override
+  String get moderationErrorCannotBlockSelf =>
+      'No puedes bloquearte a ti mismo.';
+
+  @override
+  String get moderationErrorInvalidReason =>
+      'Indica un motivo válido para la denuncia.';
+
+  @override
+  String reviewsCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reseñas',
+      one: '1 reseña',
+      zero: 'Sin reseñas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewsWriteButton => 'Escribir reseña';
+
+  @override
+  String get reviewsEditMyReviewButton => 'Editar mi reseña';
+
+  @override
+  String get reviewsSignInToReview => 'Inicia sesión para escribir una reseña.';
+
+  @override
+  String get reviewsRequiresFinishedHint =>
+      'Añade este juego a «Terminados» para poder reseñarlo.';
+
+  @override
+  String get reviewsEditorCreateTitle => 'Escribir reseña';
+
+  @override
+  String get reviewsEditorEditTitle => 'Editar reseña';
+
+  @override
+  String get reviewsRatingLabel => 'Tu puntuación (obligatoria)';
+
+  @override
+  String reviewsRatingValue(String rating) {
+    return '$rating / 5';
+  }
+
+  @override
+  String get reviewsBodyLabel => 'Reseña (opcional)';
+
+  @override
+  String get reviewsBodyHint => 'Comparte tu opinión sobre este videojuego…';
+
+  @override
+  String get reviewsSpoilersSectionTitle => 'Aviso de spoilers (obligatorio)';
+
+  @override
+  String get reviewsSpoilersContainsOption => 'Contiene spoilers';
+
+  @override
+  String get reviewsSpoilersFreeOption => 'Spoiler-free';
+
+  @override
+  String get reviewsSpoilersRequiredError =>
+      'Debes indicar si la reseña contiene spoilers o es spoiler-free.';
+
+  @override
+  String get reviewsPublishButton => 'Publicar reseña';
+
+  @override
+  String get reviewsUpdateButton => 'Guardar reseña';
+
+  @override
+  String get reviewsDeleteButton => 'Eliminar reseña';
+
+  @override
+  String get reviewsDeleteDialogTitle => 'Eliminar reseña';
+
+  @override
+  String get reviewsDeleteDialogMessage =>
+      '¿Seguro que quieres eliminar tu reseña? Esta acción no se puede deshacer.';
+
+  @override
+  String get reviewsPublishedMessage => 'Reseña publicada.';
+
+  @override
+  String get reviewsUpdatedMessage => 'Reseña actualizada.';
+
+  @override
+  String get reviewsDeletedMessage => 'Reseña eliminada.';
+
+  @override
+  String get reviewsSpoilerBadge => 'Contiene spoilers';
+
+  @override
+  String get reviewsSpoilerFreeBadge => 'Spoiler-free';
+
+  @override
+  String get reviewsSpoilerHiddenTitle => 'Esta reseña contiene spoilers';
+
+  @override
+  String get reviewsSpoilerRevealButton => 'Mostrar reseña';
+
+  @override
+  String get reviewsSpoilerHideButton => 'Ocultar spoilers';
+
+  @override
+  String get reviewsEditedBadge => 'Editada';
+
+  @override
+  String get reviewsYourReviewBadge => 'Tu reseña';
+
+  @override
+  String get moderationReportReviewAction => 'Denunciar reseña';
+
+  @override
+  String get moderationReportProfileAction => 'Denunciar perfil';
+
+  @override
+  String get moderationBlockUserAction => 'Bloquear usuario';
+
+  @override
+  String get moderationUnblockUserAction => 'Desbloquear';
+
+  @override
+  String get moderationReportDialogTitle => 'Denunciar contenido';
+
+  @override
+  String moderationReportDialogSubtitle(String target) {
+    return 'Indica el motivo por el que denuncias $target. Nuestro equipo lo revisará.';
+  }
+
+  @override
+  String get moderationReasonSpam => 'Spam o publicidad';
+
+  @override
+  String get moderationReasonHarassment => 'Acoso o discurso de odio';
+
+  @override
+  String get moderationReasonUnmarkedSpoilers => 'Spoilers sin marcar';
+
+  @override
+  String get moderationReasonInappropriate => 'Contenido inapropiado';
+
+  @override
+  String get moderationReasonOther => 'Otro motivo';
+
+  @override
+  String get moderationReasonDetailsLabel => 'Detalles adicionales (opcional)';
+
+  @override
+  String get moderationReasonDetailsHint =>
+      'Añade contexto si lo consideras útil…';
+
+  @override
+  String get moderationReportSubmitButton => 'Enviar denuncia';
+
+  @override
+  String get moderationReportSentMessage =>
+      'Denuncia enviada. Gracias por ayudarnos a cuidar la comunidad.';
+
+  @override
+  String moderationBlockDialogTitle(String username) {
+    return 'Bloquear a @$username';
+  }
+
+  @override
+  String get moderationBlockDialogMessage =>
+      'Dejaréis de veros los perfiles, las listas públicas y las reseñas mutuamente. Podrás desbloquear a este usuario desde Ajustes.';
+
+  @override
+  String get moderationBlockConfirmButton => 'Bloquear';
+
+  @override
+  String moderationBlockedMessage(String username) {
+    return 'Has bloqueado a @$username.';
+  }
+
+  @override
+  String moderationUnblockedMessage(String username) {
+    return 'Has desbloqueado a @$username.';
+  }
+
+  @override
+  String get settingsBlockedUsersTitle => 'Usuarios bloqueados';
+
+  @override
+  String get settingsBlockedUsersSubtitle =>
+      'Consulta y desbloquea cuentas bloqueadas';
+
+  @override
+  String get blockedUsersTitle => 'Usuarios bloqueados';
+
+  @override
+  String get blockedUsersEmptyTitle => 'No tienes usuarios bloqueados';
+
+  @override
+  String get blockedUsersEmptySubtitle =>
+      'Cuando bloquees a alguien desde una reseña o perfil, aparecerá aquí para poder desbloquearlo si cambias de opinión.';
+
+  @override
+  String get publicProfileTitle => 'Perfil';
+
+  @override
+  String get publicProfileNotFoundTitle => 'Perfil no disponible';
+
+  @override
+  String get publicProfileNotFoundSubtitle =>
+      'Este perfil no existe o ya no es visible para tu cuenta.';
 }

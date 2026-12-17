@@ -12,10 +12,12 @@ import 'features/settings/presentation/theme_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final preferences = await SharedPreferences.getInstance();
-  final listsCacheBox = await initializeListsCacheBox();
   final env = AppEnv.fromEnvironment();
-  final supabaseStatus = await initializeSupabase(env);
+  final (preferences, listsCacheBox, supabaseStatus) = await (
+    SharedPreferences.getInstance(),
+    initializeListsCacheBox(),
+    initializeSupabase(env),
+  ).wait;
 
   runApp(
     ProviderScope(

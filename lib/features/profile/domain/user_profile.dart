@@ -76,6 +76,20 @@ class UserProfile {
     );
   }
 
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'id': id,
+      'username': username,
+      'display_name': displayName,
+      'bio': bio,
+      'avatar_url': avatarUrl,
+      'banner_url': bannerUrl,
+      'theme': theme,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
+  }
+
   static DateTime? _parseDate(Object? value) {
     if (value is String && value.isNotEmpty) {
       return DateTime.tryParse(value);

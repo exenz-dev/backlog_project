@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_session.dart';
@@ -33,6 +36,9 @@ final localListsCacheRepositoryProvider = Provider<LocalListsCacheRepository>((
 class MyListsController extends AsyncNotifier<LibrarySnapshot> {
   @override
   Future<LibrarySnapshot> build() async {
+    var disposed = false;
+    ref.onDispose(() => disposed = true);
+
     ref.listen<AuthSessionUser?>(authSessionProvider, (
       AuthSessionUser? previous,
       AuthSessionUser? next,
@@ -58,6 +64,26 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
       throw const AuthFailure(code: AuthFailureCode.notConfigured);
     }
 
+    // Cache-first (stale-while-revalidate): si hay copia local en Hive, se pinta
+    // al instante (< 20 ms) y se sincroniza en segundo plano con Supabase.
+    final cached = await cache.loadCachedLists(session.id);
+    if (cached != null) {
+      unawaited(
+        _revalidateRemoteInBackground(
+          userId: session.id,
+          repository: repository,
+          cache: cache,
+          fallbackCached: cached,
+          isDisposed: () => disposed,
+        ),
+      );
+      return LibrarySnapshot(
+        lists: cached.lists,
+        isFromOfflineCache: false,
+        cachedAt: cached.cachedAt,
+      );
+    }
+
     try {
       final remoteLists = await repository.getMyLists(userId: session.id);
       ref.read(connectivityStatusProvider.notifier).markOnline();
@@ -70,11 +96,42 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
       );
     } on NetworkFailure {
       ref.read(connectivityStatusProvider.notifier).markOffline();
-      final cached = await cache.loadCachedLists(session.id);
-      if (cached != null) {
-        return cached;
-      }
       rethrow;
+    }
+  }
+
+  Future<void> _revalidateRemoteInBackground({
+    required String userId,
+    required ListsRepository repository,
+    required LocalListsCacheRepository cache,
+    required LibrarySnapshot fallbackCached,
+    required bool Function() isDisposed,
+  }) async {
+    try {
+      final remoteLists = await repository.getMyLists(userId: userId);
+      if (isDisposed()) {
+        return;
+      }
+      ref.read(connectivityStatusProvider.notifier).markOnline();
+      final sorted = _sortLists(remoteLists);
+      await cache.saveCachedLists(userId, sorted);
+      if (!isDisposed()) {
+        state = AsyncData<LibrarySnapshot>(
+          LibrarySnapshot(
+            lists: sorted,
+            isFromOfflineCache: false,
+            cachedAt: DateTime.now().toUtc(),
+          ),
+        );
+      }
+    } on NetworkFailure {
+      if (isDisposed()) {
+        return;
+      }
+      ref.read(connectivityStatusProvider.notifier).markOffline();
+      state = AsyncData<LibrarySnapshot>(fallbackCached);
+    } catch (_) {
+      // Mantiene la copia local en pantalla si falla una revalidación en segundo plano.
     }
   }
 
@@ -190,13 +247,29 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
     required bool isPublic,
   }) async {
     final (:session, :repository, :cache) = _requireOnlineWriteContext();
+    final previousState = state;
+    final currentLists = state.asData?.value.lists ?? const <UserGameList>[];
+    final optimistic = currentLists
+        .map(
+          (UserGameList list) => list.id == listId
+              ? list.copyWith(isPublic: isPublic)
+              : list,
+        )
+        .toList(growable: false);
+    state = AsyncData<LibrarySnapshot>(
+      LibrarySnapshot(
+        lists: optimistic,
+        isFromOfflineCache: false,
+        cachedAt: DateTime.now().toUtc(),
+      ),
+    );
+
     try {
       final updatedRow = await repository.updateListVisibility(
         listId: listId,
         isPublic: isPublic,
       );
-      final currentLists = state.asData?.value.lists ?? const <UserGameList>[];
-      final updated = currentLists
+      final confirmed = optimistic
           .map(
             (UserGameList list) => list.id == listId
                 ? list.copyWith(
@@ -206,9 +279,13 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
                 : list,
           )
           .toList(growable: false);
-      await _commitLocal(session.id, cache, updated);
+      await _commitLocal(session.id, cache, confirmed);
     } on NetworkFailure {
+      state = previousState;
       throw const ListsFailure(code: ListsFailureCode.offlineWriteRejected);
+    } catch (_) {
+      state = previousState;
+      rethrow;
     }
   }
 
@@ -228,25 +305,40 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
 
   Future<void> reorderLists(List<String> orderedIds) async {
     final (:session, :repository, :cache) = _requireOnlineWriteContext();
+    final previousState = state;
+    final currentLists = state.asData?.value.lists ?? const <UserGameList>[];
+    final byId = <String, UserGameList>{
+      for (final list in currentLists) list.id: list,
+    };
+    final reordered = <UserGameList>[];
+    for (var i = 0; i < orderedIds.length; i++) {
+      final list = byId.remove(orderedIds[i]);
+      if (list != null) {
+        reordered.add(list.copyWith(position: i));
+      }
+    }
+    for (final remaining in byId.values) {
+      reordered.add(remaining.copyWith(position: reordered.length));
+    }
+
+    // Actualización optimista inmediata al soltar el arrastre.
+    state = AsyncData<LibrarySnapshot>(
+      LibrarySnapshot(
+        lists: reordered,
+        isFromOfflineCache: false,
+        cachedAt: DateTime.now().toUtc(),
+      ),
+    );
+
     try {
       await repository.reorderLists(orderedListIds: orderedIds);
-      final currentLists = state.asData?.value.lists ?? const <UserGameList>[];
-      final byId = <String, UserGameList>{
-        for (final list in currentLists) list.id: list,
-      };
-      final reordered = <UserGameList>[];
-      for (var i = 0; i < orderedIds.length; i++) {
-        final list = byId.remove(orderedIds[i]);
-        if (list != null) {
-          reordered.add(list.copyWith(position: i));
-        }
-      }
-      for (final remaining in byId.values) {
-        reordered.add(remaining.copyWith(position: reordered.length));
-      }
       await _commitLocal(session.id, cache, reordered);
     } on NetworkFailure {
+      state = previousState;
       throw const ListsFailure(code: ListsFailureCode.offlineWriteRejected);
+    } catch (_) {
+      state = previousState;
+      rethrow;
     }
   }
 
@@ -262,58 +354,82 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
       throw const ListsFailure(code: ListsFailureCode.notFound);
     }
 
+    final previousState = state;
+    final existingEntry = _findExistingEntry(currentLists, igdbId);
+    UserGameList? previousExclusive;
+    for (final list in currentLists) {
+      if (list.isExclusive &&
+          list.id != targetListId &&
+          list.containsGame(igdbId)) {
+        previousExclusive = list;
+        break;
+      }
+    }
+
+    final newEntry = ListGameEntry(
+      listId: targetListId,
+      gameId: igdbId,
+      title: gameSnapshot?.title ?? existingEntry?.title ?? '#$igdbId',
+      coverUrl: gameSnapshot?.coverUrl ?? existingEntry?.coverUrl,
+      developer: gameSnapshot?.developer ?? existingEntry?.developer,
+      releaseDate: gameSnapshot?.releaseDate ?? existingEntry?.releaseDate,
+      addedAt: DateTime.now().toUtc(),
+    );
+
+    final optimistic = currentLists
+        .map((UserGameList list) {
+          if (!list.isExclusive) {
+            return list;
+          }
+          if (list.id == targetListId) {
+            if (list.containsGame(igdbId)) {
+              return list;
+            }
+            return list.copyWith(
+              entries: <ListGameEntry>[newEntry, ...list.entries],
+            );
+          }
+          if (list.containsGame(igdbId)) {
+            return list.copyWith(
+              entries: list.entries
+                  .where((ListGameEntry e) => e.gameId != igdbId)
+                  .toList(growable: false),
+            );
+          }
+          return list;
+        })
+        .toList(growable: false);
+
+    // Respuesta visual inmediata (< 16 ms); rollback si falla el servidor.
+    state = AsyncData<LibrarySnapshot>(
+      LibrarySnapshot(
+        lists: optimistic,
+        isFromOfflineCache: false,
+        cachedAt: DateTime.now().toUtc(),
+      ),
+    );
+
     try {
       final result = await repository.setGameExclusiveList(
         gameId: igdbId,
         targetListId: targetListId,
       );
-
-      final previousList = result.previousListId != null
+      final serverPrevList = result.previousListId != null
           ? _findListById(currentLists, result.previousListId!)
-          : null;
+          : previousExclusive;
 
-      final existingEntry = _findExistingEntry(currentLists, igdbId);
-      final newEntry = ListGameEntry(
-        listId: targetListId,
-        gameId: igdbId,
-        title:
-            gameSnapshot?.title ??
-            existingEntry?.title ??
-            '#$igdbId',
-        coverUrl: gameSnapshot?.coverUrl ?? existingEntry?.coverUrl,
-        developer: gameSnapshot?.developer ?? existingEntry?.developer,
-        releaseDate: gameSnapshot?.releaseDate ?? existingEntry?.releaseDate,
-        addedAt: DateTime.now().toUtc(),
-      );
-
-      final updated = currentLists.map((UserGameList list) {
-        if (!list.isExclusive) {
-          return list;
-        }
-        if (list.id == targetListId) {
-          if (list.containsGame(igdbId)) {
-            return list;
-          }
-          return list.copyWith(entries: <ListGameEntry>[newEntry, ...list.entries]);
-        }
-        if (list.containsGame(igdbId)) {
-          return list.copyWith(
-            entries: list.entries
-                .where((ListGameEntry e) => e.gameId != igdbId)
-                .toList(growable: false),
-          );
-        }
-        return list;
-      }).toList(growable: false);
-
-      await _commitLocal(session.id, cache, updated);
+      await _commitLocal(session.id, cache, optimistic);
 
       return GameListMoveOutcome(
-        previousListName: previousList?.name,
+        previousListName: serverPrevList?.name,
         targetListName: targetList.name,
       );
     } on NetworkFailure {
+      state = previousState;
       throw const ListsFailure(code: ListsFailureCode.offlineWriteRejected);
+    } catch (_) {
+      state = previousState;
+      rethrow;
     }
   }
 
@@ -339,46 +455,61 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
       return;
     }
 
+    final previousState = state;
+    final existingEntry = _findExistingEntry(currentLists, igdbId);
+    final optimistic = currentLists
+        .map((UserGameList list) {
+          if (list.id != listId) {
+            return list;
+          }
+          if (include) {
+            if (list.containsGame(igdbId)) {
+              return list;
+            }
+            final entry = ListGameEntry(
+              listId: listId,
+              gameId: igdbId,
+              title: gameSnapshot?.title ?? existingEntry?.title ?? '#$igdbId',
+              coverUrl: gameSnapshot?.coverUrl ?? existingEntry?.coverUrl,
+              developer: gameSnapshot?.developer ?? existingEntry?.developer,
+              releaseDate:
+                  gameSnapshot?.releaseDate ?? existingEntry?.releaseDate,
+              addedAt: DateTime.now().toUtc(),
+            );
+            return list.copyWith(
+              entries: <ListGameEntry>[entry, ...list.entries],
+            );
+          }
+          return list.copyWith(
+            entries: list.entries
+                .where((ListGameEntry e) => e.gameId != igdbId)
+                .toList(growable: false),
+          );
+        })
+        .toList(growable: false);
+
+    // Respuesta visual inmediata (< 16 ms); rollback si falla el servidor.
+    state = AsyncData<LibrarySnapshot>(
+      LibrarySnapshot(
+        lists: optimistic,
+        isFromOfflineCache: false,
+        cachedAt: DateTime.now().toUtc(),
+      ),
+    );
+
     try {
       if (include) {
         await repository.addGameToList(listId: listId, gameId: igdbId);
       } else {
         await repository.removeGameFromList(listId: listId, gameId: igdbId);
       }
-
-      final existingEntry = _findExistingEntry(currentLists, igdbId);
-      final updated = currentLists.map((UserGameList list) {
-        if (list.id != listId) {
-          return list;
-        }
-        if (include) {
-          if (list.containsGame(igdbId)) {
-            return list;
-          }
-          final entry = ListGameEntry(
-            listId: listId,
-            gameId: igdbId,
-            title:
-                gameSnapshot?.title ??
-                existingEntry?.title ??
-                '#$igdbId',
-            coverUrl: gameSnapshot?.coverUrl ?? existingEntry?.coverUrl,
-            developer: gameSnapshot?.developer ?? existingEntry?.developer,
-            releaseDate: gameSnapshot?.releaseDate ?? existingEntry?.releaseDate,
-            addedAt: DateTime.now().toUtc(),
-          );
-          return list.copyWith(entries: <ListGameEntry>[entry, ...list.entries]);
-        }
-        return list.copyWith(
-          entries: list.entries
-              .where((ListGameEntry e) => e.gameId != igdbId)
-              .toList(growable: false),
-        );
-      }).toList(growable: false);
-
-      await _commitLocal(session.id, cache, updated);
+      await _commitLocal(session.id, cache, optimistic);
     } on NetworkFailure {
+      state = previousState;
       throw const ListsFailure(code: ListsFailureCode.offlineWriteRejected);
+    } catch (_) {
+      state = previousState;
+      rethrow;
     }
   }
 
@@ -504,21 +635,56 @@ class ListsActionPortAdapter implements GameListsActionPort {
   }
 }
 
+/// Índice `O(1)` de pertenencia por `igdbId` construido una sola vez por cambio
+/// en las listas, evitando recorrer todas las listas en cada tarjeta del buscador.
+@immutable
+class GameMembershipsIndex {
+  const GameMembershipsIndex({
+    required this.lists,
+    required this.listIdsByGame,
+  });
+
+  factory GameMembershipsIndex.fromLists(List<UserGameList> lists) {
+    final map = <int, Set<String>>{};
+    for (final list in lists) {
+      for (final entry in list.entries) {
+        (map[entry.gameId] ??= <String>{}).add(list.id);
+      }
+    }
+    return GameMembershipsIndex(lists: lists, listIdsByGame: map);
+  }
+
+  final List<UserGameList> lists;
+  final Map<int, Set<String>> listIdsByGame;
+
+  List<GameListMembership> membershipsFor(int igdbId) {
+    final containedIds = listIdsByGame[igdbId];
+    return lists
+        .map(
+          (UserGameList list) => GameListMembership(
+            listId: list.id,
+            listName: list.name,
+            kind: list.kind.apiKey,
+            isExclusive: list.isExclusive,
+            containsGame: containedIds != null && containedIds.contains(list.id),
+          ),
+        )
+        .toList(growable: false);
+  }
+}
+
+final myListsMembershipsIndexProvider =
+    Provider<AsyncValue<GameMembershipsIndex>>((Ref ref) {
+      return ref
+          .watch(myListsProvider)
+          .whenData((LibrarySnapshot s) => GameMembershipsIndex.fromLists(s.lists));
+    });
+
 List<GameListMembership> mapMembershipsForGame(
   List<UserGameList> lists,
   int igdbId,
 ) {
-  return lists
-      .map(
-        (UserGameList list) => GameListMembership(
-          listId: list.id,
-          listName: list.name,
-          kind: list.kind.apiKey,
-          isExclusive: list.isExclusive,
-          containsGame: list.containsGame(igdbId),
-        ),
-      )
-      .toList(growable: false);
+  return GameMembershipsIndex.fromLists(lists).membershipsFor(igdbId);
 }
 
 List<GameListSummary> mapPublicListSummaries(List<UserGameList> lists) {

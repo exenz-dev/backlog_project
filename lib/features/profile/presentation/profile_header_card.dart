@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 import '../domain/user_profile.dart';
 import 'profile_avatar.dart';
 
@@ -10,8 +11,8 @@ abstract final class ProfileBannerSpec {
   /// Relación de aspecto compartida entre la tarjeta del perfil,
   /// la previsualización en Editar perfil y el recortador de banner.
   static const double aspectRatio = 4 / 3;
-  static const int outputWidth = 1200;
-  static const int outputHeight = 900;
+  static const int outputWidth = 960;
+  static const int outputHeight = 720;
 }
 
 class ProfileHeaderCard extends StatelessWidget {
@@ -128,38 +129,35 @@ class ProfileHeaderCard extends StatelessWidget {
             : 360.0;
         final minCardHeight = width / ProfileBannerSpec.aspectRatio;
 
-        return Card(
-          key: const ValueKey<String>('profile-header-card'),
-          clipBehavior: Clip.antiAlias,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minCardHeight),
-            child: Stack(
-              alignment: Alignment.center,
-              children: <Widget>[
-                if (bannerPreviewBytes != null)
-                  Positioned.fill(
-                    child: Image.memory(
-                      bannerPreviewBytes!,
-                      key: const ValueKey<String>('profile-banner-image'),
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                    ),
-                  )
-                else if (bannerUrl != null && bannerUrl.isNotEmpty)
-                  Positioned.fill(
-                    child: Image.network(
-                      bannerUrl,
-                      key: const ValueKey<String>('profile-banner-image'),
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                      errorBuilder: (
-                        BuildContext _,
-                        Object _,
-                        StackTrace? _,
-                      ) =>
-                          const SizedBox.shrink(),
-                    ),
-                  )
+        return RepaintBoundary(
+          child: Card(
+            key: const ValueKey<String>('profile-header-card'),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: minCardHeight),
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  if (bannerPreviewBytes != null)
+                    Positioned.fill(
+                      child: Image.memory(
+                        bannerPreviewBytes!,
+                        key: const ValueKey<String>('profile-banner-image'),
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                      ),
+                    )
+                  else if (bannerUrl != null && bannerUrl.isNotEmpty)
+                    Positioned.fill(
+                      child: AppNetworkImage(
+                        key: const ValueKey<String>('profile-banner-image'),
+                        url: bannerUrl,
+                        maxDecodeWidth: width,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                        errorWidget: const SizedBox.shrink(),
+                      ),
+                    )
                 else if (showBannerPlaceholderIcon)
                   Positioned.fill(
                     child: Container(
@@ -300,6 +298,7 @@ class ProfileHeaderCard extends StatelessWidget {
               ],
             ),
           ),
+          ),
         );
       },
     );
@@ -346,15 +345,15 @@ class _FullScreenAvatarViewer extends StatelessWidget {
             padding: EdgeInsets.all(spacing.lg),
             child: imageBytes != null
                 ? Image.memory(imageBytes!, fit: BoxFit.contain)
-                : Image.network(
-                    imageUrl!,
+                : AppNetworkImage(
+                    url: imageUrl!,
+                    maxDecodeWidth: 640,
                     fit: BoxFit.contain,
-                    errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-                        Icon(
-                          Icons.person_outline,
-                          size: spacing.xl * 2,
-                          color: colorScheme.surface,
-                        ),
+                    errorWidget: Icon(
+                      Icons.person_outline,
+                      size: spacing.xl * 2,
+                      color: colorScheme.surface,
+                    ),
                   ),
           ),
         ),

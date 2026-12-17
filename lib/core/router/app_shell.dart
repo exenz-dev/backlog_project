@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_session.dart';
 import '../l10n/l10n.dart';
 import '../theme/theme.dart';
+import '../widgets/app_network_image.dart';
 import '../widgets/offline_status_banner.dart';
 import '../widgets/supabase_config_banner.dart';
 import 'tab_reselect_notifier.dart';
@@ -91,15 +92,15 @@ class _NavProfileAvatar extends StatelessWidget {
             : null,
       ),
       child: ClipOval(
-        child: Image.network(
-          avatarUrl,
+        child: AppNetworkImage(
+          url: avatarUrl,
+          width: size,
+          height: size,
           fit: BoxFit.cover,
-          errorBuilder: (BuildContext _, Object _, StackTrace? _) {
-            return Icon(
-              selected ? Icons.person : Icons.person_outline,
-              size: context.spacing.iconSm,
-            );
-          },
+          errorWidget: Icon(
+            selected ? Icons.person : Icons.person_outline,
+            size: context.spacing.iconSm,
+          ),
         ),
       ),
     );

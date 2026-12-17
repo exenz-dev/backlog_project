@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/reviews/reviews_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 
 /// Sección de reseñas publicadas por un usuario en su perfil (propio o público).
 /// Consume exclusivamente el puerto `reviewsByUserProvider` de `core/` (RNF-01).
@@ -136,16 +137,16 @@ class _ProfileReviewCardState extends State<_ProfileReviewCard> {
                       height: spacing.xl + spacing.lg,
                       color: colorScheme.surfaceContainerHighest,
                       child: hasCover
-                          ? Image.network(
-                              coverUrl,
+                          ? AppNetworkImage(
+                              url: coverUrl,
+                              width: spacing.xl + spacing.sm,
+                              height: spacing.xl + spacing.lg,
                               fit: BoxFit.cover,
-                              errorBuilder:
-                                  (BuildContext _, Object _, StackTrace? _) =>
-                                      Icon(
-                                        Icons.sports_esports_outlined,
-                                        size: spacing.iconSm,
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
+                              errorWidget: Icon(
+                                Icons.sports_esports_outlined,
+                                size: spacing.iconSm,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
                             )
                           : Icon(
                               Icons.sports_esports_outlined,

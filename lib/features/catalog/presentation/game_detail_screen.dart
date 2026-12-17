@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/lists/lists_ports.dart';
 import '../../../core/reviews/reviews_ports.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game.dart';
 import 'catalog_providers.dart';
@@ -500,10 +501,11 @@ class _FullScreenCoverViewer extends StatelessWidget {
             padding: EdgeInsets.all(spacing.lg),
             child: Hero(
               tag: 'game-cover-$igdbId',
-              child: Image.network(
-                coverUrl,
+              child: AppNetworkImage(
+                url: coverUrl,
                 fit: BoxFit.contain,
-                errorBuilder: (BuildContext _, Object _, StackTrace? _) => Icon(
+                maxDecodeWidth: 640,
+                errorWidget: Icon(
                   Icons.sports_esports_outlined,
                   size: spacing.xl * 2,
                   color: colorScheme.surface,

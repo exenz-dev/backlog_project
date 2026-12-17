@@ -157,7 +157,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
-    final searchState = ref.watch(catalogSearchControllerProvider);
+    final hasQuery = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.query.isNotEmpty,
+      ),
+    );
     final history = ref.watch(searchHistoryProvider);
     final controller = ref.read(catalogSearchControllerProvider.notifier);
 
@@ -175,7 +179,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
 
     final showingHistory = _showRecentSearches && history.isNotEmpty;
-    final nonDefaultFilters = searchState.contentFilters.nonDefaultCount;
 
     return ScaffoldMessenger(
       key: _messengerKey,
@@ -184,18 +187,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           appBar: AppBar(
             title: Text(l10n.searchTitle),
             actions: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(right: spacing.xs),
-                child: TextButton.icon(
-                  key: const ValueKey<String>('catalog-filters-button'),
-                  onPressed: () => _showContentFiltersSheet(scaffoldContext),
-                  icon: Badge(
-                    isLabelVisible: nonDefaultFilters > 0,
-                    label: Text('$nonDefaultFilters'),
-                    child: const Icon(Icons.tune_outlined),
-                  ),
-                  label: Text(l10n.searchFiltersButton),
-                ),
+              _FiltersActionButton(
+                onPressed: () => _showContentFiltersSheet(scaffoldContext),
               ),
             ],
           ),
@@ -233,7 +226,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   decoration: InputDecoration(
                     hintText: l10n.searchHint,
                     prefixIcon: const Icon(Icons.search_outlined),
-                    suffixIcon: searchState.query.isNotEmpty
+                    suffixIcon: hasQuery
                         ? IconButton(
                             key: const ValueKey<String>('catalog-search-clear'),
                             tooltip: l10n.searchClearTooltip,
@@ -253,37 +246,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(bottom: spacing.sm + spacing.xs),
-                child: SizedBox(
-                  height: spacing.xl + spacing.sm,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: EdgeInsets.symmetric(horizontal: spacing.md),
-                    itemCount: CatalogPlatformFilter.values.length,
-                    separatorBuilder: (BuildContext _, int _) =>
-                        SizedBox(width: spacing.sm),
-                    itemBuilder: (BuildContext context, int index) {
-                      final filter = CatalogPlatformFilter.values[index];
-                      final selected = searchState.selectedPlatforms.contains(
-                        filter,
-                      );
-                      return FilterChip(
-                        key: ValueKey<String>('platform-chip-${filter.apiKey}'),
-                        label: Text(_labelForPlatform(filter, l10n)),
-                        selected: selected,
-                        onSelected: (_) {
-                          if (_showRecentSearches) {
-                            setState(() {
-                              _showRecentSearches = false;
-                            });
-                          }
-                          controller.togglePlatform(filter);
-                        },
-                      );
-                    },
-                  ),
-                ),
+              _PlatformFiltersRow(
+                labelForPlatform: (CatalogPlatformFilter filter) =>
+                    _labelForPlatform(filter, l10n),
+                onTogglePlatform: (CatalogPlatformFilter filter) {
+                  if (_showRecentSearches) {
+                    setState(() {
+                      _showRecentSearches = false;
+                    });
+                  }
+                  controller.togglePlatform(filter);
+                },
               ),
               const Divider(),
               Expanded(
@@ -306,7 +279,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         )
                       : _SearchBody(
                           key: const ValueKey<String>('search-results-pane'),
-                          searchState: searchState,
                           scrollController: _resultsScrollController,
                           onRetry: controller.retry,
                           onRefresh: controller.retry,
@@ -323,6 +295,81 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FiltersActionButton extends ConsumerWidget {
+  const _FiltersActionButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final nonDefaultFilters = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.contentFilters.nonDefaultCount,
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(right: spacing.xs),
+      child: TextButton.icon(
+        key: const ValueKey<String>('catalog-filters-button'),
+        onPressed: onPressed,
+        icon: Badge(
+          isLabelVisible: nonDefaultFilters > 0,
+          label: Text('$nonDefaultFilters'),
+          child: const Icon(Icons.tune_outlined),
+        ),
+        label: Text(l10n.searchFiltersButton),
+      ),
+    );
+  }
+}
+
+class _PlatformFiltersRow extends ConsumerWidget {
+  const _PlatformFiltersRow({
+    required this.labelForPlatform,
+    required this.onTogglePlatform,
+  });
+
+  final String Function(CatalogPlatformFilter) labelForPlatform;
+  final ValueChanged<CatalogPlatformFilter> onTogglePlatform;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final spacing = context.spacing;
+    final selectedPlatforms = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.selectedPlatforms,
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: spacing.sm + spacing.xs),
+      child: SizedBox(
+        height: spacing.xl + spacing.sm,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: spacing.md),
+          itemCount: CatalogPlatformFilter.values.length,
+          separatorBuilder: (BuildContext _, int _) =>
+              SizedBox(width: spacing.sm),
+          itemBuilder: (BuildContext context, int index) {
+            final filter = CatalogPlatformFilter.values[index];
+            final selected = selectedPlatforms.contains(filter);
+            return FilterChip(
+              key: ValueKey<String>('platform-chip-${filter.apiKey}'),
+              label: Text(labelForPlatform(filter)),
+              selected: selected,
+              onSelected: (_) => onTogglePlatform(filter),
+            );
+          },
         ),
       ),
     );
@@ -397,10 +444,9 @@ class _RecentSearchesList extends StatelessWidget {
   }
 }
 
-class _SearchBody extends StatelessWidget {
+class _SearchBody extends ConsumerWidget {
   const _SearchBody({
     super.key,
-    required this.searchState,
     required this.scrollController,
     required this.onRetry,
     required this.onRefresh,
@@ -410,7 +456,6 @@ class _SearchBody extends StatelessWidget {
     required this.onQuickAdd,
   });
 
-  final CatalogSearchState searchState;
   final ScrollController scrollController;
   final VoidCallback onRetry;
   final Future<void> Function() onRefresh;
@@ -420,11 +465,36 @@ class _SearchBody extends StatelessWidget {
   final ValueChanged<Game> onQuickAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final spacing = context.spacing;
+    final hasActiveCriteria = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.hasActiveCriteria,
+      ),
+    );
+    final results = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.results,
+      ),
+    );
+    final hasPlatformFilters = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.selectedPlatforms.isNotEmpty,
+      ),
+    );
+    final sortOption = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.sortOption,
+      ),
+    );
+    final isLoadingMore = ref.watch(
+      catalogSearchControllerProvider.select(
+        (CatalogSearchState s) => s.isLoadingMore,
+      ),
+    );
 
-    if (!searchState.hasActiveCriteria) {
+    if (!hasActiveCriteria) {
       return Column(
         children: <Widget>[
           Expanded(
@@ -439,7 +509,7 @@ class _SearchBody extends StatelessWidget {
       );
     }
 
-    return searchState.results.when(
+    return results.when(
       loading: () => const SearchResultsSkeleton(),
       error: (Object error, StackTrace _) {
         if (error is NetworkFailure) {
@@ -459,7 +529,7 @@ class _SearchBody extends StatelessWidget {
                   icon: Icons.search_off_outlined,
                   title: l10n.searchEmptyResultsTitle,
                   subtitle: l10n.searchEmptyResultsSubtitle,
-                  action: searchState.selectedPlatforms.isNotEmpty
+                  action: hasPlatformFilters
                       ? FilledButton.tonalIcon(
                           key: const ValueKey<String>(
                             'empty-clear-filters-button',
@@ -476,7 +546,7 @@ class _SearchBody extends StatelessWidget {
           );
         }
 
-        final games = sortCatalogGames(result.games, searchState.sortOption);
+        final games = sortCatalogGames(result.games, sortOption);
         final headerItems = 1 + (result.isStaleCache ? 1 : 0);
         final footerItems = 1 + (result.hasMore ? 1 : 0);
 
@@ -485,6 +555,7 @@ class _SearchBody extends StatelessWidget {
           child: ListView.separated(
             key: const ValueKey<String>('catalog-results-list'),
             controller: scrollController,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(600),
             physics: const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.all(spacing.md),
@@ -495,8 +566,8 @@ class _SearchBody extends StatelessWidget {
               if (index == 0) {
                 return _ResultsControlBar(
                   count: games.length,
-                  hasActiveFilters: searchState.selectedPlatforms.isNotEmpty,
-                  sortOption: searchState.sortOption,
+                  hasActiveFilters: hasPlatformFilters,
+                  sortOption: sortOption,
                   onClearFilters: onClearFilters,
                   onSortChanged: onSortChanged,
                 );
@@ -524,8 +595,8 @@ class _SearchBody extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: spacing.sm),
                     child: FilledButton.tonal(
                       key: const ValueKey<String>('catalog-load-more-button'),
-                      onPressed: searchState.isLoadingMore ? null : onLoadMore,
-                      child: searchState.isLoadingMore
+                      onPressed: isLoadingMore ? null : onLoadMore,
+                      child: isLoadingMore
                           ? SizedBox(
                               width: spacing.iconSm,
                               height: spacing.iconSm,

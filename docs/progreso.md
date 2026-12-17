@@ -12,7 +12,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 | 4 Listas | Completado | 2026-12-09 | `hito-4-listas` | `flutter analyze` (0 avisos), `flutter test` (41/41 en verde: caché Hive CE offline, CRUD de listas, protección de listas fijas, rechazo de duplicados, exclusividad `RF-10` con movimiento automático, añadir desde ficha con/sin sesión, consulta sin conexión y bloqueo de escritura sin red, listas públicas en Perfil), `get_advisors` (0 avisos de esquema/RLS) y prueba transaccional real en Supabase remoto (creación automática de 4 listas fijas privadas, bloqueo de borrado de fijas con cascada limpia en `RF-06`, bloqueo de doble exclusiva en BD y aislamiento RLS de listas privadas ajenas) |
 | 5 Reseñas y moderación | Completado | 2026-12-17 | `hito-5-resenas` | `flutter analyze` (0 avisos), `flutter test` (44/44 en verde: validación de medias estrellas, requisito de *Terminados*, selector obligatorio de spoilers, cortina de spoilers, edición/borrado, denuncias con rechazo de duplicados, bloqueo instantáneo y desbloqueo en Ajustes), `get_advisors` (0 avisos de esquema/RLS) y prueba transaccional real en Supabase remoto (bloqueo en BD al reseñar sin estar en *Terminados*, edición permitida tras salir de *Terminados*, reportes solo-inserción sin duplicados y aislamiento bilateral por bloqueo en perfiles, listas y reseñas) |
 | 6 Feedback | Completado | 2026-12-17 | `hito-6-feedback` | `flutter analyze` (0 avisos), `flutter test` (46/46 en verde: formulario bug/sugerencia, aviso de datos técnicos `RF-23`, validación vacía, sin conexión, límite de 5/día y confirmación), `get_advisors` (0 avisos de esquema/RLS), `send-feedback` desplegada (`ACTIVE`, `verify_jwt: true`), verificado que no existe correo ni clave de Resend en cliente ni repo y comprobado envío real de correo vía Resend desde dispositivo móvil físico |
-| 7 Pulido | Pendiente | | | |
+| 7 Pulido | Completado | 2026-12-17 | `hito-7-pulido` | `flutter analyze` (0 avisos), `flutter test` (48/48 en verde: consentimiento RGPD obligatorio en registro, pantalla de privacidad y normas, exportación JSON + copia/compartición con `share_plus`, escalado de texto al 180 % en temas claro y oscuro en las 3 pestañas principales sin desbordamientos), `get_advisors` (0 avisos de esquema/RLS), auditoría de modularidad (`0` importaciones cruzadas en `lib/features/`), migración `privacy_consent_at` aplicada y Edge Function `export-my-data` desplegada (`ACTIVE`, `verify_jwt: true`) |
 
 ## Decisiones tomadas durante el desarrollo
 - **Identificador de la app (Hito 1):** paquete Dart `backlog_project` y organización `dev.exenz` (`--org dev.exenz`).
@@ -32,6 +32,7 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 - **Puertos desacoplados de listas (Hito 4, RNF-01, RNF-02):** `catalog` (`GameDetailScreen`, `RF-20`) y `profile` (`ProfileScreen`, `RF-05`) consumen los contratos de `lib/core/lists/lists_ports.dart` enlazados en `app_composition.dart`, manteniendo cero importaciones cruzadas entre módulos de `lib/features/`.
 - **Reseñas y moderación desacopladas (Hito 5, RF-11 a RF-16, RNF-01):** `reviews` y `moderation` se exponen mediante puertos en `lib/core/reviews/reviews_ports.dart` y `lib/core/moderation/moderation_ports.dart` conectados en `app_composition.dart`. En Postgres, `reviews_require_finished_on_insert` impide crear una reseña si el juego no está en `Terminados` (permitiendo editar/borrar después), `reports` es estrictamente solo-inserción con índices únicos parciales por autor y objetivo (`CU-08`), y `private.is_blocked_between` aplica ocultación bilateral en `profiles`, `lists`, `list_entries` y `reviews` guardando una instantánea (`blocked_username`/`blocked_display_name`) en `public.blocks` para poder desbloquear desde *Ajustes → Usuarios bloqueados* sin exponer RPCs `SECURITY DEFINER`.
 - **Feedback y metadatos de dispositivo (Hito 6, RF-22 a RF-24):** `package_info_plus` y `device_info_plus` quedan encapsulados tras `DeviceMetadataProvider` en `lib/features/feedback/`. La Edge Function `send-feedback` (`verify_jwt: true`) aplica el límite de 5 envíos cada 24 h por usuario, guarda en `public.feedback` (RLS solo-inserción) y envía el correo por Resend (`onboarding@resend.dev`) usando exclusivamente los secretos `RESEND_API_KEY` y `FEEDBACK_EMAIL` en Supabase.
+- **RGPD, privacidad y pulido visual (Hito 7, RNF-07 a RNF-11):** el registro exige aceptación explícita de la política de privacidad y guarda la marca temporal `privacy_consent_at` en `public.profiles`; *Ajustes* incorpora *Privacidad y normas de uso* (`/privacy-policy`) y *Exportar mis datos (RGPD)* mediante la Edge Function `export-my-data` (`verify_jwt: true`), permitiendo compartir el JSON con `share_plus` o copiarlo al portapapeles. Se añadieron transiciones `Hero` en portadas (`game-cover-<igdbId>`), `AnimatedSwitcher` en *Mi biblioteca* y *Buscar*, `LibraryListsSkeleton` y semántica/adaptación (`FittedBox` + `Semantics`) en el selector de medias estrellas.
 
 ## Cambios respecto a la especificación
 - **Edición de `@nombre` (RF-02 / CU-06):** además de elegirse al registrarse, se permite modificar el `@nombre` desde *Editar perfil* siempre que sea único sin distinguir mayúsculas/minúsculas.
@@ -43,8 +44,59 @@ Antigravity actualiza este fichero al cerrar cada hito y lo sube a GitHub. Al ac
 - **Mejoras de calidad de vida del buscador (Hito 3, RF-17 / CU-02):** historial local de últimas 10 búsquedas al enfocar la barra (con borrado individual y total), ocultación del teclado al hacer scroll (`onDrag`), botón rápido *Quitar filtros*, paginación (*Cargar más*), ordenación (*Relevancia*, *Más recientes*, *Más antiguos*, *A–Z*), contador de resultados, esqueletos de carga animados y botón *Filtros* (hoja inferior persistida entre sesiones) para decidir si incluir **DLCs y expansiones** (activado por defecto), **Mods** (desactivado por defecto) y **Fan games** (desactivado por defecto, filtrando etiquetas de comunidad y *forks* de IGDB).
 - **Mejoras de calidad de vida de cuenta y perfil (retrospectiva Hito 2, RF-01 a RF-06):** comprobación en vivo (con *debounce*) de disponibilidad de `@nombre` en *Registro* y *Editar perfil*; vista previa en directo en `ProfileHeaderCard` al editar nombre, `@nombre`, descripción, foto de perfil y banner; cambios y eliminaciones de foto/banner diferidos hasta pulsar *Guardar cambios* (descartables al volver atrás sin guardar); aviso de confirmación al salir de *Editar perfil* con cambios sin guardar (`PopScope`); cambio de contraseña desde *Ajustes → Cuenta* (verificando la contraseña actual) e indicador visual de fortaleza de contraseña; botón de rotación de 90° y doble toque de zoom (`1.0x` ↔ `2.0x`) en `ImageCropScreen`; muestra de la cuenta activa (`@nombre` y correo) en *Ajustes → Cuenta*; y copia rápida del `@nombre` al portapapeles con un toque en la tarjeta del perfil.
 
+## Repaso de requisitos (Fase 1)
+
+### Requisitos funcionales
+| ID | Estado | Verificación / dónde está cubierto |
+|---|---|---|
+| RF-01 | Cumplido | Registro, login, cierre de sesión, cambio y recuperación de contraseña (`lib/features/auth/`, `auth_flow_test.dart`). |
+| RF-02 | Cumplido | `@nombre` único sin distinguir mayúsculas/minúsculas mediante columna generada `username_lower UNIQUE` en `public.profiles` y comprobación en vivo en cliente. |
+| RF-03 | Cumplido | Nombre de perfil libre repetible (`display_name`) más descripción opcional `bio` (hasta 250 caracteres). |
+| RF-04 | Cumplido | Foto de perfil (y banner) editable con recortador/redimensionador `ImageCropScreen` y buckets `avatars` y `banners` en Supabase Storage. |
+| RF-05 | Cumplido | Cada lista tiene `is_public` (privada por defecto); las públicas se muestran en el perfil propio y ajeno respetando `position` (`reorder_my_lists`). |
+| RF-06 | Cumplido | Borrado completo desde *Ajustes → Eliminar cuenta* vía Edge Function `delete-account` (verificación de `@nombre`, contraseña y frase de confirmación; cascada en BD y limpieza de Storage y caché local). |
+| RF-07 | Cumplido | 4 listas fijas (*Backlog*, *Jugando*, *Terminados*, *Favoritos*) creadas automáticamente en Postgres y protegidas contra borrado. |
+| RF-08 | Cumplido | Crear, renombrar y borrar listas personalizadas con nombres únicos por usuario (`lists_flow_test.dart`). |
+| RF-09 | Cumplido | Añadir, quitar y mover juegos entre listas desde la ficha y desde *Mi biblioteca* / detalle de lista. |
+| RF-10 | Cumplido | Exclusividad entre *Backlog*, *Jugando* y *Terminados* garantizada por trigger en BD (`private.enforce_exclusive_game_lists`) y RPC `set_game_exclusive_list`; compatible con *Favoritos* y listas personalizadas. |
+| RF-11 | Cumplido | Puntuación de 1 a 5 estrellas con medias (`0.5`) restringida a juegos en *Terminados* tanto en UI como en trigger de BD (`reviews_require_finished_on_insert`). |
+| RF-12 | Cumplido | Texto opcional acompañando a la puntuación (`reviews.body`). |
+| RF-13 | Cumplido | Selector obligatorio *Contiene spoilers* / *Spoiler-free* antes de publicar (`has_spoilers NOT NULL`). |
+| RF-14 | Cumplido | Cortina oculta por defecto en reseñas con spoilers hasta que el lector pulsa para mostrarlas (`reviews_and_moderation_test.dart`). |
+| RF-15 | Cumplido | Una reseña por usuario y juego (`UNIQUE (user_id, game_id)`), editable y borrable, pública y conservada aunque el juego salga de *Terminados*. |
+| RF-16 | Cumplido | Denuncia de reseñas y perfiles (`public.reports` solo-inserción sin duplicados) y bloqueo bilateral inmediato (`public.blocks` + `private.is_blocked_between`) con gestión en *Ajustes → Usuarios bloqueados*. |
+| RF-17 | Cumplido | Búsqueda por título y filtros combinables de plataforma (**PC**, **PlayStation**, **Xbox**, **Nintendo Switch**) + filtros de DLCs, Mods y Fan games (`igdb-search`). |
+| RF-18 | Cumplido | Cada título multiplataforma se devuelve y cachea una sola vez por `igdb_id` en `public.games`. |
+| RF-19 | Cumplido | Ficha completa con portada, sinopsis, plataformas, géneros, desarrolladora, fecha de lanzamiento, nota media y lista de reseñas (`GameDetailScreen`). |
+| RF-20 | Cumplido | Botón *Añadir a lista* / *En tus listas* desde la ficha, solicitando inicio de sesión si no hay cuenta activa. |
+| RF-21 | Cumplido | Tema claro, oscuro y del sistema con persistencia local (`shared_preferences`) y sincronización remota (`profiles.theme`). |
+| RF-22 | Cumplido | Formulario en *Ajustes → Enviar feedback* con selector de tipo (*Error/Bug* o *Sugerencia*) y descripción obligatoria. |
+| RF-23 | Cumplido | Aviso visible de metadatos técnicos adjuntos (versión de app, SO y modelo de dispositivo) y confirmación visual tras el envío (`feedback_flow_test.dart`). |
+| RF-24 | Cumplido | Envío real de correo verificado vía Resend desde la Edge Function `send-feedback` con secretos `RESEND_API_KEY` y `FEEDBACK_EMAIL` solo en Supabase (cero rastros en cliente o repo). |
+
+### Requisitos no funcionales
+| ID | Estado | Verificación / evidencia |
+|---|---|---|
+| RNF-01 | Cumplido | Arquitectura modular en `lib/features/{auth,profile,catalog,lists,reviews,moderation,feedback,settings}` con `0` importaciones cruzadas entre módulos; comunicación exclusiva mediante contratos en `lib/core/` conectados en `app_composition.dart`. |
+| RNF-02 | Cumplido | Registro de temas (`AppThemes`), interfaces de repositorio y puertos permiten añadir temas, fuentes de datos o tipos de lista sin modificar módulos existentes (`theme_and_app_test.dart`). |
+| RNF-03 | Cumplido | Una única base de código Flutter/Dart sin dependencias móviles acopladas en lógica ni recortador nativo (`hive_ce`, `ImageCropScreen` en `dart:ui`, abstracciones de plataforma). |
+| RNF-04 | Cumplido | Caché en `public.games` (TTL 24 h) y control de ritmo IGDB en `private`; búsqueda y ficha verificadas en < 2 s en pruebas reales y con fallback a caché si IGDB falla. |
+| RNF-05 | Cumplido | Caché local en `hive_ce` permite consultar listas propias y sus juegos sin conexión, avisando y bloqueando escrituras cuando no hay red (`lists_flow_test.dart`). |
+| RNF-06 | Cumplido | Contraseñas gestionadas por Supabase Auth (hash seguro), tráfico HTTPS, RLS activo en todas las tablas (`0` avisos de esquema/RLS en `get_advisors`), cero secretos en app/repositorio. |
+| RNF-07 | Cumplido | Consentimiento explícito en el registro (`privacy_consent_at`), exportación completa en JSON (`export-my-data` + `share_plus`/copia) y borrado completo de cuenta y datos (`delete-account`). |
+| RNF-08 | Cumplido | Borrado de cuenta accesible dentro de la app (`RF-06`), denuncia de reseñas/perfiles y bloqueo inmediato (`RF-16`), pantalla de *Privacidad y normas de uso* (`/privacy-policy`). |
+| RNF-09 | Cumplido | Paletas claro/oscuro con contraste verificado, `Semantics` en controles interactivos y test de escalado de texto al `180 %` en ambos temas en las 3 pestañas principales sin desbordamientos (`rgpd_and_accessibility_test.dart`). |
+| RNF-10 | Cumplido | Todos los textos de interfaz viven en `lib/core/l10n/app_es.arb` y se consumen mediante `AppLocalizations` (español en Fase 1). |
+| RNF-11 | Cumplido | Transiciones `Hero`, `AnimatedSwitcher`, esqueletos de carga animados (`LibraryListsSkeleton`, `SearchResultsSkeleton`), feedback táctil inmediato (`InkWell`/Material) y rendimiento fluido comprobado en dispositivo Android físico (`23122PCD1G`). |
+
 ## Requisitos sin cumplir
+Ninguno en la Fase 1 (`RF-01` a `RF-24` y `RNF-01` a `RNF-11` cubiertos).
 
 ## Bugs conocidos
+Ninguno abierto en este cierre de Fase 1.
 
 ## Dudas e ideas para la siguiente fase
+- **Correo transaccional en producción (pre-publicación en tiendas):** configurar un dominio propio verificado en Resend (para sustituir `onboarding@resend.dev`) y SMTP personalizado en Supabase Auth para los correos de recuperación de contraseña y verificación de correo sin límites del plan gratuito.
+- **Protección contra contraseñas filtradas:** activar *Leaked Password Protection* en Supabase Auth (aviso informativo de `get_advisors`, disponible al pasar a plan de pago o configuración de Auth avanzada).
+- **Compilación y firma iOS + URLs legales públicas:** cuando se prepare la publicación en App Store y Google Play, publicar la política de privacidad también en una URL web estable (exigida por las fichas de tienda) y validar el build en macOS/Xcode.
+- **Pulido fino de pantallas y futuras funciones:** afinar detalles visuales por sección según uso real en dispositivo y valorar qué elementos fuera de Fase 1 (por ejemplo, versión web, seguimiento de usuarios o importación de bibliotecas) priorizar para la Fase 2.

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -55,6 +56,9 @@ class HalfStarRatingSelector extends StatelessWidget {
   void _step(double delta) {
     final next = ((rating + delta) * 2).round() / 2.0;
     final clamped = next.clamp(1.0, 5.0);
+    if (clamped != rating) {
+      HapticFeedback.selectionClick();
+    }
     onChanged(clamped);
   }
 
@@ -129,6 +133,9 @@ class HalfStarRatingSelector extends StatelessWidget {
                                     ? starNumber - 0.5
                                     : starNumber.toDouble();
                                 final target = rawValue < 1.0 ? 1.0 : rawValue;
+                                if (target != rating) {
+                                  HapticFeedback.selectionClick();
+                                }
                                 onChanged(target);
                               },
                         child: SizedBox(

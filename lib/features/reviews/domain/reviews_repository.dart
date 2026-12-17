@@ -1,7 +1,10 @@
+import '../../../core/reviews/reviews_ports.dart';
 import 'game_review.dart';
 
 abstract interface class ReviewsRepository {
   Future<List<GameReview>> getReviewsForGame(int gameId);
+
+  Future<List<UserReviewSummary>> getReviewsByUser(String userId);
 
   Future<GameReview> createReview({
     required String userId,

@@ -4,6 +4,7 @@ import '../../../core/auth/auth_session.dart';
 import '../../../core/config/supabase_provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/moderation/moderation_ports.dart';
+import '../../../core/reviews/reviews_ports.dart';
 import '../data/supabase_reviews_repository.dart';
 import '../domain/game_review.dart';
 import '../domain/reviews_repository.dart';
@@ -69,6 +70,7 @@ class GameReviewsController extends AsyncNotifier<GameReviewsSummary> {
       ...current.where((GameReview r) => r.id != created.id),
     ];
     state = AsyncData<GameReviewsSummary>(GameReviewsSummary(reviews: updated));
+    ref.invalidate(reviewsByUserProvider(session.id));
     return created;
   }
 
@@ -99,6 +101,7 @@ class GameReviewsController extends AsyncNotifier<GameReviewsSummary> {
         .map((GameReview r) => r.id == edited.id ? edited : r)
         .toList(growable: false);
     state = AsyncData<GameReviewsSummary>(GameReviewsSummary(reviews: updated));
+    ref.invalidate(reviewsByUserProvider(session.id));
     return edited;
   }
 
@@ -119,6 +122,7 @@ class GameReviewsController extends AsyncNotifier<GameReviewsSummary> {
         .where((GameReview r) => r.id != reviewId)
         .toList(growable: false);
     state = AsyncData<GameReviewsSummary>(GameReviewsSummary(reviews: updated));
+    ref.invalidate(reviewsByUserProvider(session.id));
   }
 }
 

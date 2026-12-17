@@ -45,6 +45,24 @@ class _FakeReviewsRepository implements ReviewsRepository {
   }
 
   @override
+  Future<List<UserReviewSummary>> getReviewsByUser(String userId) async {
+    return _reviews
+        .where((GameReview r) => r.userId == userId)
+        .map(
+          (GameReview r) => UserReviewSummary(
+            id: r.id,
+            gameId: r.gameId,
+            gameTitle: 'Game #${r.gameId}',
+            rating: r.rating,
+            body: r.body,
+            hasSpoilers: r.hasSpoilers,
+            createdAt: r.createdAt,
+          ),
+        )
+        .toList();
+  }
+
+  @override
   Future<GameReview> createReview({
     required String userId,
     required int gameId,
@@ -477,7 +495,8 @@ void main() {
       final revealBtn = find.byKey(
         const ValueKey<String>('review-reveal-spoiler-rev-1'),
       );
-      await tester.ensureVisible(revealBtn);
+      await tester.scrollUntilVisible(revealBtn, 200);
+      await tester.pumpAndSettle();
       await tester.tap(revealBtn);
       await tester.pumpAndSettle();
       expect(find.text('El jefe final es inolvidable.'), findsOneWidget);
@@ -487,6 +506,7 @@ void main() {
         const ValueKey<String>('reviews-edit-mine-button'),
       );
       await tester.ensureVisible(editBtn);
+      await tester.pumpAndSettle();
       await tester.tap(editBtn);
       await tester.pumpAndSettle();
 

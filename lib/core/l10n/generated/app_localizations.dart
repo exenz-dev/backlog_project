@@ -2328,6 +2328,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido.'**
   String get privacyPolicyCommunityBody;
+
+  /// No description provided for @librarySummaryUniqueGames.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{0 juegos} =1{1 juego} other{{count} juegos}}'**
+  String librarySummaryUniqueGames(int count);
+
+  /// No description provided for @librarySummaryPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugando: {count}'**
+  String librarySummaryPlaying(int count);
+
+  /// No description provided for @librarySummaryFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados: {count}'**
+  String librarySummaryFinished(int count);
+
+  /// No description provided for @listsOfflineBannerWithDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión: mostrando copia local ({date}).'**
+  String listsOfflineBannerWithDate(String date);
+
+  /// No description provided for @listsDetailSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar juegos en esta lista…'**
+  String get listsDetailSearchHint;
+
+  /// No description provided for @listsDetailClearSearchTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtro'**
+  String get listsDetailClearSearchTooltip;
+
+  /// No description provided for @listsDetailNoFilterMatchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin coincidencias'**
+  String get listsDetailNoFilterMatchesTitle;
+
+  /// No description provided for @listsDetailNoFilterMatchesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún juego de esta lista coincide con «{query}».'**
+  String listsDetailNoFilterMatchesSubtitle(String query);
+
+  /// No description provided for @listsDetailSortTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar juegos'**
+  String get listsDetailSortTooltip;
+
+  /// No description provided for @listsDetailSortAddedNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Recién añadidos'**
+  String get listsDetailSortAddedNewest;
+
+  /// No description provided for @listsDetailSortTitleAsc.
+  ///
+  /// In es, this message translates to:
+  /// **'Título (A–Z)'**
+  String get listsDetailSortTitleAsc;
+
+  /// No description provided for @listsDetailSortTitleDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Título (Z–A)'**
+  String get listsDetailSortTitleDesc;
+
+  /// No description provided for @listsDetailSortReleaseDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de lanzamiento'**
+  String get listsDetailSortReleaseDate;
+
+  /// No description provided for @listsDetailViewGridTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en cuadrícula'**
+  String get listsDetailViewGridTooltip;
+
+  /// No description provided for @listsDetailViewListTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en lista'**
+  String get listsDetailViewListTooltip;
+
+  /// No description provided for @listsQuickMoveToPlayingTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a Jugando'**
+  String get listsQuickMoveToPlayingTooltip;
+
+  /// No description provided for @listsQuickMoveToFinishedTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como terminado'**
+  String get listsQuickMoveToFinishedTooltip;
+
+  /// No description provided for @listsQuickMoveToPlayingShort.
+  ///
+  /// In es, this message translates to:
+  /// **'A Jugando'**
+  String get listsQuickMoveToPlayingShort;
+
+  /// No description provided for @listsQuickMoveToFinishedShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminar'**
+  String get listsQuickMoveToFinishedShort;
+
+  /// No description provided for @commonUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get commonUndo;
+
+  /// No description provided for @listsEntryRestoredMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Juego devuelto a {listName}.'**
+  String listsEntryRestoredMessage(String listName);
+
+  /// No description provided for @searchQuickAddTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a listas'**
+  String get searchQuickAddTooltip;
+
+  /// No description provided for @searchInLibraryListsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{En 1 lista} other{En {count} listas}}'**
+  String searchInLibraryListsCount(int count);
+
+  /// No description provided for @searchScrollToTopTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver arriba'**
+  String get searchScrollToTopTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -1286,4 +1286,103 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get privacyPolicyCommunityBody =>
       'Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido.';
+
+  @override
+  String librarySummaryUniqueGames(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count juegos',
+      one: '1 juego',
+      zero: '0 juegos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String librarySummaryPlaying(int count) {
+    return 'Jugando: $count';
+  }
+
+  @override
+  String librarySummaryFinished(int count) {
+    return 'Terminados: $count';
+  }
+
+  @override
+  String listsOfflineBannerWithDate(String date) {
+    return 'Sin conexión: mostrando copia local ($date).';
+  }
+
+  @override
+  String get listsDetailSearchHint => 'Filtrar juegos en esta lista…';
+
+  @override
+  String get listsDetailClearSearchTooltip => 'Limpiar filtro';
+
+  @override
+  String get listsDetailNoFilterMatchesTitle => 'Sin coincidencias';
+
+  @override
+  String listsDetailNoFilterMatchesSubtitle(String query) {
+    return 'Ningún juego de esta lista coincide con «$query».';
+  }
+
+  @override
+  String get listsDetailSortTooltip => 'Ordenar juegos';
+
+  @override
+  String get listsDetailSortAddedNewest => 'Recién añadidos';
+
+  @override
+  String get listsDetailSortTitleAsc => 'Título (A–Z)';
+
+  @override
+  String get listsDetailSortTitleDesc => 'Título (Z–A)';
+
+  @override
+  String get listsDetailSortReleaseDate => 'Fecha de lanzamiento';
+
+  @override
+  String get listsDetailViewGridTooltip => 'Ver en cuadrícula';
+
+  @override
+  String get listsDetailViewListTooltip => 'Ver en lista';
+
+  @override
+  String get listsQuickMoveToPlayingTooltip => 'Mover a Jugando';
+
+  @override
+  String get listsQuickMoveToFinishedTooltip => 'Marcar como terminado';
+
+  @override
+  String get listsQuickMoveToPlayingShort => 'A Jugando';
+
+  @override
+  String get listsQuickMoveToFinishedShort => 'Terminar';
+
+  @override
+  String get commonUndo => 'Deshacer';
+
+  @override
+  String listsEntryRestoredMessage(String listName) {
+    return 'Juego devuelto a $listName.';
+  }
+
+  @override
+  String get searchQuickAddTooltip => 'Añadir a listas';
+
+  @override
+  String searchInLibraryListsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'En $count listas',
+      one: 'En 1 lista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchScrollToTopTooltip => 'Volver arriba';
 }

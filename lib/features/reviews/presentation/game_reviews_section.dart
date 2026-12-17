@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/moderation/moderation_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 import '../domain/game_review.dart';
 import 'review_editor_sheet.dart';
 import 'reviews_controller.dart';
@@ -672,7 +673,11 @@ class _ReviewCardState extends State<_ReviewCard> {
                         backgroundColor: colorScheme.primaryContainer,
                         foregroundColor: colorScheme.onPrimaryContainer,
                         foregroundImage: hasAvatar
-                            ? NetworkImage(avatarUrl)
+                            ? cachedResizedImageProvider(
+                                context,
+                                url: avatarUrl,
+                                logicalWidth: 36,
+                              )
                             : null,
                         onForegroundImageError: hasAvatar
                             ? (Object _, StackTrace? _) {}

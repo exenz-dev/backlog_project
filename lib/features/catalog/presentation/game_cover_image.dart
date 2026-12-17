@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 
 class GameCoverImage extends StatelessWidget {
   const GameCoverImage({
@@ -28,11 +29,17 @@ class GameCoverImage extends StatelessWidget {
         height: height,
         color: colorScheme.surfaceContainerHighest,
         child: hasImage
-            ? Image.network(
-                url,
+            ? AppNetworkImage(
+                url: url,
+                width: width,
+                height: height,
                 fit: BoxFit.cover,
-                errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-                    _CoverPlaceholder(iconColor: colorScheme.onSurfaceVariant),
+                placeholder: _CoverPlaceholder(
+                  iconColor: colorScheme.onSurfaceVariant,
+                ),
+                errorWidget: _CoverPlaceholder(
+                  iconColor: colorScheme.onSurfaceVariant,
+                ),
               )
             : _CoverPlaceholder(iconColor: colorScheme.onSurfaceVariant),
       ),

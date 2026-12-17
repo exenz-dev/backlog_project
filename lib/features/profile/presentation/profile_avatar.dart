@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({
@@ -26,7 +27,11 @@ class ProfileAvatar extends StatelessWidget {
     if (imageBytes != null) {
       foregroundImage = MemoryImage(imageBytes!);
     } else if (url != null && url.isNotEmpty) {
-      foregroundImage = NetworkImage(url);
+      foregroundImage = cachedResizedImageProvider(
+        context,
+        url: url,
+        logicalWidth: effectiveRadius * 2,
+      );
     } else {
       foregroundImage = null;
     }

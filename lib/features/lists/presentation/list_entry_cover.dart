@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 
 class ListEntryCover extends StatelessWidget {
   const ListEntryCover({
@@ -28,11 +29,14 @@ class ListEntryCover extends StatelessWidget {
         height: height,
         color: colorScheme.surfaceContainerHighest,
         child: hasCover
-            ? Image.network(
-                url,
+            ? AppNetworkImage(
+                url: url,
+                width: width.isFinite ? width : null,
+                height: height.isFinite ? height : null,
+                maxDecodeWidth: width.isFinite ? width : 220,
                 fit: BoxFit.cover,
-                errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-                    _placeholder(context),
+                placeholder: _placeholder(context),
+                errorWidget: _placeholder(context),
               )
             : _placeholder(context),
       ),

@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/router/tab_reselect_notifier.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/app_network_image.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game_list.dart';
 import '../domain/list_kind.dart';
@@ -842,10 +843,11 @@ class _ListCoverPreview extends StatelessWidget {
     }
 
     Widget coverTile(String url) {
-      return Image.network(
-        url,
+      return AppNetworkImage(
+        url: url,
+        maxDecodeWidth: boxSize,
         fit: BoxFit.cover,
-        errorBuilder: (BuildContext _, Object _, StackTrace? _) => Container(
+        errorWidget: Container(
           color: colorScheme.surfaceContainerHighest,
           child: Icon(
             iconForListKind(list.kind),
@@ -856,60 +858,62 @@ class _ListCoverPreview extends StatelessWidget {
       );
     }
 
-    return ClipRRect(
-      key: ValueKey<String>('library-list-mosaic-${list.id}'),
-      borderRadius: BorderRadius.circular(spacing.radiusMd),
-      child: SizedBox(
-        width: boxSize,
-        height: boxSize,
-        child: covers.length == 1
-            ? coverTile(covers.first)
-            : covers.length == 2
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Expanded(child: coverTile(covers[0])),
-                  SizedBox(width: spacing.xs / 2),
-                  Expanded(child: coverTile(covers[1])),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Expanded(child: coverTile(covers[0])),
-                        SizedBox(width: spacing.xs / 2),
-                        Expanded(child: coverTile(covers[1])),
-                      ],
+    return RepaintBoundary(
+      child: ClipRRect(
+        key: ValueKey<String>('library-list-mosaic-${list.id}'),
+        borderRadius: BorderRadius.circular(spacing.radiusMd),
+        child: SizedBox(
+          width: boxSize,
+          height: boxSize,
+          child: covers.length == 1
+              ? coverTile(covers.first)
+              : covers.length == 2
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(child: coverTile(covers[0])),
+                    SizedBox(width: spacing.xs / 2),
+                    Expanded(child: coverTile(covers[1])),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(child: coverTile(covers[0])),
+                          SizedBox(width: spacing.xs / 2),
+                          Expanded(child: coverTile(covers[1])),
+                        ],
+                      ),
                     ),
-                  ),
-                  SizedBox(height: spacing.xs / 2),
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Expanded(child: coverTile(covers[2])),
-                        SizedBox(width: spacing.xs / 2),
-                        Expanded(
-                          child: covers.length >= 4
-                              ? coverTile(covers[3])
-                              : Container(
-                                  color: colorScheme.surfaceContainerHighest,
-                                  child: Icon(
-                                    iconForListKind(list.kind),
-                                    size: spacing.md,
-                                    color: colorScheme.onSurfaceVariant,
+                    SizedBox(height: spacing.xs / 2),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Expanded(child: coverTile(covers[2])),
+                          SizedBox(width: spacing.xs / 2),
+                          Expanded(
+                            child: covers.length >= 4
+                                ? coverTile(covers[3])
+                                : Container(
+                                    color: colorScheme.surfaceContainerHighest,
+                                    child: Icon(
+                                      iconForListKind(list.kind),
+                                      size: spacing.md,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

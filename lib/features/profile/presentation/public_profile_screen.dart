@@ -8,12 +8,15 @@ import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/lists/lists_ports.dart';
 import '../../../core/moderation/moderation_ports.dart';
+import '../../../core/reviews/reviews_ports.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/user_profile.dart';
 import 'profile_controller.dart';
 import 'profile_header_card.dart';
 import 'profile_reviews_section.dart';
+import 'profile_skeleton.dart';
+import 'profile_stats_row.dart';
 
 final publicProfileByIdProvider =
     FutureProvider.autoDispose.family<UserProfile?, String>((
@@ -48,6 +51,7 @@ class PublicProfileScreen extends ConsumerWidget {
     final session = ref.watch(authSessionProvider);
     final profileAsync = ref.watch(publicProfileByIdProvider(userId));
     final publicListsAsync = ref.watch(publicListsByUserProvider(userId));
+    final reviewsAsync = ref.watch(reviewsByUserProvider(userId));
     final canModerate = session != null && session.id != userId;
     final loadedProfile = profileAsync.asData?.value;
 
@@ -103,36 +107,60 @@ class PublicProfileScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: profileAsync.when(
-        loading: () => const LoadingStateView(),
-        error: (Object error, StackTrace _) {
-          if (error is NetworkFailure) {
-            return OfflineStateView(
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: profileAsync.when(
+          loading: () => const ProfileSkeleton(),
+          error: (Object error, StackTrace _) {
+            if (error is NetworkFailure) {
+              return OfflineStateView(
+                onRetry: () => ref.invalidate(publicProfileByIdProvider(userId)),
+              );
+            }
+            return ErrorStateView(
+              subtitle: localizedFailureMessage(error, l10n),
               onRetry: () => ref.invalidate(publicProfileByIdProvider(userId)),
             );
-          }
-          return ErrorStateView(
-            subtitle: localizedFailureMessage(error, l10n),
-            onRetry: () => ref.invalidate(publicProfileByIdProvider(userId)),
-          );
-        },
-        data: (UserProfile? profile) {
-          if (profile == null) {
-            return EmptyStateView(
-              icon: Icons.person_off_outlined,
-              title: l10n.publicProfileNotFoundTitle,
-              subtitle: l10n.publicProfileNotFoundSubtitle,
-            );
-          }
+          },
+          data: (UserProfile? profile) {
+            if (profile == null) {
+              return EmptyStateView(
+                icon: Icons.person_off_outlined,
+                title: l10n.publicProfileNotFoundTitle,
+                subtitle: l10n.publicProfileNotFoundSubtitle,
+              );
+            }
 
-          return ListView(
-            padding: EdgeInsets.all(spacing.md),
-            children: <Widget>[
-              ProfileHeaderCard(
-                profile: profile,
-                enableCopyUsername: true,
-              ),
-              SizedBox(height: spacing.lg),
+            final publicListsData =
+                publicListsAsync.asData?.value ?? const <GameListSummary>[];
+            final publicGamesCount = publicListsData.fold<int>(
+              0,
+              (int acc, GameListSummary l) => acc + l.gameCount,
+            );
+            final reviewsCount = reviewsAsync.asData?.value.length ?? 0;
+
+            return RefreshIndicator(
+              onRefresh: () async {
+                ref.invalidate(publicProfileByIdProvider(userId));
+                ref.invalidate(publicListsByUserProvider(userId));
+                ref.invalidate(reviewsByUserProvider(userId));
+                await ref.read(publicProfileByIdProvider(userId).future);
+              },
+              child: ListView(
+                padding: EdgeInsets.all(spacing.md),
+                children: <Widget>[
+                  ProfileHeaderCard(
+                    profile: profile,
+                    enableCopyUsername: true,
+                    enableAvatarViewer: true,
+                  ),
+                  SizedBox(height: spacing.md),
+                  ProfileStatsRow(
+                    publicListsCount: publicListsData.length,
+                    publicGamesCount: publicGamesCount,
+                    reviewsCount: reviewsCount,
+                  ),
+                  SizedBox(height: spacing.lg),
               Semantics(
                 header: true,
                 child: Text(
@@ -185,8 +213,10 @@ class PublicProfileScreen extends ConsumerWidget {
               SizedBox(height: spacing.lg),
               ProfileReviewsSection(userId: profile.id, isOwnProfile: false),
             ],
+          ),
           );
         },
+      ),
       ),
     );
   }

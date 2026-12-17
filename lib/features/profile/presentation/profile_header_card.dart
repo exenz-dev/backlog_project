@@ -22,6 +22,7 @@ class ProfileHeaderCard extends StatelessWidget {
     this.isBannerLoading = false,
     this.showBannerPlaceholderIcon = false,
     this.enableCopyUsername = false,
+    this.enableAvatarViewer = false,
     this.avatarPreviewBytes,
     this.bannerPreviewBytes,
   });
@@ -31,8 +32,39 @@ class ProfileHeaderCard extends StatelessWidget {
   final bool isBannerLoading;
   final bool showBannerPlaceholderIcon;
   final bool enableCopyUsername;
+  final bool enableAvatarViewer;
   final Uint8List? avatarPreviewBytes;
   final Uint8List? bannerPreviewBytes;
+
+  Future<void> _openAvatarViewer(BuildContext context) async {
+    final avatarUrl = profile.avatarUrl?.trim();
+    if (avatarPreviewBytes == null &&
+        (avatarUrl == null || avatarUrl.isEmpty)) {
+      return;
+    }
+    await Navigator.of(context).push<void>(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierDismissible: true,
+        pageBuilder: (BuildContext _, Animation<double> _, Animation<double> _) {
+          return _FullScreenAvatarViewer(
+            title: '@${profile.username}',
+            imageUrl: avatarUrl,
+            imageBytes: avatarPreviewBytes,
+          );
+        },
+        transitionsBuilder:
+            (
+              BuildContext _,
+              Animation<double> animation,
+              Animation<double> _,
+              Widget child,
+            ) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+      ),
+    );
+  }
 
   Future<void> _copyUsername(BuildContext context) async {
     final handle = '@${profile.username}';
@@ -171,10 +203,29 @@ class ProfileHeaderCard extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        ProfileAvatar(
-                          initial: profile.initial,
-                          avatarUrl: profile.avatarUrl,
-                          imageBytes: avatarPreviewBytes,
+                        GestureDetector(
+                          key: const ValueKey<String>(
+                            'profile-avatar-viewer-trigger',
+                          ),
+                          onTap: enableAvatarViewer &&
+                                  (avatarPreviewBytes != null ||
+                                      (profile.avatarUrl?.trim().isNotEmpty ==
+                                          true))
+                              ? () => _openAvatarViewer(context)
+                              : null,
+                          child: Tooltip(
+                            message: enableAvatarViewer &&
+                                    (avatarPreviewBytes != null ||
+                                        (profile.avatarUrl?.trim().isNotEmpty ==
+                                            true))
+                                ? context.l10n.profileAvatarViewerTooltip
+                                : '',
+                            child: ProfileAvatar(
+                              initial: profile.initial,
+                              avatarUrl: profile.avatarUrl,
+                              imageBytes: avatarPreviewBytes,
+                            ),
+                          ),
                         ),
                         SizedBox(height: spacing.md),
                         Text(
@@ -251,6 +302,63 @@ class ProfileHeaderCard extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _FullScreenAvatarViewer extends StatelessWidget {
+  const _FullScreenAvatarViewer({
+    required this.title,
+    this.imageUrl,
+    this.imageBytes,
+  });
+
+  final String title;
+  final String? imageUrl;
+  final Uint8List? imageBytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return Scaffold(
+      key: const ValueKey<String>('profile-avatar-viewer'),
+      backgroundColor: colorScheme.scrim.withValues(alpha: 0.92),
+      appBar: AppBar(
+        backgroundColor: colorScheme.scrim.withValues(alpha: 0.0),
+        foregroundColor: colorScheme.surface,
+        elevation: 0,
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: IconButton(
+          key: const ValueKey<String>('profile-close-image-button'),
+          tooltip: l10n.profileCloseImageTooltip,
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          minScale: 1.0,
+          maxScale: 4.0,
+          child: Padding(
+            padding: EdgeInsets.all(spacing.lg),
+            child: imageBytes != null
+                ? Image.memory(imageBytes!, fit: BoxFit.contain)
+                : Image.network(
+                    imageUrl!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+                        Icon(
+                          Icons.person_outline,
+                          size: spacing.xl * 2,
+                          color: colorScheme.surface,
+                        ),
+                  ),
+          ),
+        ),
+      ),
     );
   }
 }

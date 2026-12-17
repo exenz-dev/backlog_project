@@ -504,5 +504,78 @@
   "privacyPolicyRightsTitle": "3. Tus derechos (RGPD)",
   "privacyPolicyRightsBody": "Puedes consultar tu información, exportar una copia completa en formato JSON desde Ajustes → Exportar mis datos y eliminar permanentemente tu cuenta y todos tus datos desde Ajustes → Eliminar cuenta.",
   "privacyPolicyCommunityTitle": "4. Normas de la comunidad",
-  "privacyPolicyCommunityBody": "Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido."
+  "privacyPolicyCommunityBody": "Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido.",
+  "librarySummaryUniqueGames": "{count, plural, =0{0 juegos} =1{1 juego} other{{count} juegos}}",
+  "@librarySummaryUniqueGames": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySummaryPlaying": "Jugando: {count}",
+  "@librarySummaryPlaying": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySummaryFinished": "Terminados: {count}",
+  "@librarySummaryFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listsOfflineBannerWithDate": "Sin conexión: mostrando copia local ({date}).",
+  "@listsOfflineBannerWithDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "listsDetailSearchHint": "Filtrar juegos en esta lista…",
+  "listsDetailClearSearchTooltip": "Limpiar filtro",
+  "listsDetailNoFilterMatchesTitle": "Sin coincidencias",
+  "listsDetailNoFilterMatchesSubtitle": "Ningún juego de esta lista coincide con «{query}».",
+  "@listsDetailNoFilterMatchesSubtitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "listsDetailSortTooltip": "Ordenar juegos",
+  "listsDetailSortAddedNewest": "Recién añadidos",
+  "listsDetailSortTitleAsc": "Título (A–Z)",
+  "listsDetailSortTitleDesc": "Título (Z–A)",
+  "listsDetailSortReleaseDate": "Fecha de lanzamiento",
+  "listsDetailViewGridTooltip": "Ver en cuadrícula",
+  "listsDetailViewListTooltip": "Ver en lista",
+  "listsQuickMoveToPlayingTooltip": "Mover a Jugando",
+  "listsQuickMoveToFinishedTooltip": "Marcar como terminado",
+  "listsQuickMoveToPlayingShort": "A Jugando",
+  "listsQuickMoveToFinishedShort": "Terminar",
+  "commonUndo": "Deshacer",
+  "listsEntryRestoredMessage": "Juego devuelto a {listName}.",
+  "@listsEntryRestoredMessage": {
+    "placeholders": {
+      "listName": {
+        "type": "String"
+      }
+    }
+  },
+  "searchQuickAddTooltip": "Añadir a listas",
+  "searchInLibraryListsCount": "{count, plural, =1{En 1 lista} other{En {count} listas}}",
+  "@searchInLibraryListsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchScrollToTopTooltip": "Volver arriba"
 }

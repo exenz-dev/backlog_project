@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/auth_session.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/lists/lists_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
@@ -14,6 +16,7 @@ import '../domain/game.dart';
 import '../domain/platform_filter.dart';
 import 'catalog_providers.dart';
 import 'game_cover_image.dart';
+import 'game_lists_bottom_sheet.dart';
 import 'igdb_attribution_footer.dart';
 import 'search_results_skeleton.dart';
 
@@ -25,23 +28,52 @@ class SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
   final _searchController = TextEditingController();
   final _searchFocusNode = FocusNode();
+  final _resultsScrollController = ScrollController();
   bool _showRecentSearches = false;
+  bool _showScrollToTop = false;
 
   @override
   void initState() {
     super.initState();
     _searchController.text = ref.read(catalogSearchControllerProvider).query;
     _searchFocusNode.addListener(_handleFocusChange);
+    _resultsScrollController.addListener(_handleResultsScroll);
   }
 
   @override
   void dispose() {
     _searchFocusNode.removeListener(_handleFocusChange);
     _searchFocusNode.dispose();
+    _resultsScrollController.removeListener(_handleResultsScroll);
+    _resultsScrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _handleResultsScroll() {
+    if (!mounted || !_resultsScrollController.hasClients) {
+      return;
+    }
+    final shouldShow = _resultsScrollController.offset > 320;
+    if (shouldShow != _showScrollToTop) {
+      setState(() {
+        _showScrollToTop = shouldShow;
+      });
+    }
+  }
+
+  Future<void> _scrollToTop() async {
+    if (!_resultsScrollController.hasClients) {
+      return;
+    }
+    await _resultsScrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _handleFocusChange() {
@@ -131,132 +163,152 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final showingHistory = _showRecentSearches && history.isNotEmpty;
     final nonDefaultFilters = searchState.contentFilters.nonDefaultCount;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.searchTitle),
-        actions: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(right: spacing.xs),
-            child: TextButton.icon(
-              key: const ValueKey<String>('catalog-filters-button'),
-              onPressed: () => _showContentFiltersSheet(context),
-              icon: Badge(
-                isLabelVisible: nonDefaultFilters > 0,
-                label: Text('$nonDefaultFilters'),
-                child: const Icon(Icons.tune_outlined),
+    return ScaffoldMessenger(
+      key: _messengerKey,
+      child: Builder(
+        builder: (BuildContext scaffoldContext) => Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.searchTitle),
+            actions: <Widget>[
+              Padding(
+                padding: EdgeInsets.only(right: spacing.xs),
+                child: TextButton.icon(
+                  key: const ValueKey<String>('catalog-filters-button'),
+                  onPressed: () => _showContentFiltersSheet(scaffoldContext),
+                  icon: Badge(
+                    isLabelVisible: nonDefaultFilters > 0,
+                    label: Text('$nonDefaultFilters'),
+                    child: const Icon(Icons.tune_outlined),
+                  ),
+                  label: Text(l10n.searchFiltersButton),
+                ),
               ),
-              label: Text(l10n.searchFiltersButton),
-            ),
+            ],
           ),
-        ],
-      ),
-      body: Column(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              spacing.md,
-              spacing.sm,
-              spacing.md,
-              spacing.sm,
-            ),
-            child: TextField(
-              key: const ValueKey<String>('catalog-search-field'),
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              textInputAction: TextInputAction.search,
-              onTap: () {
-                if (history.isNotEmpty && !_showRecentSearches) {
-                  setState(() {
-                    _showRecentSearches = true;
-                  });
-                }
-              },
-              onChanged: _onQueryChanged,
-              onSubmitted: _onQuerySubmitted,
-              decoration: InputDecoration(
-                hintText: l10n.searchHint,
-                prefixIcon: const Icon(Icons.search_outlined),
-                suffixIcon: searchState.query.isNotEmpty
-                    ? IconButton(
-                        key: const ValueKey<String>('catalog-search-clear'),
-                        tooltip: l10n.searchClearTooltip,
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          _searchController.clear();
-                          controller.clearQuery();
-                          if (history.isNotEmpty && _searchFocusNode.hasFocus) {
+          floatingActionButton: !showingHistory && _showScrollToTop
+              ? FloatingActionButton.small(
+                  key: const ValueKey<String>('search-scroll-to-top-button'),
+                  tooltip: l10n.searchScrollToTopTooltip,
+                  onPressed: _scrollToTop,
+                  child: const Icon(Icons.arrow_upward),
+                )
+              : null,
+          body: Column(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  spacing.md,
+                  spacing.sm,
+                  spacing.md,
+                  spacing.sm,
+                ),
+                child: TextField(
+                  key: const ValueKey<String>('catalog-search-field'),
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  textInputAction: TextInputAction.search,
+                  onTap: () {
+                    if (history.isNotEmpty && !_showRecentSearches) {
+                      setState(() {
+                        _showRecentSearches = true;
+                      });
+                    }
+                  },
+                  onChanged: _onQueryChanged,
+                  onSubmitted: _onQuerySubmitted,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: const Icon(Icons.search_outlined),
+                    suffixIcon: searchState.query.isNotEmpty
+                        ? IconButton(
+                            key: const ValueKey<String>('catalog-search-clear'),
+                            tooltip: l10n.searchClearTooltip,
+                            icon: const Icon(Icons.close),
+                            onPressed: () {
+                              _searchController.clear();
+                              controller.clearQuery();
+                              if (history.isNotEmpty &&
+                                  _searchFocusNode.hasFocus) {
+                                setState(() {
+                                  _showRecentSearches = true;
+                                });
+                              }
+                            },
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(bottom: spacing.sm + spacing.xs),
+                child: SizedBox(
+                  height: spacing.xl + spacing.sm,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(horizontal: spacing.md),
+                    itemCount: CatalogPlatformFilter.values.length,
+                    separatorBuilder: (BuildContext _, int _) =>
+                        SizedBox(width: spacing.sm),
+                    itemBuilder: (BuildContext context, int index) {
+                      final filter = CatalogPlatformFilter.values[index];
+                      final selected = searchState.selectedPlatforms.contains(
+                        filter,
+                      );
+                      return FilterChip(
+                        key: ValueKey<String>('platform-chip-${filter.apiKey}'),
+                        label: Text(_labelForPlatform(filter, l10n)),
+                        selected: selected,
+                        onSelected: (_) {
+                          if (_showRecentSearches) {
                             setState(() {
-                              _showRecentSearches = true;
+                              _showRecentSearches = false;
                             });
                           }
+                          controller.togglePlatform(filter);
                         },
-                      )
-                    : null,
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: spacing.sm + spacing.xs),
-            child: SizedBox(
-              height: spacing.xl + spacing.sm,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: spacing.md),
-                itemCount: CatalogPlatformFilter.values.length,
-                separatorBuilder: (BuildContext _, int _) =>
-                    SizedBox(width: spacing.sm),
-                itemBuilder: (BuildContext context, int index) {
-                  final filter = CatalogPlatformFilter.values[index];
-                  final selected = searchState.selectedPlatforms.contains(
-                    filter,
-                  );
-                  return FilterChip(
-                    key: ValueKey<String>('platform-chip-${filter.apiKey}'),
-                    label: Text(_labelForPlatform(filter, l10n)),
-                    selected: selected,
-                    onSelected: (_) {
-                      if (_showRecentSearches) {
-                        setState(() {
-                          _showRecentSearches = false;
-                        });
-                      }
-                      controller.togglePlatform(filter);
+                      );
                     },
-                  );
-                },
+                  ),
+                ),
               ),
-            ),
+              const Divider(),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: showingHistory
+                      ? _RecentSearchesList(
+                          key: const ValueKey<String>('search-history-pane'),
+                          history: history,
+                          onSelect: _onSelectRecentQuery,
+                          onRemove: (String query) => ref
+                              .read(searchHistoryProvider.notifier)
+                              .remove(query),
+                          onClearAll: () {
+                            setState(() {
+                              _showRecentSearches = false;
+                            });
+                            ref.read(searchHistoryProvider.notifier).clear();
+                          },
+                        )
+                      : _SearchBody(
+                          key: const ValueKey<String>('search-results-pane'),
+                          searchState: searchState,
+                          scrollController: _resultsScrollController,
+                          onRetry: controller.retry,
+                          onClearFilters: controller.clearPlatforms,
+                          onSortChanged: controller.setSortOption,
+                          onLoadMore: controller.loadMore,
+                          onQuickAdd: (Game game) => showGameListsBottomSheet(
+                            scaffoldContext,
+                            ref,
+                            game,
+                          ),
+                        ),
+                ),
+              ),
+            ],
           ),
-          const Divider(),
-          Expanded(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: showingHistory
-                  ? _RecentSearchesList(
-                      key: const ValueKey<String>('search-history-pane'),
-                      history: history,
-                      onSelect: _onSelectRecentQuery,
-                      onRemove: (String query) => ref
-                          .read(searchHistoryProvider.notifier)
-                          .remove(query),
-                      onClearAll: () {
-                        setState(() {
-                          _showRecentSearches = false;
-                        });
-                        ref.read(searchHistoryProvider.notifier).clear();
-                      },
-                    )
-                  : _SearchBody(
-                      key: const ValueKey<String>('search-results-pane'),
-                      searchState: searchState,
-                      onRetry: controller.retry,
-                      onClearFilters: controller.clearPlatforms,
-                      onSortChanged: controller.setSortOption,
-                      onLoadMore: controller.loadMore,
-                    ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -334,17 +386,21 @@ class _SearchBody extends StatelessWidget {
   const _SearchBody({
     super.key,
     required this.searchState,
+    required this.scrollController,
     required this.onRetry,
     required this.onClearFilters,
     required this.onSortChanged,
     required this.onLoadMore,
+    required this.onQuickAdd,
   });
 
   final CatalogSearchState searchState;
+  final ScrollController scrollController;
   final VoidCallback onRetry;
   final VoidCallback onClearFilters;
   final ValueChanged<CatalogSortOption> onSortChanged;
   final VoidCallback onLoadMore;
+  final ValueChanged<Game> onQuickAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -409,6 +465,7 @@ class _SearchBody extends StatelessWidget {
 
         return ListView.separated(
           key: const ValueKey<String>('catalog-results-list'),
+          controller: scrollController,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.all(spacing.md),
           itemCount: headerItems + games.length + footerItems,
@@ -437,6 +494,7 @@ class _SearchBody extends StatelessWidget {
                   AppRoutes.gameDetail(game.igdbId),
                   extra: game,
                 ),
+                onQuickAdd: () => onQuickAdd(game),
               );
             }
 
@@ -620,16 +678,34 @@ class _StaleCacheBanner extends StatelessWidget {
   }
 }
 
-class _GameResultCard extends StatelessWidget {
-  const _GameResultCard({required this.game, required this.onTap});
+class _GameResultCard extends ConsumerWidget {
+  const _GameResultCard({
+    required this.game,
+    required this.onTap,
+    required this.onQuickAdd,
+  });
 
   final Game game;
   final VoidCallback onTap;
+  final VoidCallback onQuickAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
+    final session = ref.watch(authSessionProvider);
+    final memberships = session == null
+        ? const <GameListMembership>[]
+        : (ref
+                  .watch(gameMembershipsProvider(game.igdbId))
+                  .asData
+                  ?.value
+                  .where((GameListMembership m) => m.containsGame)
+                  .toList(growable: false) ??
+              const <GameListMembership>[]);
+    final inLibrary = memberships.isNotEmpty;
+
     final subtitleParts = <String>[
       if (game.releaseYear != null) '${game.releaseYear}',
       if (game.developer != null && game.developer!.isNotEmpty) game.developer!,
@@ -645,6 +721,7 @@ class _GameResultCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onQuickAdd,
         child: Padding(
           padding: EdgeInsets.all(spacing.sm + spacing.xs),
           child: Row(
@@ -691,18 +768,134 @@ class _GameResultCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
+                    if (inLibrary) ...<Widget>[
+                      SizedBox(height: spacing.sm),
+                      _LibraryMembershipBadges(
+                        igdbId: game.igdbId,
+                        memberships: memberships,
+                      ),
+                    ],
                   ],
                 ),
               ),
-              SizedBox(width: spacing.xs),
-              Icon(
-                Icons.chevron_right,
-                color: colorScheme.onSurfaceVariant,
-                size: spacing.iconSm,
+              IconButton(
+                key: ValueKey<String>('search-quick-add-${game.igdbId}'),
+                tooltip: l10n.searchQuickAddTooltip,
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  inLibrary
+                      ? Icons.bookmark_added_outlined
+                      : Icons.bookmark_add_outlined,
+                  color: inLibrary
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
+                onPressed: onQuickAdd,
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LibraryMembershipBadges extends StatelessWidget {
+  const _LibraryMembershipBadges({
+    required this.igdbId,
+    required this.memberships,
+  });
+
+  final int igdbId;
+  final List<GameListMembership> memberships;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    GameListMembership? exclusive;
+    var isFavorite = false;
+    var customCount = 0;
+    for (final membership in memberships) {
+      if (membership.isExclusive) {
+        exclusive = membership;
+      } else if (membership.kind == 'favorites') {
+        isFavorite = true;
+      } else {
+        customCount++;
+      }
+    }
+
+    return Wrap(
+      key: ValueKey<String>('game-card-library-badge-$igdbId'),
+      spacing: spacing.xs,
+      runSpacing: spacing.xs,
+      children: <Widget>[
+        if (exclusive != null)
+          _CompactBadge(
+            icon: iconForMembershipKind(exclusive.kind),
+            label: exclusive.listName,
+            backgroundColor: colorScheme.primaryContainer,
+            foregroundColor: colorScheme.onPrimaryContainer,
+          ),
+        if (isFavorite)
+          _CompactBadge(
+            icon: Icons.favorite,
+            label: l10n.listsFixedKindFavorites,
+            backgroundColor: colorScheme.secondaryContainer,
+            foregroundColor: colorScheme.onSecondaryContainer,
+          ),
+        if (exclusive == null && !isFavorite && customCount > 0)
+          _CompactBadge(
+            icon: Icons.collections_bookmark_outlined,
+            label: l10n.searchInLibraryListsCount(customCount),
+            backgroundColor: colorScheme.surfaceContainerHighest,
+            foregroundColor: colorScheme.onSurface,
+          ),
+      ],
+    );
+  }
+}
+
+class _CompactBadge extends StatelessWidget {
+  const _CompactBadge({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.sm,
+        vertical: spacing.xs / 2,
+      ),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(spacing.radiusSm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: spacing.sm + spacing.xs, color: foregroundColor),
+          SizedBox(width: spacing.xs),
+          Text(
+            label,
+            style: context.textTheme.labelSmall?.copyWith(
+              color: foregroundColor,
+            ),
+          ),
+        ],
       ),
     );
   }

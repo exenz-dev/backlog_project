@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/auth_session.dart';
@@ -10,6 +11,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game_list.dart';
+import '../domain/list_kind.dart';
 import 'library_lists_skeleton.dart';
 import 'list_kind_ui.dart';
 import 'lists_controller.dart';
@@ -244,11 +246,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             );
           }
 
+          final offlineMessage = snapshot.cachedAt != null
+              ? l10n.listsOfflineBannerWithDate(
+                  DateFormat('dd/MM HH:mm').format(snapshot.cachedAt!.toLocal()),
+                )
+              : l10n.listsOfflineBanner;
+
           return Column(
             children: <Widget>[
               if (snapshot.isFromOfflineCache)
                 _OfflineCacheBanner(
-                  message: l10n.listsOfflineBanner,
+                  message: offlineMessage,
                   onRetry: () => ref.read(myListsProvider.notifier).refresh(),
                 ),
               if (_reordering)
@@ -317,15 +325,19 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             spacing.md,
                             spacing.xl * 2 + spacing.lg,
                           ),
-                          itemCount: lists.length,
+                          itemCount: lists.length + 1,
                           separatorBuilder: (BuildContext _, int _) =>
                               SizedBox(height: spacing.sm),
                           itemBuilder: (BuildContext context, int index) {
-                            final list = lists[index];
+                            if (index == 0) {
+                              return _LibrarySummaryBar(lists: lists);
+                            }
+                            final listIndex = index - 1;
+                            final list = lists[listIndex];
                             return _ListCard(
                               list: list,
                               reordering: false,
-                              index: index,
+                              index: listIndex,
                               onTap: () =>
                                   context.push(AppRoutes.listDetail(list.id)),
                               onAction: (_ListMenuAction action) {
@@ -440,22 +452,7 @@ class _ListCard extends StatelessWidget {
           padding: EdgeInsets.all(spacing.md),
           child: Row(
             children: <Widget>[
-              Container(
-                width: spacing.xl + spacing.sm,
-                height: spacing.xl + spacing.sm,
-                decoration: BoxDecoration(
-                  color: list.isFixed
-                      ? colorScheme.primaryContainer
-                      : colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(spacing.radiusMd),
-                ),
-                child: Icon(
-                  iconForListKind(list.kind),
-                  color: list.isFixed
-                      ? colorScheme.onPrimaryContainer
-                      : colorScheme.onSecondaryContainer,
-                ),
-              ),
+              _ListCoverPreview(list: list),
               SizedBox(width: spacing.md),
               Expanded(
                 child: Column(
@@ -677,6 +674,219 @@ class _CreateOrRenameListDialogState extends State<_CreateOrRenameListDialog> {
           child: Text(l10n.commonSave),
         ),
       ],
+    );
+  }
+}
+
+class _LibrarySummaryBar extends StatelessWidget {
+  const _LibrarySummaryBar({required this.lists});
+
+  final List<UserGameList> lists;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    final uniqueGameIds = <int>{};
+    var playingCount = 0;
+    var finishedCount = 0;
+    for (final list in lists) {
+      for (final entry in list.entries) {
+        uniqueGameIds.add(entry.gameId);
+      }
+      if (list.kind == GameListKind.playing) {
+        playingCount = list.entries.length;
+      } else if (list.kind == GameListKind.finished) {
+        finishedCount = list.entries.length;
+      }
+    }
+
+    return Padding(
+      key: const ValueKey<String>('library-summary-bar'),
+      padding: EdgeInsets.only(bottom: spacing.xs),
+      child: Wrap(
+        spacing: spacing.sm,
+        runSpacing: spacing.xs,
+        children: <Widget>[
+          _SummaryPill(
+            icon: Icons.collections_bookmark_outlined,
+            label: l10n.librarySummaryUniqueGames(uniqueGameIds.length),
+            backgroundColor: colorScheme.surfaceContainerHighest,
+            foregroundColor: colorScheme.onSurface,
+          ),
+          _SummaryPill(
+            icon: Icons.sports_esports_outlined,
+            label: l10n.librarySummaryPlaying(playingCount),
+            backgroundColor: colorScheme.primaryContainer,
+            foregroundColor: colorScheme.onPrimaryContainer,
+          ),
+          _SummaryPill(
+            icon: Icons.check_circle_outline,
+            label: l10n.librarySummaryFinished(finishedCount),
+            backgroundColor: colorScheme.secondaryContainer,
+            foregroundColor: colorScheme.onSecondaryContainer,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryPill extends StatelessWidget {
+  const _SummaryPill({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: spacing.sm + spacing.xs,
+        vertical: spacing.xs + spacing.xs / 2,
+      ),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(spacing.radiusLg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icon, size: spacing.md, color: foregroundColor),
+          SizedBox(width: spacing.xs),
+          Text(
+            label,
+            style: context.textTheme.labelMedium?.copyWith(
+              color: foregroundColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ListCoverPreview extends StatelessWidget {
+  const _ListCoverPreview({required this.list});
+
+  final UserGameList list;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+    final boxSize = spacing.xl + spacing.md;
+
+    final covers = <String>[];
+    for (final entry in list.entries) {
+      final url = entry.coverUrl?.trim();
+      if (url != null && url.isNotEmpty && !covers.contains(url)) {
+        covers.add(url);
+        if (covers.length == 4) {
+          break;
+        }
+      }
+    }
+
+    if (covers.isEmpty) {
+      return Container(
+        width: boxSize,
+        height: boxSize,
+        decoration: BoxDecoration(
+          color: list.isFixed
+              ? colorScheme.primaryContainer
+              : colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(spacing.radiusMd),
+        ),
+        child: Icon(
+          iconForListKind(list.kind),
+          color: list.isFixed
+              ? colorScheme.onPrimaryContainer
+              : colorScheme.onSecondaryContainer,
+        ),
+      );
+    }
+
+    Widget coverTile(String url) {
+      return Image.network(
+        url,
+        fit: BoxFit.cover,
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => Container(
+          color: colorScheme.surfaceContainerHighest,
+          child: Icon(
+            iconForListKind(list.kind),
+            size: spacing.md,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+
+    return ClipRRect(
+      key: ValueKey<String>('library-list-mosaic-${list.id}'),
+      borderRadius: BorderRadius.circular(spacing.radiusMd),
+      child: SizedBox(
+        width: boxSize,
+        height: boxSize,
+        child: covers.length == 1
+            ? coverTile(covers.first)
+            : covers.length == 2
+            ? Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: coverTile(covers[0])),
+                  SizedBox(width: spacing.xs / 2),
+                  Expanded(child: coverTile(covers[1])),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(child: coverTile(covers[0])),
+                        SizedBox(width: spacing.xs / 2),
+                        Expanded(child: coverTile(covers[1])),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: spacing.xs / 2),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Expanded(child: coverTile(covers[2])),
+                        SizedBox(width: spacing.xs / 2),
+                        Expanded(
+                          child: covers.length >= 4
+                              ? coverTile(covers[3])
+                              : Container(
+                                  color: colorScheme.surfaceContainerHighest,
+                                  child: Icon(
+                                    iconForListKind(list.kind),
+                                    size: spacing.md,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+      ),
     );
   }
 }

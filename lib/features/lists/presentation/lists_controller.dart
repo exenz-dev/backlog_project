@@ -5,6 +5,7 @@ import '../../../core/config/hive_provider.dart';
 import '../../../core/config/supabase_provider.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/lists/lists_ports.dart';
+import '../../../core/network/connectivity_status.dart';
 import '../data/hive_lists_cache_repository.dart';
 import '../data/supabase_lists_repository.dart';
 import '../domain/game_list.dart';
@@ -59,6 +60,7 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
 
     try {
       final remoteLists = await repository.getMyLists(userId: session.id);
+      ref.read(connectivityStatusProvider.notifier).markOnline();
       final sorted = _sortLists(remoteLists);
       await cache.saveCachedLists(session.id, sorted);
       return LibrarySnapshot(
@@ -67,6 +69,7 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
         cachedAt: DateTime.now().toUtc(),
       );
     } on NetworkFailure {
+      ref.read(connectivityStatusProvider.notifier).markOffline();
       final cached = await cache.loadCachedLists(session.id);
       if (cached != null) {
         return cached;
@@ -93,6 +96,7 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
 
     try {
       final remoteLists = await repository.getMyLists(userId: session.id);
+      ref.read(connectivityStatusProvider.notifier).markOnline();
       final sorted = _sortLists(remoteLists);
       await cache.saveCachedLists(session.id, sorted);
       state = AsyncData<LibrarySnapshot>(
@@ -103,6 +107,7 @@ class MyListsController extends AsyncNotifier<LibrarySnapshot> {
         ),
       );
     } on NetworkFailure {
+      ref.read(connectivityStatusProvider.notifier).markOffline();
       final cached = await cache.loadCachedLists(session.id);
       if (cached != null) {
         state = AsyncData<LibrarySnapshot>(cached);

@@ -8,6 +8,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/tab_reselect_notifier.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game_list.dart';
@@ -27,7 +28,14 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _scrollController = ScrollController();
   bool _reordering = false;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _showSnackBar(String message) {
     if (!mounted) {
@@ -166,6 +174,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final session = ref.watch(authSessionProvider);
+
+    ref.listen<int>(
+      tabReselectProvider.select((TabReselectState s) => s.libraryTick),
+      (int? previous, int next) {
+        if (previous != null &&
+            next != previous &&
+            _scrollController.hasClients) {
+          _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      },
+    );
 
     if (session == null) {
       return Scaffold(
@@ -319,6 +342,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             ref.read(myListsProvider.notifier).refresh(),
                         child: ListView.separated(
                           key: const ValueKey<String>('library-lists-view'),
+                          controller: _scrollController,
                           padding: EdgeInsets.fromLTRB(
                             spacing.md,
                             spacing.md,

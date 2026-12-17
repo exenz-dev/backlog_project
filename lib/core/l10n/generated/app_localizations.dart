@@ -2472,6 +2472,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Volver arriba'**
   String get searchScrollToTopTooltip;
+
+  /// No description provided for @gameDetailShareTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir ficha'**
+  String get gameDetailShareTooltip;
+
+  /// No description provided for @gameDetailShareSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} ({year}) — {platforms}'**
+  String gameDetailShareSummary(String title, String year, String platforms);
+
+  /// No description provided for @gameDetailShareNoYear.
+  ///
+  /// In es, this message translates to:
+  /// **'{title} — {platforms}'**
+  String gameDetailShareNoYear(String title, String platforms);
+
+  /// No description provided for @gameDetailSummaryReadMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get gameDetailSummaryReadMore;
+
+  /// No description provided for @gameDetailSummaryReadLess.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menos'**
+  String get gameDetailSummaryReadLess;
+
+  /// No description provided for @gameDetailRateNowButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Valorar ahora'**
+  String get gameDetailRateNowButton;
+
+  /// No description provided for @gameDetailCoverViewerTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ampliar portada'**
+  String get gameDetailCoverViewerTooltip;
+
+  /// No description provided for @gameDetailCloseCoverTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar portada'**
+  String get gameDetailCloseCoverTooltip;
+
+  /// No description provided for @reviewsSortTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar reseñas'**
+  String get reviewsSortTooltip;
+
+  /// No description provided for @reviewsSortNewest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más recientes'**
+  String get reviewsSortNewest;
+
+  /// No description provided for @reviewsSortHighest.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor valoradas'**
+  String get reviewsSortHighest;
+
+  /// No description provided for @reviewsSortLowest.
+  ///
+  /// In es, this message translates to:
+  /// **'Peor valoradas'**
+  String get reviewsSortLowest;
+
+  /// No description provided for @reviewsFilterSpoilerFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo spoiler-free'**
+  String get reviewsFilterSpoilerFree;
+
+  /// No description provided for @reviewsFilterWithText.
+  ///
+  /// In es, this message translates to:
+  /// **'Con texto'**
+  String get reviewsFilterWithText;
+
+  /// No description provided for @reviewsFilteredEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguna reseña coincide con los filtros actuales.'**
+  String get reviewsFilteredEmptyMessage;
+
+  /// No description provided for @reviewsClearFiltersButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get reviewsClearFiltersButton;
+
+  /// No description provided for @reviewsDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar reseña?'**
+  String get reviewsDiscardTitle;
+
+  /// No description provided for @reviewsDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes cambios sin publicar en esta reseña. Si sales ahora se perderán.'**
+  String get reviewsDiscardMessage;
+
+  /// No description provided for @reviewsDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get reviewsDiscardConfirm;
+
+  /// No description provided for @profileReviewsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseñas'**
+  String get profileReviewsSection;
+
+  /// No description provided for @profileReviewsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay reseñas publicadas'**
+  String get profileReviewsEmptyTitle;
+
+  /// No description provided for @profileReviewsEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando termines un juego y lo valores, tus reseñas aparecerán aquí.'**
+  String get profileReviewsEmptySubtitle;
+
+  /// No description provided for @publicProfileReviewsEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este usuario todavía no ha publicado reseñas.'**
+  String get publicProfileReviewsEmptySubtitle;
 }
 
 class _AppLocalizationsDelegate

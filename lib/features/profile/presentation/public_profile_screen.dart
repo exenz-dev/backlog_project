@@ -13,6 +13,7 @@ import '../../../core/widgets/app_state_views.dart';
 import '../domain/user_profile.dart';
 import 'profile_controller.dart';
 import 'profile_header_card.dart';
+import 'profile_reviews_section.dart';
 
 final publicProfileByIdProvider =
     FutureProvider.autoDispose.family<UserProfile?, String>((
@@ -181,6 +182,8 @@ class PublicProfileScreen extends ConsumerWidget {
                   );
                 },
               ),
+              SizedBox(height: spacing.lg),
+              ProfileReviewsSection(userId: profile.id, isOwnProfile: false),
             ],
           );
         },

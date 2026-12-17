@@ -577,5 +577,51 @@
       }
     }
   },
-  "searchScrollToTopTooltip": "Volver arriba"
+  "searchScrollToTopTooltip": "Volver arriba",
+  "gameDetailShareTooltip": "Compartir ficha",
+  "gameDetailShareSummary": "{title} ({year}) — {platforms}",
+  "@gameDetailShareSummary": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "year": {
+        "type": "String"
+      },
+      "platforms": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDetailShareNoYear": "{title} — {platforms}",
+  "@gameDetailShareNoYear": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "platforms": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDetailSummaryReadMore": "Ver más",
+  "gameDetailSummaryReadLess": "Ver menos",
+  "gameDetailRateNowButton": "Valorar ahora",
+  "gameDetailCoverViewerTooltip": "Ampliar portada",
+  "gameDetailCloseCoverTooltip": "Cerrar portada",
+  "reviewsSortTooltip": "Ordenar reseñas",
+  "reviewsSortNewest": "Más recientes",
+  "reviewsSortHighest": "Mejor valoradas",
+  "reviewsSortLowest": "Peor valoradas",
+  "reviewsFilterSpoilerFree": "Solo spoiler-free",
+  "reviewsFilterWithText": "Con texto",
+  "reviewsFilteredEmptyMessage": "Ninguna reseña coincide con los filtros actuales.",
+  "reviewsClearFiltersButton": "Quitar filtros",
+  "reviewsDiscardTitle": "¿Descartar reseña?",
+  "reviewsDiscardMessage": "Tienes cambios sin publicar en esta reseña. Si sales ahora se perderán.",
+  "reviewsDiscardConfirm": "Descartar",
+  "profileReviewsSection": "Reseñas",
+  "profileReviewsEmptyTitle": "Todavía no hay reseñas publicadas",
+  "profileReviewsEmptySubtitle": "Cuando termines un juego y lo valores, tus reseñas aparecerán aquí.",
+  "publicProfileReviewsEmptySubtitle": "Este usuario todavía no ha publicado reseñas."
 }

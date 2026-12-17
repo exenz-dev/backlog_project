@@ -9,6 +9,7 @@ import '../../features/moderation/presentation/moderation_dialogs.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/profile/presentation/profile_controller.dart';
 import '../../features/reviews/presentation/game_reviews_section.dart';
+import '../../features/reviews/presentation/reviews_controller.dart';
 import '../auth/auth_session.dart';
 import '../lists/lists_ports.dart';
 import '../moderation/moderation_ports.dart';
@@ -94,6 +95,38 @@ List<Override> buildFeatureCompositionOverrides() {
         );
       },
     ),
+    hasCurrentUserReviewedGameProvider.overrideWith((Ref ref, int igdbId) {
+      final session = ref.watch(authSessionProvider);
+      if (session == null) {
+        return false;
+      }
+      final summary = ref.watch(gameReviewsProvider(igdbId)).asData?.value;
+      return summary?.reviewByUser(session.id) != null;
+    }),
+    openReviewEditorCallbackProvider.overrideWithValue(
+      (
+        BuildContext context, {
+        required int igdbId,
+        required String gameTitle,
+      }) {
+        return openGameReviewEditorSheet(
+          context,
+          igdbId: igdbId,
+          gameTitle: gameTitle,
+        );
+      },
+    ),
+    reviewsByUserProvider.overrideWith((Ref ref, String userId) async {
+      final blockedIds = ref.watch(blockedUserIdsProvider);
+      if (blockedIds.contains(userId)) {
+        return const <UserReviewSummary>[];
+      }
+      final repository = ref.watch(reviewsRepositoryProvider);
+      if (repository == null) {
+        return const <UserReviewSummary>[];
+      }
+      return repository.getReviewsByUser(userId);
+    }),
     moderationActionPortProvider.overrideWith((Ref ref) {
       return ModerationActionPortAdapter(
         ref.read(blockedUsersProvider.notifier),

@@ -7,12 +7,14 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/lists/lists_ports.dart';
+import '../../../core/reviews/reviews_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/user_profile.dart';
 import 'profile_controller.dart';
 import 'profile_header_card.dart';
+import 'profile_reviews_section.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -127,7 +129,10 @@ class _ProfileContent extends ConsumerWidget {
     final publicListsAsync = ref.watch(myPublicListsProvider);
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(myProfileProvider.notifier).refreshProfile(),
+      onRefresh: () async {
+        await ref.read(myProfileProvider.notifier).refreshProfile();
+        ref.invalidate(reviewsByUserProvider(profile.id));
+      },
       child: ListView(
         padding: EdgeInsets.all(spacing.md),
         children: <Widget>[
@@ -181,6 +186,8 @@ class _ProfileContent extends ConsumerWidget {
               );
             },
           ),
+          SizedBox(height: spacing.lg),
+          ProfileReviewsSection(userId: profile.id, isOwnProfile: true),
         ],
       ),
     );

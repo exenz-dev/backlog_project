@@ -31,9 +31,55 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
   bool? _hasSpoilers;
   bool _spoilerValidationError = false;
   bool _submitting = false;
+  bool _allowPopWithoutConfirm = false;
   String? _errorMessage;
 
   bool get _isEditing => widget.existingReview != null;
+
+  bool get _hasUnsavedChanges {
+    final existing = widget.existingReview;
+    final initialBody = (existing?.body ?? '').trim();
+    final initialRating = existing?.rating ?? 3.0;
+    final initialSpoilers = existing?.hasSpoilers;
+    return _bodyController.text.trim() != initialBody ||
+        _rating != initialRating ||
+        _hasSpoilers != initialSpoilers;
+  }
+
+  Future<void> _handleCloseRequest() async {
+    if (_submitting) {
+      return;
+    }
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final l10n = context.l10n;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.reviewsDiscardTitle),
+          content: Text(l10n.reviewsDiscardMessage),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              key: const ValueKey<String>('review-editor-confirm-discard'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.reviewsDiscardConfirm),
+            ),
+          ],
+        );
+      },
+    );
+    if (discard == true && mounted) {
+      setState(() => _allowPopWithoutConfirm = true);
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   void initState() {
@@ -85,6 +131,7 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
       if (!mounted) {
         return;
       }
+      _allowPopWithoutConfirm = true;
       Navigator.of(context).pop(
         _isEditing ? l10n.reviewsUpdatedMessage : l10n.reviewsPublishedMessage,
       );
@@ -148,6 +195,7 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
       if (!mounted) {
         return;
       }
+      _allowPopWithoutConfirm = true;
       Navigator.of(context).pop(l10n.reviewsDeletedMessage);
     } catch (error) {
       if (!mounted) {
@@ -170,26 +218,45 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
     final colorScheme = context.colorScheme;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return SingleChildScrollView(
-      key: const ValueKey<String>('review-editor-sheet'),
-      padding: EdgeInsets.fromLTRB(
-        spacing.md,
-        0,
-        spacing.md,
-        spacing.lg + bottomInset,
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Text(
-              _isEditing
-                  ? l10n.reviewsEditorEditTitle
-                  : l10n.reviewsEditorCreateTitle,
-              style: context.textTheme.titleLarge,
-            ),
+    return PopScope(
+      canPop: _allowPopWithoutConfirm || _submitting || !_hasUnsavedChanges,
+      onPopInvokedWithResult: (bool didPop, Object? _) {
+        if (!didPop) {
+          _handleCloseRequest();
+        }
+      },
+      child: SingleChildScrollView(
+        key: const ValueKey<String>('review-editor-sheet'),
+        padding: EdgeInsets.fromLTRB(
+          spacing.md,
+          0,
+          spacing.md,
+          spacing.lg + bottomInset,
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      _isEditing
+                          ? l10n.reviewsEditorEditTitle
+                          : l10n.reviewsEditorCreateTitle,
+                      style: context.textTheme.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('review-editor-close-button'),
+                    tooltip: l10n.commonCancel,
+                    icon: const Icon(Icons.close),
+                    onPressed: _submitting ? null : _handleCloseRequest,
+                  ),
+                ],
+              ),
             SizedBox(height: spacing.xs),
             Text(
               widget.gameTitle,
@@ -229,6 +296,7 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
               minLines: 4,
               maxLines: 8,
               maxLength: GameReview.maxBodyLength,
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: l10n.reviewsBodyLabel,
                 hintText: l10n.reviewsBodyHint,
@@ -317,6 +385,7 @@ class _ReviewEditorSheetState extends ConsumerState<ReviewEditorSheet> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

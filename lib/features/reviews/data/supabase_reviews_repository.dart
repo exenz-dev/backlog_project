@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/errors/app_failure.dart';
+import '../../../core/reviews/reviews_ports.dart';
 import '../domain/game_review.dart';
 import '../domain/reviews_repository.dart';
 
@@ -31,6 +32,48 @@ class SupabaseReviewsRepository implements ReviewsRepository {
               Map<String, dynamic>.from(row as Map),
             ),
           )
+          .toList(growable: false);
+    } catch (error) {
+      throw mapReviewsException(error);
+    }
+  }
+
+  @override
+  Future<List<UserReviewSummary>> getReviewsByUser(String userId) async {
+    try {
+      final rows = await _client
+          .from('reviews')
+          .select(
+            'id, game_id, rating, body, has_spoilers, created_at, '
+            'games(title, cover_url)',
+          )
+          .eq('user_id', userId)
+          .order('created_at', ascending: false);
+
+      return (rows as List)
+          .map((dynamic row) {
+            final map = Map<String, dynamic>.from(row as Map);
+            final gameRaw = map['games'];
+            final gameMap = gameRaw is Map
+                ? Map<String, dynamic>.from(gameRaw)
+                : const <String, dynamic>{};
+            final gameId = (map['game_id'] as num).toInt();
+            final rawTitle = (gameMap['title'] as String?)?.trim();
+            return UserReviewSummary(
+              id: map['id'] as String,
+              gameId: gameId,
+              gameTitle: (rawTitle != null && rawTitle.isNotEmpty)
+                  ? rawTitle
+                  : '#$gameId',
+              gameCoverUrl: gameMap['cover_url'] as String?,
+              rating: (map['rating'] as num).toDouble(),
+              body: (map['body'] as String? ?? '').trim(),
+              hasSpoilers: map['has_spoilers'] as bool? ?? false,
+              createdAt:
+                  DateTime.tryParse(map['created_at'] as String? ?? '') ??
+                  DateTime.now().toUtc(),
+            );
+          })
           .toList(growable: false);
     } catch (error) {
       throw mapReviewsException(error);

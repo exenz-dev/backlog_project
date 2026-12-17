@@ -34,6 +34,28 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
   ListDetailSortOption _sortOption = ListDetailSortOption.addedNewest;
   final Set<int> _quickMoveBusyIds = <int>{};
 
+  List<ListGameEntry>? _memoSourceEntries;
+  String? _memoQuery;
+  ListDetailSortOption? _memoSortOption;
+  List<ListGameEntry> _memoResult = const <ListGameEntry>[];
+
+  List<ListGameEntry> _getFilteredEntries(List<ListGameEntry> entries) {
+    if (identical(_memoSourceEntries, entries) &&
+        _memoQuery == _filterQuery &&
+        _memoSortOption == _sortOption) {
+      return _memoResult;
+    }
+    _memoSourceEntries = entries;
+    _memoQuery = _filterQuery;
+    _memoSortOption = _sortOption;
+    _memoResult = filterAndSortListEntries(
+      entries,
+      query: _filterQuery,
+      sortOption: _sortOption,
+    );
+    return _memoResult;
+  }
+
   @override
   void dispose() {
     _filterController.dispose();
@@ -264,11 +286,7 @@ class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
           l10n: l10n,
         );
         final quickTarget = _quickAdvanceTarget(list, snapshot.lists);
-        final filteredEntries = filterAndSortListEntries(
-          list.entries,
-          query: _filterQuery,
-          sortOption: _sortOption,
-        );
+        final filteredEntries = _getFilteredEntries(list.entries);
         final offlineMessage = snapshot.cachedAt != null
             ? l10n.listsOfflineBannerWithDate(
                 DateFormat('dd/MM HH:mm').format(snapshot.cachedAt!.toLocal()),
@@ -514,6 +532,7 @@ class _EntriesListView extends StatelessWidget {
     final colorScheme = context.colorScheme;
 
     return ListView.separated(
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.all(spacing.md),
       itemCount: entries.length,
@@ -645,6 +664,7 @@ class _EntriesGridView extends StatelessWidget {
     final colorScheme = context.colorScheme;
 
     return GridView.builder(
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.all(spacing.md),
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(

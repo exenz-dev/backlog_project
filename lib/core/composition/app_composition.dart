@@ -62,9 +62,9 @@ List<Override> buildFeatureCompositionOverrides() {
       return ListsActionPortAdapter(ref.read(myListsProvider.notifier));
     }),
     gameMembershipsProvider.overrideWith((Ref ref, int igdbId) {
-      final listsAsync = ref.watch(myListsProvider);
-      return listsAsync.whenData(
-        (snapshot) => mapMembershipsForGame(snapshot.lists, igdbId),
+      final indexAsync = ref.watch(myListsMembershipsIndexProvider);
+      return indexAsync.whenData(
+        (GameMembershipsIndex index) => index.membershipsFor(igdbId),
       );
     }),
     myPublicListsProvider.overrideWith((Ref ref) {

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_failure.dart';
@@ -10,47 +11,66 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game_list.dart';
+import '../domain/list_kind.dart';
+import 'list_detail_preferences.dart';
 import 'list_entry_cover.dart';
 import 'list_kind_ui.dart';
 import 'lists_controller.dart';
 
 enum _EntryMenuAction { move, remove }
 
-class ListDetailScreen extends ConsumerWidget {
+class ListDetailScreen extends ConsumerStatefulWidget {
   const ListDetailScreen({super.key, required this.listId});
 
   final String listId;
 
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  @override
+  ConsumerState<ListDetailScreen> createState() => _ListDetailScreenState();
+}
+
+class _ListDetailScreenState extends ConsumerState<ListDetailScreen> {
+  final _filterController = TextEditingController();
+  String _filterQuery = '';
+  ListDetailSortOption _sortOption = ListDetailSortOption.addedNewest;
+  final Set<int> _quickMoveBusyIds = <int>{};
+
+  @override
+  void dispose() {
+    _filterController.dispose();
+    super.dispose();
   }
 
-  Future<void> _toggleVisibility(
-    BuildContext context,
-    WidgetRef ref,
-    UserGameList list,
-  ) async {
+  void _showSnackBar(
+    String message, {
+    SnackBarAction? action,
+  }) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          action: action,
+        ),
+      );
+  }
+
+  Future<void> _toggleVisibility(UserGameList list) async {
     final l10n = context.l10n;
     try {
       await ref.read(myListsProvider.notifier).updateListVisibility(
             listId: list.id,
             isPublic: !list.isPublic,
           );
-      if (context.mounted) {
-        _showSnackBar(context, l10n.listsVisibilityUpdatedMessage);
-      }
+      _showSnackBar(l10n.listsVisibilityUpdatedMessage);
     } catch (error) {
-      if (context.mounted) {
-        _showSnackBar(context, localizedFailureMessage(error, l10n));
-      }
+      _showSnackBar(localizedFailureMessage(error, l10n));
     }
   }
 
   Future<void> _removeEntry(
-    BuildContext context,
-    WidgetRef ref,
     UserGameList list,
     ListGameEntry entry,
   ) async {
@@ -60,26 +80,127 @@ class ListDetailScreen extends ConsumerWidget {
       rawName: list.name,
       l10n: l10n,
     );
+    final entrySnapshot = GameListEntrySnapshot(
+      igdbId: entry.gameId,
+      title: entry.title,
+      coverUrl: entry.coverUrl,
+      developer: entry.developer,
+      releaseDate: entry.releaseDate,
+    );
     try {
       await ref.read(myListsProvider.notifier).setGameInList(
             igdbId: entry.gameId,
             listId: list.id,
             include: false,
           );
-      if (context.mounted) {
-        _showSnackBar(context, l10n.listsEntryRemovedMessage(listTitle));
+      _showSnackBar(
+        l10n.listsEntryRemovedMessage(listTitle),
+        action: SnackBarAction(
+          label: l10n.commonUndo,
+          onPressed: () {
+            _restoreEntry(
+              list: list,
+              listTitle: listTitle,
+              snapshot: entrySnapshot,
+            );
+          },
+        ),
+      );
+    } catch (error) {
+      _showSnackBar(localizedFailureMessage(error, l10n));
+    }
+  }
+
+  Future<void> _restoreEntry({
+    required UserGameList list,
+    required String listTitle,
+    required GameListEntrySnapshot snapshot,
+  }) async {
+    final l10n = context.l10n;
+    try {
+      if (list.isExclusive) {
+        await ref.read(myListsProvider.notifier).setGameExclusiveList(
+              igdbId: snapshot.igdbId,
+              targetListId: list.id,
+              gameSnapshot: snapshot,
+            );
+      } else {
+        await ref.read(myListsProvider.notifier).setGameInList(
+              igdbId: snapshot.igdbId,
+              listId: list.id,
+              include: true,
+              gameSnapshot: snapshot,
+            );
+      }
+      _showSnackBar(l10n.listsEntryRestoredMessage(listTitle));
+    } catch (error) {
+      _showSnackBar(localizedFailureMessage(error, l10n));
+    }
+  }
+
+  UserGameList? _quickAdvanceTarget(
+    UserGameList currentList,
+    List<UserGameList> allLists,
+  ) {
+    final GameListKind? targetKind = switch (currentList.kind) {
+      GameListKind.backlog => GameListKind.playing,
+      GameListKind.playing => GameListKind.finished,
+      _ => null,
+    };
+    if (targetKind == null) {
+      return null;
+    }
+    for (final candidate in allLists) {
+      if (candidate.kind == targetKind) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _quickAdvanceEntry(
+    ListGameEntry entry,
+    UserGameList targetList,
+  ) async {
+    if (_quickMoveBusyIds.contains(entry.gameId)) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _quickMoveBusyIds.add(entry.gameId));
+    try {
+      final outcome = await ref
+          .read(myListsProvider.notifier)
+          .setGameExclusiveList(
+            igdbId: entry.gameId,
+            targetListId: targetList.id,
+            gameSnapshot: GameListEntrySnapshot(
+              igdbId: entry.gameId,
+              title: entry.title,
+              coverUrl: entry.coverUrl,
+              developer: entry.developer,
+              releaseDate: entry.releaseDate,
+            ),
+          );
+      if (outcome.wasMoved) {
+        _showSnackBar(
+          l10n.listsEntryMovedMessage(
+            outcome.previousListName!,
+            outcome.targetListName,
+          ),
+        );
+      } else {
+        _showSnackBar(l10n.listsEntryAddedMessage(outcome.targetListName));
       }
     } catch (error) {
-      if (context.mounted) {
-        _showSnackBar(context, localizedFailureMessage(error, l10n));
+      _showSnackBar(localizedFailureMessage(error, l10n));
+    } finally {
+      if (mounted) {
+        setState(() => _quickMoveBusyIds.remove(entry.gameId));
       }
     }
   }
 
-  Future<void> _openMoveSheet(
-    BuildContext context,
-    ListGameEntry entry,
-  ) async {
+  Future<void> _openMoveSheet(ListGameEntry entry) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -91,12 +212,23 @@ class ListDetailScreen extends ConsumerWidget {
     );
   }
 
+  String _sortLabel(ListDetailSortOption option, AppLocalizations l10n) {
+    return switch (option) {
+      ListDetailSortOption.addedNewest => l10n.listsDetailSortAddedNewest,
+      ListDetailSortOption.titleAsc => l10n.listsDetailSortTitleAsc,
+      ListDetailSortOption.titleDesc => l10n.listsDetailSortTitleDesc,
+      ListDetailSortOption.releaseDateNewest =>
+        l10n.listsDetailSortReleaseDate,
+    };
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
     final listsAsync = ref.watch(myListsProvider);
+    final viewMode = ref.watch(listDetailViewModeProvider);
 
     return listsAsync.when(
       loading: () => Scaffold(
@@ -115,7 +247,7 @@ class ListDetailScreen extends ConsumerWidget {
               ),
       ),
       data: (LibrarySnapshot snapshot) {
-        final list = snapshot.findById(listId);
+        final list = snapshot.findById(widget.listId);
         if (list == null) {
           return Scaffold(
             appBar: AppBar(title: Text(l10n.libraryTitle)),
@@ -131,11 +263,36 @@ class ListDetailScreen extends ConsumerWidget {
           rawName: list.name,
           l10n: l10n,
         );
+        final quickTarget = _quickAdvanceTarget(list, snapshot.lists);
+        final filteredEntries = filterAndSortListEntries(
+          list.entries,
+          query: _filterQuery,
+          sortOption: _sortOption,
+        );
+        final offlineMessage = snapshot.cachedAt != null
+            ? l10n.listsOfflineBannerWithDate(
+                DateFormat('dd/MM HH:mm').format(snapshot.cachedAt!.toLocal()),
+              )
+            : l10n.listsOfflineBanner;
 
         return Scaffold(
           appBar: AppBar(
             title: Text(title),
             actions: <Widget>[
+              if (list.entries.isNotEmpty)
+                IconButton(
+                  key: const ValueKey<String>('list-detail-view-mode-button'),
+                  tooltip: viewMode == ListDetailViewMode.list
+                      ? l10n.listsDetailViewGridTooltip
+                      : l10n.listsDetailViewListTooltip,
+                  icon: Icon(
+                    viewMode == ListDetailViewMode.list
+                        ? Icons.grid_view_outlined
+                        : Icons.view_list_outlined,
+                  ),
+                  onPressed: () =>
+                      ref.read(listDetailViewModeProvider.notifier).toggle(),
+                ),
               IconButton(
                 key: const ValueKey<String>('list-detail-visibility-button'),
                 tooltip: list.isPublic
@@ -144,7 +301,7 @@ class ListDetailScreen extends ConsumerWidget {
                 icon: Icon(
                   list.isPublic ? Icons.public : Icons.lock_outline,
                 ),
-                onPressed: () => _toggleVisibility(context, ref, list),
+                onPressed: () => _toggleVisibility(list),
               ),
             ],
           ),
@@ -171,11 +328,90 @@ class ListDetailScreen extends ConsumerWidget {
                       SizedBox(width: spacing.sm),
                       Expanded(
                         child: Text(
-                          l10n.listsOfflineBanner,
+                          offlineMessage,
                           style: context.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSecondaryContainer,
                           ),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (list.entries.isNotEmpty)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    spacing.md,
+                    spacing.sm,
+                    spacing.md,
+                    spacing.xs,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: TextField(
+                          key: const ValueKey<String>(
+                            'list-detail-search-field',
+                          ),
+                          controller: _filterController,
+                          textInputAction: TextInputAction.search,
+                          onChanged: (String value) {
+                            setState(() => _filterQuery = value);
+                          },
+                          decoration: InputDecoration(
+                            isDense: true,
+                            hintText: l10n.listsDetailSearchHint,
+                            prefixIcon: const Icon(Icons.search_outlined),
+                            suffixIcon: _filterQuery.isNotEmpty
+                                ? IconButton(
+                                    key: const ValueKey<String>(
+                                      'list-detail-clear-search-button',
+                                    ),
+                                    tooltip: l10n.listsDetailClearSearchTooltip,
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () {
+                                      _filterController.clear();
+                                      setState(() => _filterQuery = '');
+                                    },
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: spacing.xs),
+                      PopupMenuButton<ListDetailSortOption>(
+                        key: const ValueKey<String>('list-detail-sort-button'),
+                        tooltip: l10n.listsDetailSortTooltip,
+                        initialValue: _sortOption,
+                        onSelected: (ListDetailSortOption option) {
+                          setState(() => _sortOption = option);
+                        },
+                        icon: const Icon(Icons.sort_outlined),
+                        itemBuilder: (BuildContext _) {
+                          return <PopupMenuEntry<ListDetailSortOption>>[
+                            for (final option in ListDetailSortOption.values)
+                              PopupMenuItem<ListDetailSortOption>(
+                                key: ValueKey<String>(
+                                  'list-sort-option-${option.name}',
+                                ),
+                                value: option,
+                                child: Row(
+                                  children: <Widget>[
+                                    Icon(
+                                      option == _sortOption
+                                          ? Icons.check
+                                          : Icons.sort_outlined,
+                                      size: spacing.iconSm,
+                                      color: option == _sortOption
+                                          ? colorScheme.primary
+                                          : colorScheme.onSurfaceVariant,
+                                    ),
+                                    SizedBox(width: spacing.sm),
+                                    Text(_sortLabel(option, l10n)),
+                                  ],
+                                ),
+                              ),
+                          ];
+                        },
                       ),
                     ],
                   ),
@@ -192,125 +428,346 @@ class ListDetailScreen extends ConsumerWidget {
                           label: Text(l10n.listsDetailGoToSearch),
                         ),
                       )
+                    : filteredEntries.isEmpty
+                    ? EmptyStateView(
+                        icon: Icons.search_off_outlined,
+                        title: l10n.listsDetailNoFilterMatchesTitle,
+                        subtitle: l10n.listsDetailNoFilterMatchesSubtitle(
+                          _filterQuery.trim(),
+                        ),
+                        action: FilledButton.tonal(
+                          onPressed: () {
+                            _filterController.clear();
+                            setState(() => _filterQuery = '');
+                          },
+                          child: Text(l10n.listsDetailClearSearchTooltip),
+                        ),
+                      )
                     : RefreshIndicator(
                         onRefresh: () =>
                             ref.read(myListsProvider.notifier).refresh(),
-                        child: ListView.separated(
-                          key: const ValueKey<String>('list-detail-entries'),
-                          padding: EdgeInsets.all(spacing.md),
-                          itemCount: list.entries.length,
-                          separatorBuilder: (BuildContext _, int _) =>
-                              SizedBox(height: spacing.sm),
-                          itemBuilder: (BuildContext context, int index) {
-                            final entry = list.entries[index];
-                            final subtitleParts = <String>[
-                              if (entry.releaseYear != null)
-                                '${entry.releaseYear}',
-                              if (entry.developer != null &&
-                                  entry.developer!.trim().isNotEmpty)
-                                entry.developer!.trim(),
-                            ];
-
-                            return Card(
-                              key: ValueKey<String>(
-                                'list-entry-card-${entry.gameId}',
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                onTap: () => context.push(
-                                  AppRoutes.gameDetail(entry.gameId),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsets.all(spacing.sm),
-                                  child: Row(
-                                    children: <Widget>[
-                                      Hero(
-                                        tag: 'game-cover-${entry.gameId}',
-                                        child: ListEntryCover(
-                                          coverUrl: entry.coverUrl,
-                                        ),
-                                      ),
-                                      SizedBox(width: spacing.md),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            Text(
-                                              entry.title,
-                                              style:
-                                                  context.textTheme.titleMedium,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            if (subtitleParts
-                                                .isNotEmpty) ...<Widget>[
-                                              SizedBox(height: spacing.xs),
-                                              Text(
-                                                subtitleParts.join(' · '),
-                                                style: context
-                                                    .textTheme
-                                                    .bodySmall
-                                                    ?.copyWith(
-                                                      color: colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
-                                          ],
-                                        ),
-                                      ),
-                                      PopupMenuButton<_EntryMenuAction>(
-                                        key: ValueKey<String>(
-                                          'list-entry-menu-${entry.gameId}',
-                                        ),
-                                        onSelected: (_EntryMenuAction action) {
-                                          switch (action) {
-                                            case _EntryMenuAction.move:
-                                              _openMoveSheet(context, entry);
-                                            case _EntryMenuAction.remove:
-                                              _removeEntry(
-                                                context,
-                                                ref,
-                                                list,
-                                                entry,
-                                              );
-                                          }
-                                        },
-                                        itemBuilder: (BuildContext context) {
-                                          return <
-                                            PopupMenuEntry<_EntryMenuAction>
-                                          >[
-                                            PopupMenuItem<_EntryMenuAction>(
-                                              value: _EntryMenuAction.move,
-                                              child: Text(
-                                                l10n.listsEntryMoveAction,
-                                              ),
-                                            ),
-                                            PopupMenuItem<_EntryMenuAction>(
-                                              value: _EntryMenuAction.remove,
-                                              child: Text(
-                                                l10n.listsEntryRemoveAction,
-                                                style: TextStyle(
-                                                  color: colorScheme.error,
-                                                ),
-                                              ),
-                                            ),
-                                          ];
-                                        },
-                                      ),
-                                    ],
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: viewMode == ListDetailViewMode.grid
+                              ? _EntriesGridView(
+                                  key: const ValueKey<String>(
+                                    'list-detail-grid',
                                   ),
+                                  list: list,
+                                  entries: filteredEntries,
+                                  quickTarget: quickTarget,
+                                  quickMoveBusyIds: _quickMoveBusyIds,
+                                  onQuickAdvance: _quickAdvanceEntry,
+                                  onOpenMove: _openMoveSheet,
+                                  onRemove: (ListGameEntry entry) =>
+                                      _removeEntry(list, entry),
+                                )
+                              : _EntriesListView(
+                                  key: const ValueKey<String>(
+                                    'list-detail-entries',
+                                  ),
+                                  list: list,
+                                  entries: filteredEntries,
+                                  quickTarget: quickTarget,
+                                  quickMoveBusyIds: _quickMoveBusyIds,
+                                  onQuickAdvance: _quickAdvanceEntry,
+                                  onOpenMove: _openMoveSheet,
+                                  onRemove: (ListGameEntry entry) =>
+                                      _removeEntry(list, entry),
                                 ),
-                              ),
-                            );
-                          },
                         ),
                       ),
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _EntriesListView extends StatelessWidget {
+  const _EntriesListView({
+    super.key,
+    required this.list,
+    required this.entries,
+    required this.quickTarget,
+    required this.quickMoveBusyIds,
+    required this.onQuickAdvance,
+    required this.onOpenMove,
+    required this.onRemove,
+  });
+
+  final UserGameList list;
+  final List<ListGameEntry> entries;
+  final UserGameList? quickTarget;
+  final Set<int> quickMoveBusyIds;
+  final Future<void> Function(ListGameEntry entry, UserGameList target)
+  onQuickAdvance;
+  final Future<void> Function(ListGameEntry entry) onOpenMove;
+  final Future<void> Function(ListGameEntry entry) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return ListView.separated(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.all(spacing.md),
+      itemCount: entries.length,
+      separatorBuilder: (BuildContext _, int _) => SizedBox(height: spacing.sm),
+      itemBuilder: (BuildContext context, int index) {
+        final entry = entries[index];
+        final subtitleParts = <String>[
+          if (entry.releaseYear != null) '${entry.releaseYear}',
+          if (entry.developer != null && entry.developer!.trim().isNotEmpty)
+            entry.developer!.trim(),
+        ];
+        final isBusy = quickMoveBusyIds.contains(entry.gameId);
+
+        return Card(
+          key: ValueKey<String>('list-entry-card-${entry.gameId}'),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push(AppRoutes.gameDetail(entry.gameId)),
+            child: Padding(
+              padding: EdgeInsets.all(spacing.sm),
+              child: Row(
+                children: <Widget>[
+                  Hero(
+                    tag: 'game-cover-${entry.gameId}',
+                    child: ListEntryCover(coverUrl: entry.coverUrl),
+                  ),
+                  SizedBox(width: spacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          entry.title,
+                          style: context.textTheme.titleMedium,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitleParts.isNotEmpty) ...<Widget>[
+                          SizedBox(height: spacing.xs),
+                          Text(
+                            subtitleParts.join(' · '),
+                            style: context.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (quickTarget != null)
+                    IconButton(
+                      key: ValueKey<String>('quick-move-entry-${entry.gameId}'),
+                      tooltip: quickTarget!.kind == GameListKind.playing
+                          ? l10n.listsQuickMoveToPlayingTooltip
+                          : l10n.listsQuickMoveToFinishedTooltip,
+                      icon: Icon(
+                        quickTarget!.kind == GameListKind.playing
+                            ? Icons.play_arrow_outlined
+                            : Icons.check_circle_outline,
+                        color: colorScheme.primary,
+                      ),
+                      onPressed: isBusy
+                          ? null
+                          : () => onQuickAdvance(entry, quickTarget!),
+                    ),
+                  PopupMenuButton<_EntryMenuAction>(
+                    key: ValueKey<String>('list-entry-menu-${entry.gameId}'),
+                    onSelected: (_EntryMenuAction action) {
+                      switch (action) {
+                        case _EntryMenuAction.move:
+                          onOpenMove(entry);
+                        case _EntryMenuAction.remove:
+                          onRemove(entry);
+                      }
+                    },
+                    itemBuilder: (BuildContext context) {
+                      return <PopupMenuEntry<_EntryMenuAction>>[
+                        PopupMenuItem<_EntryMenuAction>(
+                          value: _EntryMenuAction.move,
+                          child: Text(l10n.listsEntryMoveAction),
+                        ),
+                        PopupMenuItem<_EntryMenuAction>(
+                          value: _EntryMenuAction.remove,
+                          child: Text(
+                            l10n.listsEntryRemoveAction,
+                            style: TextStyle(color: colorScheme.error),
+                          ),
+                        ),
+                      ];
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _EntriesGridView extends StatelessWidget {
+  const _EntriesGridView({
+    super.key,
+    required this.list,
+    required this.entries,
+    required this.quickTarget,
+    required this.quickMoveBusyIds,
+    required this.onQuickAdvance,
+    required this.onOpenMove,
+    required this.onRemove,
+  });
+
+  final UserGameList list;
+  final List<ListGameEntry> entries;
+  final UserGameList? quickTarget;
+  final Set<int> quickMoveBusyIds;
+  final Future<void> Function(ListGameEntry entry, UserGameList target)
+  onQuickAdvance;
+  final Future<void> Function(ListGameEntry entry) onOpenMove;
+  final Future<void> Function(ListGameEntry entry) onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return GridView.builder(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.all(spacing.md),
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 190,
+        childAspectRatio: 0.58,
+        crossAxisSpacing: spacing.sm,
+        mainAxisSpacing: spacing.sm,
+      ),
+      itemCount: entries.length,
+      itemBuilder: (BuildContext context, int index) {
+        final entry = entries[index];
+        final isBusy = quickMoveBusyIds.contains(entry.gameId);
+
+        return Card(
+          key: ValueKey<String>('list-entry-grid-card-${entry.gameId}'),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.push(AppRoutes.gameDetail(entry.gameId)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      Hero(
+                        tag: 'game-cover-${entry.gameId}',
+                        child: ListEntryCover(
+                          coverUrl: entry.coverUrl,
+                          width: double.infinity,
+                          height: double.infinity,
+                        ),
+                      ),
+                      Positioned(
+                        top: spacing.xs,
+                        right: spacing.xs,
+                        child: Material(
+                          color: colorScheme.surface.withValues(alpha: 0.85),
+                          shape: const CircleBorder(),
+                          child: PopupMenuButton<_EntryMenuAction>(
+                            key: ValueKey<String>(
+                              'list-entry-menu-${entry.gameId}',
+                            ),
+                            padding: EdgeInsets.zero,
+                            iconSize: spacing.iconSm,
+                            onSelected: (_EntryMenuAction action) {
+                              switch (action) {
+                                case _EntryMenuAction.move:
+                                  onOpenMove(entry);
+                                case _EntryMenuAction.remove:
+                                  onRemove(entry);
+                              }
+                            },
+                            itemBuilder: (BuildContext context) {
+                              return <PopupMenuEntry<_EntryMenuAction>>[
+                                PopupMenuItem<_EntryMenuAction>(
+                                  value: _EntryMenuAction.move,
+                                  child: Text(l10n.listsEntryMoveAction),
+                                ),
+                                PopupMenuItem<_EntryMenuAction>(
+                                  value: _EntryMenuAction.remove,
+                                  child: Text(
+                                    l10n.listsEntryRemoveAction,
+                                    style: TextStyle(color: colorScheme.error),
+                                  ),
+                                ),
+                              ];
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.all(spacing.sm),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        entry.title,
+                        style: context.textTheme.titleSmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (quickTarget != null) ...<Widget>[
+                        SizedBox(height: spacing.xs),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.tonalIcon(
+                            key: ValueKey<String>(
+                              'quick-move-entry-${entry.gameId}',
+                            ),
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: spacing.xs,
+                              ),
+                            ),
+                            onPressed: isBusy
+                                ? null
+                                : () => onQuickAdvance(entry, quickTarget!),
+                            icon: Icon(
+                              quickTarget!.kind == GameListKind.playing
+                                  ? Icons.play_arrow_outlined
+                                  : Icons.check_circle_outline,
+                              size: spacing.md,
+                            ),
+                            label: Text(
+                              quickTarget!.kind == GameListKind.playing
+                                  ? l10n.listsQuickMoveToPlayingShort
+                                  : l10n.listsQuickMoveToFinishedShort,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

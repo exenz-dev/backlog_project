@@ -285,6 +285,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(),
                   ListTile(
+                    key: const ValueKey<String>('settings-blocked-users-tile'),
+                    enabled: !_accountBusy,
+                    leading: const Icon(Icons.block_outlined),
+                    title: Text(l10n.settingsBlockedUsersTitle),
+                    subtitle: Text(l10n.settingsBlockedUsersSubtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push(AppRoutes.blockedUsers),
+                  ),
+                  const Divider(),
+                  ListTile(
                     key: const ValueKey<String>('settings-sign-out-tile'),
                     enabled: !_accountBusy,
                     leading: const Icon(Icons.logout_outlined),

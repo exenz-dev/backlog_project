@@ -1,12 +1,18 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/lists/presentation/lists_controller.dart';
+import '../../features/moderation/presentation/moderation_controller.dart';
+import '../../features/moderation/presentation/moderation_dialogs.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/profile/presentation/profile_controller.dart';
+import '../../features/reviews/presentation/game_reviews_section.dart';
 import '../auth/auth_session.dart';
 import '../lists/lists_ports.dart';
+import '../moderation/moderation_ports.dart';
+import '../reviews/reviews_ports.dart';
 
 class _ProfileRemoteThemeSync implements RemoteThemeSyncPort {
   const _ProfileRemoteThemeSync({
@@ -65,6 +71,43 @@ List<Override> buildFeatureCompositionOverrides() {
       return listsAsync.whenData(
         (snapshot) => mapPublicListSummaries(snapshot.lists),
       );
+    }),
+    publicListsByUserProvider.overrideWith((Ref ref, String userId) async {
+      final repository = ref.watch(listsRepositoryProvider);
+      if (repository == null) {
+        return const <GameListSummary>[];
+      }
+      final lists = await repository.getPublicListsForUser(userId: userId);
+      return mapPublicListSummaries(lists);
+    }),
+    gameReviewsSectionBuilderProvider.overrideWithValue(
+      (
+        BuildContext context, {
+        required int igdbId,
+        required String gameTitle,
+        required bool isGameFinished,
+      }) {
+        return GameReviewsSection(
+          igdbId: igdbId,
+          gameTitle: gameTitle,
+          isGameFinished: isGameFinished,
+        );
+      },
+    ),
+    moderationActionPortProvider.overrideWith((Ref ref) {
+      return ModerationActionPortAdapter(
+        ref.read(blockedUsersProvider.notifier),
+      );
+    }),
+    moderationUiPortProvider.overrideWith((Ref ref) {
+      return ModerationUiPortAdapter(ref);
+    }),
+    blockedUserIdsProvider.overrideWith((Ref ref) {
+      final blocked = ref.watch(blockedUsersProvider).asData?.value;
+      if (blocked == null || blocked.isEmpty) {
+        return const <String>{};
+      }
+      return blocked.map((u) => u.blockedId).toSet();
     }),
   ];
 }

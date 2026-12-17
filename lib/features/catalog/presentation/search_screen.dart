@@ -229,26 +229,32 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
           const Divider(),
           Expanded(
-            child: showingHistory
-                ? _RecentSearchesList(
-                    history: history,
-                    onSelect: _onSelectRecentQuery,
-                    onRemove: (String query) =>
-                        ref.read(searchHistoryProvider.notifier).remove(query),
-                    onClearAll: () {
-                      setState(() {
-                        _showRecentSearches = false;
-                      });
-                      ref.read(searchHistoryProvider.notifier).clear();
-                    },
-                  )
-                : _SearchBody(
-                    searchState: searchState,
-                    onRetry: controller.retry,
-                    onClearFilters: controller.clearPlatforms,
-                    onSortChanged: controller.setSortOption,
-                    onLoadMore: controller.loadMore,
-                  ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: showingHistory
+                  ? _RecentSearchesList(
+                      key: const ValueKey<String>('search-history-pane'),
+                      history: history,
+                      onSelect: _onSelectRecentQuery,
+                      onRemove: (String query) => ref
+                          .read(searchHistoryProvider.notifier)
+                          .remove(query),
+                      onClearAll: () {
+                        setState(() {
+                          _showRecentSearches = false;
+                        });
+                        ref.read(searchHistoryProvider.notifier).clear();
+                      },
+                    )
+                  : _SearchBody(
+                      key: const ValueKey<String>('search-results-pane'),
+                      searchState: searchState,
+                      onRetry: controller.retry,
+                      onClearFilters: controller.clearPlatforms,
+                      onSortChanged: controller.setSortOption,
+                      onLoadMore: controller.loadMore,
+                    ),
+            ),
           ),
         ],
       ),
@@ -258,6 +264,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
 class _RecentSearchesList extends StatelessWidget {
   const _RecentSearchesList({
+    super.key,
     required this.history,
     required this.onSelect,
     required this.onRemove,
@@ -325,6 +332,7 @@ class _RecentSearchesList extends StatelessWidget {
 
 class _SearchBody extends StatelessWidget {
   const _SearchBody({
+    super.key,
     required this.searchState,
     required this.onRetry,
     required this.onClearFilters,
@@ -642,10 +650,13 @@ class _GameResultCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              GameCoverImage(
-                coverUrl: game.coverUrl,
-                width: spacing.xl * 2,
-                height: spacing.xl * 2 + spacing.lg,
+              Hero(
+                tag: 'game-cover-${game.igdbId}',
+                child: GameCoverImage(
+                  coverUrl: game.coverUrl,
+                  width: spacing.xl * 2,
+                  height: spacing.xl * 2 + spacing.lg,
+                ),
               ),
               SizedBox(width: spacing.md),
               Expanded(

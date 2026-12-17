@@ -224,7 +224,12 @@ class ListDetailScreen extends ConsumerWidget {
                                   padding: EdgeInsets.all(spacing.sm),
                                   child: Row(
                                     children: <Widget>[
-                                      ListEntryCover(coverUrl: entry.coverUrl),
+                                      Hero(
+                                        tag: 'game-cover-${entry.gameId}',
+                                        child: ListEntryCover(
+                                          coverUrl: entry.coverUrl,
+                                        ),
+                                      ),
                                       SizedBox(width: spacing.md),
                                       Expanded(
                                         child: Column(

@@ -5,18 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import '../auth/auth_session.dart';
 import '../l10n/l10n.dart';
 import '../theme/theme.dart';
+import '../widgets/offline_status_banner.dart';
 import '../widgets/supabase_config_banner.dart';
+import 'tab_reselect_notifier.dart';
 
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
-  void _onDestinationSelected(int index) {
+  void _onDestinationSelected(WidgetRef ref, int index) {
+    final isCurrent = index == navigationShell.currentIndex;
     navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: isCurrent,
     );
+    if (isCurrent) {
+      ref.read(tabReselectProvider.notifier).notifyReselect(index);
+    }
   }
 
   @override
@@ -29,12 +35,14 @@ class AppShell extends ConsumerWidget {
       body: Column(
         children: <Widget>[
           const SupabaseConfigBanner(),
+          const OfflineStatusBanner(),
           Expanded(child: navigationShell),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _onDestinationSelected,
+        onDestinationSelected: (int index) =>
+            _onDestinationSelected(ref, index),
         destinations: <NavigationDestination>[
           NavigationDestination(
             icon: const Icon(Icons.collections_bookmark_outlined),

@@ -1385,4 +1385,81 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchScrollToTopTooltip => 'Volver arriba';
+
+  @override
+  String get gameDetailShareTooltip => 'Compartir ficha';
+
+  @override
+  String gameDetailShareSummary(String title, String year, String platforms) {
+    return '$title ($year) — $platforms';
+  }
+
+  @override
+  String gameDetailShareNoYear(String title, String platforms) {
+    return '$title — $platforms';
+  }
+
+  @override
+  String get gameDetailSummaryReadMore => 'Ver más';
+
+  @override
+  String get gameDetailSummaryReadLess => 'Ver menos';
+
+  @override
+  String get gameDetailRateNowButton => 'Valorar ahora';
+
+  @override
+  String get gameDetailCoverViewerTooltip => 'Ampliar portada';
+
+  @override
+  String get gameDetailCloseCoverTooltip => 'Cerrar portada';
+
+  @override
+  String get reviewsSortTooltip => 'Ordenar reseñas';
+
+  @override
+  String get reviewsSortNewest => 'Más recientes';
+
+  @override
+  String get reviewsSortHighest => 'Mejor valoradas';
+
+  @override
+  String get reviewsSortLowest => 'Peor valoradas';
+
+  @override
+  String get reviewsFilterSpoilerFree => 'Solo spoiler-free';
+
+  @override
+  String get reviewsFilterWithText => 'Con texto';
+
+  @override
+  String get reviewsFilteredEmptyMessage =>
+      'Ninguna reseña coincide con los filtros actuales.';
+
+  @override
+  String get reviewsClearFiltersButton => 'Quitar filtros';
+
+  @override
+  String get reviewsDiscardTitle => '¿Descartar reseña?';
+
+  @override
+  String get reviewsDiscardMessage =>
+      'Tienes cambios sin publicar en esta reseña. Si sales ahora se perderán.';
+
+  @override
+  String get reviewsDiscardConfirm => 'Descartar';
+
+  @override
+  String get profileReviewsSection => 'Reseñas';
+
+  @override
+  String get profileReviewsEmptyTitle => 'Todavía no hay reseñas publicadas';
+
+  @override
+  String get profileReviewsEmptySubtitle =>
+      'Cuando termines un juego y lo valores, tus reseñas aparecerán aquí.';
+
+  @override
+  String get publicProfileReviewsEmptySubtitle =>
+      'Este usuario todavía no ha publicado reseñas.';
 }

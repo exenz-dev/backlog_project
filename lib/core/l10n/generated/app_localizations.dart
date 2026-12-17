@@ -2190,6 +2190,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No hemos podido enviar tu feedback en este momento. Inténtalo de nuevo más tarde.'**
   String get feedbackErrorDeliveryFailed;
+
+  /// No description provided for @registerConsentLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'He leído y acepto la Política de privacidad y las normas de la comunidad.'**
+  String get registerConsentLabel;
+
+  /// No description provided for @registerConsentViewPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer política de privacidad y normas'**
+  String get registerConsentViewPolicy;
+
+  /// No description provided for @registerConsentRequiredError.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes aceptar la política de privacidad para crear una cuenta.'**
+  String get registerConsentRequiredError;
+
+  /// No description provided for @settingsLegalSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y legal'**
+  String get settingsLegalSection;
+
+  /// No description provided for @settingsPrivacyPolicyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y normas de uso'**
+  String get settingsPrivacyPolicyTitle;
+
+  /// No description provided for @settingsPrivacyPolicySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo tratamos tus datos y tus derechos RGPD'**
+  String get settingsPrivacyPolicySubtitle;
+
+  /// No description provided for @settingsExportDataTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Exportar mis datos (RGPD)'**
+  String get settingsExportDataTitle;
+
+  /// No description provided for @settingsExportDataSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descarga o comparte una copia en JSON de tu cuenta'**
+  String get settingsExportDataSubtitle;
+
+  /// No description provided for @exportDataDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos exportados'**
+  String get exportDataDialogTitle;
+
+  /// No description provided for @exportDataDialogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye tu perfil, listas, juegos guardados, reseñas, usuarios bloqueados y feedback enviado.'**
+  String get exportDataDialogSubtitle;
+
+  /// No description provided for @exportDataShareButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar / Compartir JSON'**
+  String get exportDataShareButton;
+
+  /// No description provided for @exportDataCopyButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar JSON'**
+  String get exportDataCopyButton;
+
+  /// No description provided for @exportDataCopiedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos JSON copiados al portapapeles.'**
+  String get exportDataCopiedMessage;
+
+  /// No description provided for @exportDataErrorMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron exportar tus datos en este momento.'**
+  String get exportDataErrorMessage;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y normas'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyDataTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'1. Datos que guardamos'**
+  String get privacyPolicyDataTitle;
+
+  /// No description provided for @privacyPolicyDataBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo almacenamos los datos necesarios para ofrecerte el servicio: correo electrónico, @nombre, nombre visible, descripción, avatar y banner opcionales, tus listas y videojuegos guardados, tus reseñas, bloqueos y el feedback que envíes.'**
+  String get privacyPolicyDataBody;
+
+  /// No description provided for @privacyPolicySecurityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'2. Uso y seguridad'**
+  String get privacyPolicySecurityTitle;
+
+  /// No description provided for @privacyPolicySecurityBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas se almacenan con hash seguro, toda comunicación usa HTTPS y las tablas están protegidas con Row Level Security. No vendemos tus datos ni mostramos publicidad personalizada.'**
+  String get privacyPolicySecurityBody;
+
+  /// No description provided for @privacyPolicyRightsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'3. Tus derechos (RGPD)'**
+  String get privacyPolicyRightsTitle;
+
+  /// No description provided for @privacyPolicyRightsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes consultar tu información, exportar una copia completa en formato JSON desde Ajustes → Exportar mis datos y eliminar permanentemente tu cuenta y todos tus datos desde Ajustes → Eliminar cuenta.'**
+  String get privacyPolicyRightsBody;
+
+  /// No description provided for @privacyPolicyCommunityTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'4. Normas de la comunidad'**
+  String get privacyPolicyCommunityTitle;
+
+  /// No description provided for @privacyPolicyCommunityBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido.'**
+  String get privacyPolicyCommunityBody;
 }
 
 class _AppLocalizationsDelegate

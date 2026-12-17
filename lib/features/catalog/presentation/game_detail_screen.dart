@@ -183,10 +183,13 @@ class _GameDetailContent extends ConsumerWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  GameCoverImage(
-                    coverUrl: game.coverUrl,
-                    width: spacing.xl * 3 + spacing.md,
-                    height: spacing.xl * 4 + spacing.lg,
+                  Hero(
+                    tag: 'game-cover-${game.igdbId}',
+                    child: GameCoverImage(
+                      coverUrl: game.coverUrl,
+                      width: spacing.xl * 3 + spacing.md,
+                      height: spacing.xl * 4 + spacing.lg,
+                    ),
                   ),
                   SizedBox(width: spacing.md),
                   Expanded(

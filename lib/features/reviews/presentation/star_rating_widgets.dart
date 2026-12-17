@@ -87,64 +87,73 @@ class HalfStarRatingSelector extends StatelessWidget {
           ],
         ),
         SizedBox(height: spacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            IconButton.outlined(
-              key: const ValueKey<String>('review-rating-decrease'),
-              onPressed: enabled && rating > 1.0 ? () => _step(-0.5) : null,
-              icon: const Icon(Icons.remove),
-              tooltip: '-0,5',
-            ),
-            SizedBox(width: spacing.sm),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: List<Widget>.generate(5, (int index) {
-                final starNumber = index + 1;
-                final IconData icon;
-                if (rating >= starNumber) {
-                  icon = Icons.star_rounded;
-                } else if (rating >= starNumber - 0.5) {
-                  icon = Icons.star_half_rounded;
-                } else {
-                  icon = Icons.star_outline_rounded;
-                }
+        Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                IconButton.outlined(
+                  key: const ValueKey<String>('review-rating-decrease'),
+                  onPressed: enabled && rating > 1.0 ? () => _step(-0.5) : null,
+                  icon: const Icon(Icons.remove),
+                  tooltip: '-0,5',
+                ),
+                SizedBox(width: spacing.sm),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List<Widget>.generate(5, (int index) {
+                    final starNumber = index + 1;
+                    final IconData icon;
+                    if (rating >= starNumber) {
+                      icon = Icons.star_rounded;
+                    } else if (rating >= starNumber - 0.5) {
+                      icon = Icons.star_half_rounded;
+                    } else {
+                      icon = Icons.star_outline_rounded;
+                    }
 
-                return GestureDetector(
-                  key: ValueKey<String>('review-star-$starNumber'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: !enabled
-                      ? null
-                      : (TapUpDetails details) {
-                          final starWidth = spacing.xl + spacing.xs;
-                          final isLeftHalf =
-                              details.localPosition.dx < starWidth / 2;
-                          final rawValue = isLeftHalf
-                              ? starNumber - 0.5
-                              : starNumber.toDouble();
-                          final target = rawValue < 1.0 ? 1.0 : rawValue;
-                          onChanged(target);
-                        },
-                  child: SizedBox(
-                    width: spacing.xl + spacing.xs,
-                    height: spacing.xl + spacing.xs,
-                    child: Icon(
-                      icon,
-                      size: spacing.iconLg,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                );
-              }),
+                    return Semantics(
+                      button: true,
+                      label: '$starNumber',
+                      child: GestureDetector(
+                        key: ValueKey<String>('review-star-$starNumber'),
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: !enabled
+                            ? null
+                            : (TapUpDetails details) {
+                                final starWidth = spacing.xl + spacing.xs;
+                                final isLeftHalf =
+                                    details.localPosition.dx < starWidth / 2;
+                                final rawValue = isLeftHalf
+                                    ? starNumber - 0.5
+                                    : starNumber.toDouble();
+                                final target = rawValue < 1.0 ? 1.0 : rawValue;
+                                onChanged(target);
+                              },
+                        child: SizedBox(
+                          width: spacing.xl + spacing.xs,
+                          height: spacing.xl + spacing.xs,
+                          child: Icon(
+                            icon,
+                            size: spacing.iconLg,
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+                SizedBox(width: spacing.sm),
+                IconButton.outlined(
+                  key: const ValueKey<String>('review-rating-increase'),
+                  onPressed: enabled && rating < 5.0 ? () => _step(0.5) : null,
+                  icon: const Icon(Icons.add),
+                  tooltip: '+0,5',
+                ),
+              ],
             ),
-            SizedBox(width: spacing.sm),
-            IconButton.outlined(
-              key: const ValueKey<String>('review-rating-increase'),
-              onPressed: enabled && rating < 5.0 ? () => _step(0.5) : null,
-              icon: const Icon(Icons.add),
-              tooltip: '+0,5',
-            ),
-          ],
+          ),
         ),
       ],
     );

@@ -10,6 +10,7 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game_list.dart';
+import 'library_lists_skeleton.dart';
 import 'list_kind_ui.dart';
 import 'lists_controller.dart';
 
@@ -213,8 +214,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               label: Text(l10n.listsCreateButton),
             )
           : null,
-      body: listsAsync.when(
-        loading: () => const LoadingStateView(),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: listsAsync.when(
+          loading: () => const LibraryListsSkeleton(),
         error: (Object error, StackTrace _) {
           if (error is NetworkFailure) {
             return OfflineStateView(
@@ -343,6 +346,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ],
           );
         },
+      ),
       ),
       ),
     );

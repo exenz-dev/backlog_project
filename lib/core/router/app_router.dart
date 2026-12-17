@@ -15,6 +15,7 @@ import '../../features/moderation/presentation/blocked_users_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/public_profile_screen.dart';
+import '../../features/settings/presentation/privacy_policy_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -131,6 +132,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.forgotPassword,
         builder: (BuildContext context, GoRouterState state) =>
             const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacyPolicy,
+        builder: (BuildContext context, GoRouterState state) =>
+            const PrivacyPolicyScreen(),
       ),
     ],
   );

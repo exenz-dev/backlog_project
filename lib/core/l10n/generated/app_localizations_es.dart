@@ -1206,4 +1206,84 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get feedbackErrorDeliveryFailed =>
       'No hemos podido enviar tu feedback en este momento. Inténtalo de nuevo más tarde.';
+
+  @override
+  String get registerConsentLabel =>
+      'He leído y acepto la Política de privacidad y las normas de la comunidad.';
+
+  @override
+  String get registerConsentViewPolicy =>
+      'Leer política de privacidad y normas';
+
+  @override
+  String get registerConsentRequiredError =>
+      'Debes aceptar la política de privacidad para crear una cuenta.';
+
+  @override
+  String get settingsLegalSection => 'Privacidad y legal';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Privacidad y normas de uso';
+
+  @override
+  String get settingsPrivacyPolicySubtitle =>
+      'Cómo tratamos tus datos y tus derechos RGPD';
+
+  @override
+  String get settingsExportDataTitle => 'Exportar mis datos (RGPD)';
+
+  @override
+  String get settingsExportDataSubtitle =>
+      'Descarga o comparte una copia en JSON de tu cuenta';
+
+  @override
+  String get exportDataDialogTitle => 'Tus datos exportados';
+
+  @override
+  String get exportDataDialogSubtitle =>
+      'Incluye tu perfil, listas, juegos guardados, reseñas, usuarios bloqueados y feedback enviado.';
+
+  @override
+  String get exportDataShareButton => 'Guardar / Compartir JSON';
+
+  @override
+  String get exportDataCopyButton => 'Copiar JSON';
+
+  @override
+  String get exportDataCopiedMessage => 'Datos JSON copiados al portapapeles.';
+
+  @override
+  String get exportDataErrorMessage =>
+      'No se pudieron exportar tus datos en este momento.';
+
+  @override
+  String get privacyPolicyTitle => 'Privacidad y normas';
+
+  @override
+  String get privacyPolicyDataTitle => '1. Datos que guardamos';
+
+  @override
+  String get privacyPolicyDataBody =>
+      'Solo almacenamos los datos necesarios para ofrecerte el servicio: correo electrónico, @nombre, nombre visible, descripción, avatar y banner opcionales, tus listas y videojuegos guardados, tus reseñas, bloqueos y el feedback que envíes.';
+
+  @override
+  String get privacyPolicySecurityTitle => '2. Uso y seguridad';
+
+  @override
+  String get privacyPolicySecurityBody =>
+      'Las contraseñas se almacenan con hash seguro, toda comunicación usa HTTPS y las tablas están protegidas con Row Level Security. No vendemos tus datos ni mostramos publicidad personalizada.';
+
+  @override
+  String get privacyPolicyRightsTitle => '3. Tus derechos (RGPD)';
+
+  @override
+  String get privacyPolicyRightsBody =>
+      'Puedes consultar tu información, exportar una copia completa en formato JSON desde Ajustes → Exportar mis datos y eliminar permanentemente tu cuenta y todos tus datos desde Ajustes → Eliminar cuenta.';
+
+  @override
+  String get privacyPolicyCommunityTitle => '4. Normas de la comunidad';
+
+  @override
+  String get privacyPolicyCommunityBody =>
+      'Las reseñas son públicas y deben ser respetuosas. Es obligatorio indicar si contienen spoilers. Puedes denunciar reseñas o perfiles inapropiados y bloquear usuarios para ocultar mutuamente vuestro contenido.';
 }

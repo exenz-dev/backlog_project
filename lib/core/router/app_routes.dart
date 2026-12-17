@@ -10,6 +10,10 @@ abstract final class AppRoutes {
   static const String editProfile = '$profile/$editProfileSegment';
   static const String settingsSegment = 'settings';
   static const String settings = '$profile/$settingsSegment';
+  static const String blockedUsersSegment = 'blocked-users';
+  static const String blockedUsers = '$settings/$blockedUsersSegment';
+  static const String publicProfilePattern = '/user/:userId';
+  static String publicProfile(String userId) => '/user/$userId';
 
   static const String login = '/auth/login';
   static const String register = '/auth/register';

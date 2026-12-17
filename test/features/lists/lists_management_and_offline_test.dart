@@ -50,6 +50,14 @@ class _FakeListsRepository implements ListsRepository {
   }
 
   @override
+  Future<List<UserGameList>> getPublicListsForUser({
+    required String userId,
+  }) async {
+    _checkOnline();
+    return _lists.where((UserGameList l) => l.isPublic).toList();
+  }
+
+  @override
   Future<UserGameList> createCustomList({
     required String userId,
     required String name,

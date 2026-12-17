@@ -37,6 +37,28 @@ String localizedFailureMessage(Object error, AppLocalizations l10n) {
       ListsFailureCode.unknown => l10n.stateErrorSubtitle,
     };
   }
+  if (error is ReviewsFailure) {
+    return switch (error.code) {
+      ReviewsFailureCode.gameNotFinished => l10n.reviewsErrorGameNotFinished,
+      ReviewsFailureCode.invalidRating => l10n.reviewsErrorInvalidRating,
+      ReviewsFailureCode.bodyTooLong => l10n.reviewsErrorBodyTooLong,
+      ReviewsFailureCode.duplicateReview => l10n.reviewsErrorDuplicate,
+      ReviewsFailureCode.notFound => l10n.reviewsErrorNotFound,
+      ReviewsFailureCode.unknown => l10n.stateErrorSubtitle,
+    };
+  }
+  if (error is ModerationFailure) {
+    return switch (error.code) {
+      ModerationFailureCode.alreadyReported =>
+        l10n.moderationErrorAlreadyReported,
+      ModerationFailureCode.cannotReportOwnContent =>
+        l10n.moderationErrorCannotReportOwn,
+      ModerationFailureCode.cannotBlockSelf =>
+        l10n.moderationErrorCannotBlockSelf,
+      ModerationFailureCode.invalidReason => l10n.moderationErrorInvalidReason,
+      ModerationFailureCode.unknown => l10n.stateErrorSubtitle,
+    };
+  }
   if (error is ValidationFailure) {
     return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
   }

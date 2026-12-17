@@ -10,8 +10,10 @@ import '../../features/catalog/presentation/game_detail_screen.dart';
 import '../../features/catalog/presentation/search_screen.dart';
 import '../../features/lists/presentation/library_screen.dart';
 import '../../features/lists/presentation/list_detail_screen.dart';
+import '../../features/moderation/presentation/blocked_users_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/profile/presentation/public_profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
@@ -88,12 +90,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: AppRoutes.settingsSegment,
                     builder: (BuildContext context, GoRouterState state) =>
                         const SettingsScreen(),
+                    routes: <RouteBase>[
+                      GoRoute(
+                        path: AppRoutes.blockedUsersSegment,
+                        builder: (BuildContext context, GoRouterState state) =>
+                            const BlockedUsersScreen(),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.publicProfilePattern,
+        builder: (BuildContext context, GoRouterState state) {
+          final userId = state.pathParameters['userId'] ?? '';
+          return PublicProfileScreen(userId: userId);
+        },
       ),
       GoRoute(
         path: AppRoutes.login,

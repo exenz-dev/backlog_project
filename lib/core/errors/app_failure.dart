@@ -27,6 +27,23 @@ enum ListsFailureCode {
   unknown,
 }
 
+enum ReviewsFailureCode {
+  gameNotFinished,
+  invalidRating,
+  bodyTooLong,
+  duplicateReview,
+  notFound,
+  unknown,
+}
+
+enum ModerationFailureCode {
+  alreadyReported,
+  cannotReportOwnContent,
+  cannotBlockSelf,
+  invalidReason,
+  unknown,
+}
+
 sealed class AppFailure implements Exception {
   const AppFailure({required this.message, this.cause});
 
@@ -65,6 +82,26 @@ final class ListsFailure extends AppFailure {
   });
 
   final ListsFailureCode code;
+}
+
+final class ReviewsFailure extends AppFailure {
+  const ReviewsFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final ReviewsFailureCode code;
+}
+
+final class ModerationFailure extends AppFailure {
+  const ModerationFailure({
+    required this.code,
+    super.message = '',
+    super.cause,
+  });
+
+  final ModerationFailureCode code;
 }
 
 final class ValidationFailure extends AppFailure {

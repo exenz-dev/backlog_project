@@ -8,6 +8,7 @@ import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/lists/lists_ports.dart';
+import '../../../core/reviews/reviews_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
@@ -158,6 +159,10 @@ class _GameDetailContent extends ConsumerWidget {
             const <GameListMembership>[])
         .where((GameListMembership m) => m.containsGame)
         .toList(growable: false);
+    final isGameFinished = activeMemberships.any(
+      (GameListMembership m) => m.kind == 'finished',
+    );
+    final reviewsSectionBuilder = ref.watch(gameReviewsSectionBuilderProvider);
 
     final developer = (game.developer != null && game.developer!.isNotEmpty)
         ? game.developer!
@@ -298,39 +303,47 @@ class _GameDetailContent extends ConsumerWidget {
           SizedBox(height: spacing.lg),
           _DetailSectionHeader(title: l10n.gameDetailRatingSection),
           SizedBox(height: spacing.sm),
-          Card(
-            child: Padding(
-              padding: EdgeInsets.all(spacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Icon(
-                        Icons.star_outline_rounded,
-                        size: spacing.iconMd,
-                        color: colorScheme.primary,
-                      ),
-                      SizedBox(width: spacing.sm),
-                      Text(
-                        game.averageRating != null
-                            ? game.averageRating!.toStringAsFixed(1)
-                            : l10n.gameDetailNoRatings,
-                        style: context.textTheme.titleMedium,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: spacing.sm),
-                  Text(
-                    l10n.gameDetailReviewsEmptySubtitle,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+          if (reviewsSectionBuilder != null)
+            reviewsSectionBuilder(
+              context,
+              igdbId: game.igdbId,
+              gameTitle: game.title,
+              isGameFinished: isGameFinished,
+            )
+          else
+            Card(
+              child: Padding(
+                padding: EdgeInsets.all(spacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.star_outline_rounded,
+                          size: spacing.iconMd,
+                          color: colorScheme.primary,
+                        ),
+                        SizedBox(width: spacing.sm),
+                        Text(
+                          game.averageRating != null
+                              ? game.averageRating!.toStringAsFixed(1)
+                              : l10n.gameDetailNoRatings,
+                          style: context.textTheme.titleMedium,
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    SizedBox(height: spacing.sm),
+                    Text(
+                      l10n.gameDetailReviewsEmptySubtitle,
+                      style: context.textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
           SizedBox(height: spacing.md),
           const IgdbAttributionFooter(),
         ],

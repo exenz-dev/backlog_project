@@ -3,6 +3,8 @@ import 'game_list.dart';
 abstract interface class ListsRepository {
   Future<List<UserGameList>> getMyLists({required String userId});
 
+  Future<List<UserGameList>> getPublicListsForUser({required String userId});
+
   Future<UserGameList> createCustomList({
     required String userId,
     required String name,

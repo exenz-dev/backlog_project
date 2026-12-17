@@ -1632,6 +1632,408 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reintentar'**
   String get commonRetry;
+
+  /// No description provided for @reviewsErrorGameNotFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes publicar una reseña si el juego está en tu lista Terminados.'**
+  String get reviewsErrorGameNotFinished;
+
+  /// No description provided for @reviewsErrorInvalidRating.
+  ///
+  /// In es, this message translates to:
+  /// **'Selecciona una puntuación entre 1 y 5 estrellas (con medias).'**
+  String get reviewsErrorInvalidRating;
+
+  /// No description provided for @reviewsErrorBodyTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La reseña no puede superar los 5000 caracteres.'**
+  String get reviewsErrorBodyTooLong;
+
+  /// No description provided for @reviewsErrorDuplicate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una reseña para este videojuego. Puedes editarla.'**
+  String get reviewsErrorDuplicate;
+
+  /// No description provided for @reviewsErrorNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha encontrado la reseña.'**
+  String get reviewsErrorNotFound;
+
+  /// No description provided for @moderationErrorAlreadyReported.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya has denunciado este contenido anteriormente.'**
+  String get moderationErrorAlreadyReported;
+
+  /// No description provided for @moderationErrorCannotReportOwn.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes denunciar tu propio contenido.'**
+  String get moderationErrorCannotReportOwn;
+
+  /// No description provided for @moderationErrorCannotBlockSelf.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes bloquearte a ti mismo.'**
+  String get moderationErrorCannotBlockSelf;
+
+  /// No description provided for @moderationErrorInvalidReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica un motivo válido para la denuncia.'**
+  String get moderationErrorInvalidReason;
+
+  /// No description provided for @reviewsCountLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin reseñas} =1{1 reseña} other{{count} reseñas}}'**
+  String reviewsCountLabel(int count);
+
+  /// No description provided for @reviewsWriteButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get reviewsWriteButton;
+
+  /// No description provided for @reviewsEditMyReviewButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mi reseña'**
+  String get reviewsEditMyReviewButton;
+
+  /// No description provided for @reviewsSignInToReview.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para escribir una reseña.'**
+  String get reviewsSignInToReview;
+
+  /// No description provided for @reviewsRequiresFinishedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade este juego a «Terminados» para poder reseñarlo.'**
+  String get reviewsRequiresFinishedHint;
+
+  /// No description provided for @reviewsEditorCreateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get reviewsEditorCreateTitle;
+
+  /// No description provided for @reviewsEditorEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar reseña'**
+  String get reviewsEditorEditTitle;
+
+  /// No description provided for @reviewsRatingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu puntuación (obligatoria)'**
+  String get reviewsRatingLabel;
+
+  /// No description provided for @reviewsRatingValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{rating} / 5'**
+  String reviewsRatingValue(String rating);
+
+  /// No description provided for @reviewsBodyLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña (opcional)'**
+  String get reviewsBodyLabel;
+
+  /// No description provided for @reviewsBodyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Comparte tu opinión sobre este videojuego…'**
+  String get reviewsBodyHint;
+
+  /// No description provided for @reviewsSpoilersSectionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de spoilers (obligatorio)'**
+  String get reviewsSpoilersSectionTitle;
+
+  /// No description provided for @reviewsSpoilersContainsOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Contiene spoilers'**
+  String get reviewsSpoilersContainsOption;
+
+  /// No description provided for @reviewsSpoilersFreeOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Spoiler-free'**
+  String get reviewsSpoilersFreeOption;
+
+  /// No description provided for @reviewsSpoilersRequiredError.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes indicar si la reseña contiene spoilers o es spoiler-free.'**
+  String get reviewsSpoilersRequiredError;
+
+  /// No description provided for @reviewsPublishButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicar reseña'**
+  String get reviewsPublishButton;
+
+  /// No description provided for @reviewsUpdateButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar reseña'**
+  String get reviewsUpdateButton;
+
+  /// No description provided for @reviewsDeleteButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar reseña'**
+  String get reviewsDeleteButton;
+
+  /// No description provided for @reviewsDeleteDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar reseña'**
+  String get reviewsDeleteDialogTitle;
+
+  /// No description provided for @reviewsDeleteDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Seguro que quieres eliminar tu reseña? Esta acción no se puede deshacer.'**
+  String get reviewsDeleteDialogMessage;
+
+  /// No description provided for @reviewsPublishedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña publicada.'**
+  String get reviewsPublishedMessage;
+
+  /// No description provided for @reviewsUpdatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña actualizada.'**
+  String get reviewsUpdatedMessage;
+
+  /// No description provided for @reviewsDeletedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Reseña eliminada.'**
+  String get reviewsDeletedMessage;
+
+  /// No description provided for @reviewsSpoilerBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Contiene spoilers'**
+  String get reviewsSpoilerBadge;
+
+  /// No description provided for @reviewsSpoilerFreeBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Spoiler-free'**
+  String get reviewsSpoilerFreeBadge;
+
+  /// No description provided for @reviewsSpoilerHiddenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta reseña contiene spoilers'**
+  String get reviewsSpoilerHiddenTitle;
+
+  /// No description provided for @reviewsSpoilerRevealButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar reseña'**
+  String get reviewsSpoilerRevealButton;
+
+  /// No description provided for @reviewsSpoilerHideButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar spoilers'**
+  String get reviewsSpoilerHideButton;
+
+  /// No description provided for @reviewsEditedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Editada'**
+  String get reviewsEditedBadge;
+
+  /// No description provided for @reviewsYourReviewBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reseña'**
+  String get reviewsYourReviewBadge;
+
+  /// No description provided for @moderationReportReviewAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Denunciar reseña'**
+  String get moderationReportReviewAction;
+
+  /// No description provided for @moderationReportProfileAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Denunciar perfil'**
+  String get moderationReportProfileAction;
+
+  /// No description provided for @moderationBlockUserAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear usuario'**
+  String get moderationBlockUserAction;
+
+  /// No description provided for @moderationUnblockUserAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear'**
+  String get moderationUnblockUserAction;
+
+  /// No description provided for @moderationReportDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Denunciar contenido'**
+  String get moderationReportDialogTitle;
+
+  /// No description provided for @moderationReportDialogSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Indica el motivo por el que denuncias {target}. Nuestro equipo lo revisará.'**
+  String moderationReportDialogSubtitle(String target);
+
+  /// No description provided for @moderationReasonSpam.
+  ///
+  /// In es, this message translates to:
+  /// **'Spam o publicidad'**
+  String get moderationReasonSpam;
+
+  /// No description provided for @moderationReasonHarassment.
+  ///
+  /// In es, this message translates to:
+  /// **'Acoso o discurso de odio'**
+  String get moderationReasonHarassment;
+
+  /// No description provided for @moderationReasonUnmarkedSpoilers.
+  ///
+  /// In es, this message translates to:
+  /// **'Spoilers sin marcar'**
+  String get moderationReasonUnmarkedSpoilers;
+
+  /// No description provided for @moderationReasonInappropriate.
+  ///
+  /// In es, this message translates to:
+  /// **'Contenido inapropiado'**
+  String get moderationReasonInappropriate;
+
+  /// No description provided for @moderationReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'Otro motivo'**
+  String get moderationReasonOther;
+
+  /// No description provided for @moderationReasonDetailsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalles adicionales (opcional)'**
+  String get moderationReasonDetailsLabel;
+
+  /// No description provided for @moderationReasonDetailsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Añade contexto si lo consideras útil…'**
+  String get moderationReasonDetailsHint;
+
+  /// No description provided for @moderationReportSubmitButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar denuncia'**
+  String get moderationReportSubmitButton;
+
+  /// No description provided for @moderationReportSentMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Denuncia enviada. Gracias por ayudarnos a cuidar la comunidad.'**
+  String get moderationReportSentMessage;
+
+  /// No description provided for @moderationBlockDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear a @{username}'**
+  String moderationBlockDialogTitle(String username);
+
+  /// No description provided for @moderationBlockDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejaréis de veros los perfiles, las listas públicas y las reseñas mutuamente. Podrás desbloquear a este usuario desde Ajustes.'**
+  String get moderationBlockDialogMessage;
+
+  /// No description provided for @moderationBlockConfirmButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloquear'**
+  String get moderationBlockConfirmButton;
+
+  /// No description provided for @moderationBlockedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Has bloqueado a @{username}.'**
+  String moderationBlockedMessage(String username);
+
+  /// No description provided for @moderationUnblockedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Has desbloqueado a @{username}.'**
+  String moderationUnblockedMessage(String username);
+
+  /// No description provided for @settingsBlockedUsersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios bloqueados'**
+  String get settingsBlockedUsersTitle;
+
+  /// No description provided for @settingsBlockedUsersSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Consulta y desbloquea cuentas bloqueadas'**
+  String get settingsBlockedUsersSubtitle;
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios bloqueados'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @blockedUsersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes usuarios bloqueados'**
+  String get blockedUsersEmptyTitle;
+
+  /// No description provided for @blockedUsersEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando bloquees a alguien desde una reseña o perfil, aparecerá aquí para poder desbloquearlo si cambias de opinión.'**
+  String get blockedUsersEmptySubtitle;
+
+  /// No description provided for @publicProfileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get publicProfileTitle;
+
+  /// No description provided for @publicProfileNotFoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil no disponible'**
+  String get publicProfileNotFoundTitle;
+
+  /// No description provided for @publicProfileNotFoundSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Este perfil no existe o ya no es visible para tu cuenta.'**
+  String get publicProfileNotFoundSubtitle;
 }
 
 class _AppLocalizationsDelegate

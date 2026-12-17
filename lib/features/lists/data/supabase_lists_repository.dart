@@ -14,12 +14,30 @@ class SupabaseListsRepository implements ListsRepository {
   final SupabaseClient _client;
 
   @override
-  Future<List<UserGameList>> getMyLists({required String userId}) async {
+  Future<List<UserGameList>> getMyLists({required String userId}) {
+    return _fetchListsForOwner(userId: userId, publicOnly: false);
+  }
+
+  @override
+  Future<List<UserGameList>> getPublicListsForUser({required String userId}) {
+    return _fetchListsForOwner(userId: userId, publicOnly: true);
+  }
+
+  Future<List<UserGameList>> _fetchListsForOwner({
+    required String userId,
+    required bool publicOnly,
+  }) async {
     try {
-      final rawLists = await _client
+      var query = _client
           .from('lists')
-          .select('id, owner_id, name, kind, is_public, position, created_at, updated_at')
-          .eq('owner_id', userId)
+          .select(
+            'id, owner_id, name, kind, is_public, position, created_at, updated_at',
+          )
+          .eq('owner_id', userId);
+      if (publicOnly) {
+        query = query.eq('is_public', true);
+      }
+      final rawLists = await query
           .order('position', ascending: true)
           .order('created_at', ascending: true);
 

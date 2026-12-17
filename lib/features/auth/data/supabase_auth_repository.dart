@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -78,6 +79,7 @@ class SupabaseAuthRepository implements AuthRepository {
         data: <String, dynamic>{
           'username': normalizedUsername,
           'display_name': normalizedUsername,
+          'privacy_consent': true,
         },
       );
 
@@ -164,6 +166,36 @@ class SupabaseAuthRepository implements AuthRepository {
       }
 
       await _client.auth.updateUser(UserAttributes(password: newPassword));
+    } on AppFailure {
+      rethrow;
+    } catch (error) {
+      throw mapAuthException(error);
+    }
+  }
+
+  @override
+  Future<String> exportMyData() async {
+    final session = _client.auth.currentSession;
+    if (session == null) {
+      throw const AuthFailure(code: AuthFailureCode.unauthenticated);
+    }
+
+    try {
+      final response = await _client.functions.invoke(
+        'export-my-data',
+        method: HttpMethod.post,
+      );
+
+      if (response.status < 200 || response.status >= 300) {
+        throw ServerFailure(
+          message: 'export-my-data returned status ${response.status}',
+        );
+      }
+
+      final payload = response.data is Map && (response.data as Map).containsKey('data')
+          ? (response.data as Map)['data']
+          : response.data;
+      return const JsonEncoder.withIndent('  ').convert(payload);
     } on AppFailure {
       rethrow;
     } catch (error) {

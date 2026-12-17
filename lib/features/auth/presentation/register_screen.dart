@@ -30,6 +30,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _acceptedPrivacy = false;
+  bool _consentError = false;
   Timer? _usernameCheckTimer;
   int _usernameCheckId = 0;
   UsernameAvailabilityState _usernameAvailability =
@@ -92,7 +94,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _submit() async {
     ref.read(authControllerProvider.notifier).clearError();
-    if (!(_formKey.currentState?.validate() ?? false)) {
+    final formValid = _formKey.currentState?.validate() ?? false;
+    setState(() {
+      _consentError = !_acceptedPrivacy;
+    });
+    if (!formValid || !_acceptedPrivacy) {
       return;
     }
 
@@ -271,6 +277,51 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           return null;
                         },
                       ),
+                      SizedBox(height: spacing.md),
+                      CheckboxListTile(
+                        key: const ValueKey<String>(
+                          'register-privacy-consent-checkbox',
+                        ),
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _acceptedPrivacy,
+                        onChanged: isLoading
+                            ? null
+                            : (bool? value) {
+                                setState(() {
+                                  _acceptedPrivacy = value == true;
+                                  if (_acceptedPrivacy) {
+                                    _consentError = false;
+                                  }
+                                });
+                              },
+                        title: Text(
+                          l10n.registerConsentLabel,
+                          style: context.textTheme.bodySmall,
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const ValueKey<String>(
+                            'register-view-privacy-policy-button',
+                          ),
+                          onPressed: () => context.push(AppRoutes.privacyPolicy),
+                          icon: const Icon(Icons.privacy_tip_outlined),
+                          label: Text(l10n.registerConsentViewPolicy),
+                        ),
+                      ),
+                      if (_consentError) ...<Widget>[
+                        Text(
+                          l10n.registerConsentRequiredError,
+                          key: const ValueKey<String>(
+                            'register-consent-error-text',
+                          ),
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colorScheme.error,
+                          ),
+                        ),
+                      ],
                       SizedBox(height: spacing.lg),
                       FilledButton(
                         key: const ValueKey<String>('register-submit-button'),

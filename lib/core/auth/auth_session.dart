@@ -38,6 +38,7 @@ abstract interface class AccountActionsPort {
     required String currentPassword,
     required String newPassword,
   });
+  Future<String> exportMyData();
   Future<void> deleteAccount({required String password});
 }
 

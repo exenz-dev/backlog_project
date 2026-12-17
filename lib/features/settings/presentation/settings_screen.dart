@@ -1,6 +1,10 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/auth/auth_session.dart';
 import '../../../core/config/supabase_provider.dart';
@@ -66,6 +70,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _accountBusy = false;
         });
       }
+    }
+  }
+
+  Future<void> _exportMyData() async {
+    final l10n = context.l10n;
+    final accountActions = ref.read(accountActionsPortProvider);
+    if (accountActions == null) {
+      return;
+    }
+
+    setState(() {
+      _accountBusy = true;
+    });
+
+    String? jsonText;
+    try {
+      jsonText = await accountActions.exportMyData();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizedFailureMessage(error, l10n))),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _accountBusy = false;
+        });
+      }
+    }
+
+    if (jsonText != null && mounted) {
+      final exported = jsonText;
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return _ExportDataDialog(jsonText: exported);
+        },
+      );
     }
   }
 
@@ -295,6 +338,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const Divider(),
                   ListTile(
+                    key: const ValueKey<String>('settings-export-data-tile'),
+                    enabled: !_accountBusy,
+                    leading: const Icon(Icons.download_outlined),
+                    title: Text(l10n.settingsExportDataTitle),
+                    subtitle: Text(l10n.settingsExportDataSubtitle),
+                    onTap: _exportMyData,
+                  ),
+                  const Divider(),
+                  ListTile(
                     key: const ValueKey<String>('settings-sign-out-tile'),
                     enabled: !_accountBusy,
                     leading: const Icon(Icons.logout_outlined),
@@ -344,6 +396,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: Text(l10n.settingsSendFeedbackSubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.feedback),
+            ),
+          ),
+          SizedBox(height: spacing.lg),
+          _SectionHeader(title: l10n.settingsLegalSection),
+          SizedBox(height: spacing.sm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: const ValueKey<String>('settings-privacy-policy-tile'),
+              leading: const Icon(Icons.privacy_tip_outlined),
+              title: Text(l10n.settingsPrivacyPolicyTitle),
+              subtitle: Text(l10n.settingsPrivacyPolicySubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.privacyPolicy),
             ),
           ),
           SizedBox(height: spacing.lg),
@@ -739,6 +805,127 @@ class _ThemeOptionTile extends StatelessWidget {
         selected: selected,
         onTap: onTap,
       ),
+    );
+  }
+}
+
+class _ExportDataDialog extends StatefulWidget {
+  const _ExportDataDialog({required this.jsonText});
+
+  final String jsonText;
+
+  @override
+  State<_ExportDataDialog> createState() => _ExportDataDialogState();
+}
+
+class _ExportDataDialogState extends State<_ExportDataDialog> {
+  bool _sharing = false;
+
+  Future<void> _shareJsonFile() async {
+    if (_sharing) {
+      return;
+    }
+    setState(() => _sharing = true);
+    try {
+      final bytes = Uint8List.fromList(utf8.encode(widget.jsonText));
+      final file = XFile.fromData(
+        bytes,
+        mimeType: 'application/json',
+        name: 'backlog-project-datos.json',
+      );
+      await SharePlus.instance.share(
+        ShareParams(
+          files: <XFile>[file],
+          text: context.l10n.exportDataDialogTitle,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.exportDataErrorMessage)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sharing = false);
+      }
+    }
+  }
+
+  Future<void> _copyJson() async {
+    await Clipboard.setData(ClipboardData(text: widget.jsonText));
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(context.l10n.exportDataCopiedMessage)),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+    final preview = widget.jsonText.length > 1200
+        ? '${widget.jsonText.substring(0, 1200)}\n…'
+        : widget.jsonText;
+
+    return AlertDialog(
+      key: const ValueKey<String>('export-data-dialog'),
+      title: Text(l10n.exportDataDialogTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.exportDataDialogSubtitle,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            SizedBox(height: spacing.md),
+            Container(
+              padding: EdgeInsets.all(spacing.sm),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(spacing.radiusSm),
+              ),
+              child: SelectableText(
+                preview,
+                style: context.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.commonCancel),
+        ),
+        TextButton.icon(
+          key: const ValueKey<String>('export-data-copy-button'),
+          onPressed: _copyJson,
+          icon: const Icon(Icons.copy_outlined),
+          label: Text(l10n.exportDataCopyButton),
+        ),
+        FilledButton.icon(
+          key: const ValueKey<String>('export-data-share-button'),
+          onPressed: _sharing ? null : _shareJsonFile,
+          icon: _sharing
+              ? SizedBox(
+                  width: spacing.iconSm,
+                  height: spacing.iconSm,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.share_outlined),
+          label: Text(l10n.exportDataShareButton),
+        ),
+      ],
     );
   }
 }

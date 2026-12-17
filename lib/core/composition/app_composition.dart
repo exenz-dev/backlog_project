@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 
 import '../../features/auth/presentation/auth_providers.dart';
+import '../../features/lists/presentation/lists_controller.dart';
 import '../../features/profile/domain/profile_repository.dart';
 import '../../features/profile/presentation/profile_controller.dart';
 import '../auth/auth_session.dart';
+import '../lists/lists_ports.dart';
 
 class _ProfileRemoteThemeSync implements RemoteThemeSyncPort {
   const _ProfileRemoteThemeSync({
@@ -47,6 +49,21 @@ List<Override> buildFeatureCompositionOverrides() {
       return _ProfileRemoteThemeSync(
         userId: session.id,
         repository: repository,
+      );
+    }),
+    gameListsActionPortProvider.overrideWith((Ref ref) {
+      return ListsActionPortAdapter(ref.read(myListsProvider.notifier));
+    }),
+    gameMembershipsProvider.overrideWith((Ref ref, int igdbId) {
+      final listsAsync = ref.watch(myListsProvider);
+      return listsAsync.whenData(
+        (snapshot) => mapMembershipsForGame(snapshot.lists, igdbId),
+      );
+    }),
+    myPublicListsProvider.overrideWith((Ref ref) {
+      final listsAsync = ref.watch(myListsProvider);
+      return listsAsync.whenData(
+        (snapshot) => mapPublicListSummaries(snapshot.lists),
       );
     }),
   ];

@@ -9,6 +9,7 @@ import '../../features/catalog/domain/game.dart';
 import '../../features/catalog/presentation/game_detail_screen.dart';
 import '../../features/catalog/presentation/search_screen.dart';
 import '../../features/lists/presentation/library_screen.dart';
+import '../../features/lists/presentation/list_detail_screen.dart';
 import '../../features/profile/presentation/edit_profile_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
@@ -34,6 +35,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.library,
                 builder: (BuildContext context, GoRouterState state) =>
                     const LibraryScreen(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: AppRoutes.listDetailSegment,
+                    builder: (BuildContext context, GoRouterState state) {
+                      final listId = state.pathParameters['listId'] ?? '';
+                      return ListDetailScreen(listId: listId);
+                    },
+                  ),
+                ],
               ),
             ],
           ),

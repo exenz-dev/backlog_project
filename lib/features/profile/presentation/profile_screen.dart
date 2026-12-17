@@ -6,6 +6,7 @@ import '../../../core/auth/auth_session.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/lists/lists_ports.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
@@ -123,6 +124,7 @@ class _ProfileContent extends ConsumerWidget {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
+    final publicListsAsync = ref.watch(myPublicListsProvider);
 
     return RefreshIndicator(
       onRefresh: () => ref.read(myProfileProvider.notifier).refreshProfile(),
@@ -150,35 +152,165 @@ class _ProfileContent extends ConsumerWidget {
             ),
           ),
           SizedBox(height: spacing.sm),
-          Card(
-            child: Padding(
-              padding: EdgeInsets.all(spacing.lg),
-              child: Column(
-                children: <Widget>[
-                  Icon(
-                    Icons.collections_bookmark_outlined,
-                    size: spacing.iconLg,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  SizedBox(height: spacing.sm),
-                  Text(
-                    l10n.profilePublicListsEmptyTitle,
-                    style: context.textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: spacing.xs),
-                  Text(
-                    l10n.profilePublicListsEmptySubtitle,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+          publicListsAsync.when(
+            loading: () => Padding(
+              padding: EdgeInsets.symmetric(vertical: spacing.lg),
+              child: const Center(child: CircularProgressIndicator()),
             ),
+            error: (Object _, StackTrace _) => _EmptyPublicListsCard(
+              onManage: () => context.go(AppRoutes.library),
+            ),
+            data: (List<GameListSummary> publicLists) {
+              if (publicLists.isEmpty) {
+                return _EmptyPublicListsCard(
+                  onManage: () => context.go(AppRoutes.library),
+                );
+              }
+              return Column(
+                key: const ValueKey<String>('profile-public-lists-section'),
+                children: <Widget>[
+                  for (final list in publicLists)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: spacing.sm),
+                      child: _PublicListSummaryCard(
+                        summary: list,
+                        onTap: () => context.push(AppRoutes.listDetail(list.id)),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _EmptyPublicListsCard extends StatelessWidget {
+  const _EmptyPublicListsCard({required this.onManage});
+
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(spacing.lg),
+        child: Column(
+          children: <Widget>[
+            Icon(
+              Icons.collections_bookmark_outlined,
+              size: spacing.iconLg,
+              color: colorScheme.onSurfaceVariant,
+            ),
+            SizedBox(height: spacing.sm),
+            Text(
+              l10n.profilePublicListsEmptyTitle,
+              style: context.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: spacing.xs),
+            Text(
+              l10n.profilePublicListsEmptySubtitle,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: spacing.md),
+            FilledButton.tonalIcon(
+              key: const ValueKey<String>('profile-manage-lists-button'),
+              onPressed: onManage,
+              icon: const Icon(Icons.collections_bookmark_outlined),
+              label: Text(l10n.profilePublicListsManageButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PublicListSummaryCard extends StatelessWidget {
+  const _PublicListSummaryCard({
+    required this.summary,
+    required this.onTap,
+  });
+
+  final GameListSummary summary;
+  final VoidCallback onTap;
+
+  IconData _iconForKind(String kind) {
+    return switch (kind) {
+      'backlog' => Icons.inbox_outlined,
+      'playing' => Icons.sports_esports_outlined,
+      'finished' => Icons.check_circle_outline,
+      'favorites' => Icons.favorite_outline,
+      _ => Icons.collections_bookmark_outlined,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+
+    return Card(
+      key: ValueKey<String>('profile-public-list-card-${summary.id}'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(spacing.md),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: spacing.xl + spacing.xs,
+                height: spacing.xl + spacing.xs,
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(spacing.radiusMd),
+                ),
+                child: Icon(
+                  _iconForKind(summary.kind),
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+              SizedBox(width: spacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      summary.name,
+                      style: context.textTheme.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: spacing.xs),
+                    Text(
+                      l10n.listsGamesCount(summary.gameCount),
+                      style: context.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: colorScheme.onSurfaceVariant,
+                size: spacing.iconSm,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

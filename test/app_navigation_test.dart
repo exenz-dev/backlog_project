@@ -31,9 +31,9 @@ void main() {
       // Aviso claro al arrancar sin variables de entorno.
       expect(find.text('Supabase no está configurado'), findsOneWidget);
 
-      // Pestaña inicial: Mi biblioteca.
+      // Pestaña inicial: Mi biblioteca (sin sesión: estado invitado).
       expect(
-        find.text('Tus listas de videojuegos aparecerán aquí'),
+        find.text('Tu biblioteca de videojuegos'),
         findsOneWidget,
       );
 

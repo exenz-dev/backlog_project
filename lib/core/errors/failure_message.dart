@@ -27,6 +27,16 @@ String localizedFailureMessage(Object error, AppLocalizations l10n) {
       CatalogFailureCode.unknown => l10n.stateErrorSubtitle,
     };
   }
+  if (error is ListsFailure) {
+    return switch (error.code) {
+      ListsFailureCode.duplicateName => l10n.listsErrorDuplicateName,
+      ListsFailureCode.fixedListProtected => l10n.listsErrorFixedProtected,
+      ListsFailureCode.exclusiveConflict => l10n.listsErrorExclusiveConflict,
+      ListsFailureCode.notFound => l10n.listsErrorNotFound,
+      ListsFailureCode.offlineWriteRejected => l10n.listsErrorOfflineWrite,
+      ListsFailureCode.unknown => l10n.stateErrorSubtitle,
+    };
+  }
   if (error is ValidationFailure) {
     return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
   }

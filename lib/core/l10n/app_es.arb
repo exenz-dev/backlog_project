@@ -69,7 +69,7 @@
   },
   "profilePublicListsSection": "Listas públicas",
   "profilePublicListsEmptyTitle": "Todavía no tienes listas públicas",
-  "profilePublicListsEmptySubtitle": "Cuando configures tus listas en el próximo hito, las públicas aparecerán aquí en el orden que elijas.",
+  "profilePublicListsEmptySubtitle": "Haz pública cualquier lista desde «Mi biblioteca» para mostrarla aquí en el orden que elijas.",
   "editProfileTitle": "Editar perfil",
   "editProfileDisplayNameLabel": "Nombre de perfil",
   "editProfileDisplayNameHelper": "Puede repetirse y cambiarse cuando quieras. Máximo 50 caracteres.",
@@ -243,5 +243,108 @@
   "searchFilterIncludeModsTitle": "Incluir Mods",
   "searchFilterIncludeModsSubtitle": "Muestra modificaciones creadas por la comunidad.",
   "searchFilterIncludeFangamesTitle": "Incluir Fan games",
-  "searchFilterIncludeFangamesSubtitle": "Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB."
+  "searchFilterIncludeFangamesSubtitle": "Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.",
+  "listsErrorDuplicateName": "Ya tienes una lista con ese nombre.",
+  "listsErrorFixedProtected": "Las listas fijas no se pueden renombrar ni eliminar.",
+  "listsErrorExclusiveConflict": "Un juego solo puede estar a la vez en Backlog, Jugando o Terminados.",
+  "listsErrorNotFound": "No se ha encontrado la lista solicitada.",
+  "listsErrorOfflineWrite": "Sin conexión a internet. No se han guardado los cambios.",
+  "listsGuestTitle": "Tu biblioteca de videojuegos",
+  "listsGuestSubtitle": "Inicia sesión para organizar tus juegos en Backlog, Jugando, Terminados, Favoritos y tus listas personalizadas.",
+  "listsOfflineBanner": "Mostrando tu biblioteca guardada sin conexión. Para hacer cambios necesitas internet.",
+  "listsCreateButton": "Nueva lista",
+  "listsCreateDialogTitle": "Crear lista",
+  "listsRenameDialogTitle": "Renombrar lista",
+  "listsNameLabel": "Nombre de la lista",
+  "listsNameHint": "Por ejemplo: Must-play",
+  "listsNameRequired": "Escribe un nombre para la lista.",
+  "listsNameTooLong": "Máximo 60 caracteres.",
+  "listsVisibilityPublicLabel": "Lista pública",
+  "listsVisibilityPublicSubtitle": "Visible en tu perfil en el orden que elijas.",
+  "listsVisibilityPublicBadge": "Pública",
+  "listsVisibilityPrivateBadge": "Privada",
+  "listsMakePublicAction": "Hacer pública",
+  "listsMakePrivateAction": "Hacer privada",
+  "listsRenameAction": "Renombrar",
+  "listsDeleteAction": "Eliminar lista",
+  "listsDeleteDialogTitle": "Eliminar lista",
+  "listsDeleteDialogMessage": "¿Seguro que quieres eliminar «{name}»? Los juegos se quitarán de esta lista, pero no de tus demás listas.",
+  "@listsDeleteDialogMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "listsDeletedMessage": "Lista eliminada.",
+  "listsCreatedMessage": "Lista creada.",
+  "listsRenamedMessage": "Lista renombrada.",
+  "listsVisibilityUpdatedMessage": "Privacidad de la lista actualizada.",
+  "listsReorderHint": "Mantén pulsado y arrastra para cambiar el orden (también en tu perfil).",
+  "listsReorderToggleTooltip": "Reordenar listas",
+  "listsReorderDoneButton": "Listo",
+  "listsGamesCount": "{count, plural, =0{Sin juegos} =1{1 juego} other{{count} juegos}}",
+  "@listsGamesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listsFixedKindBacklog": "Backlog",
+  "listsFixedKindPlaying": "Jugando",
+  "listsFixedKindFinished": "Terminados",
+  "listsFixedKindFavorites": "Favoritos",
+  "listsDetailEmptyTitle": "Esta lista está vacía",
+  "listsDetailEmptySubtitle": "Busca videojuegos en el catálogo y añádelos a esta lista desde su ficha.",
+  "listsDetailGoToSearch": "Buscar juegos",
+  "listsEntryRemoveAction": "Quitar de esta lista",
+  "listsEntryMoveAction": "Mover a otra lista",
+  "listsEntryRemovedMessage": "Juego quitado de «{listName}».",
+  "@listsEntryRemovedMessage": {
+    "placeholders": {
+      "listName": {
+        "type": "String"
+      }
+    }
+  },
+  "listsEntryAddedMessage": "Añadido a «{listName}».",
+  "@listsEntryAddedMessage": {
+    "placeholders": {
+      "listName": {
+        "type": "String"
+      }
+    }
+  },
+  "listsEntryMovedMessage": "Movido de «{fromList}» a «{toList}».",
+  "@listsEntryMovedMessage": {
+    "placeholders": {
+      "fromList": {
+        "type": "String"
+      },
+      "toList": {
+        "type": "String"
+      }
+    }
+  },
+  "gameDetailAddToListsButton": "Añadir a listas",
+  "gameDetailManageListsButton": "En tus listas ({count})",
+  "@gameDetailManageListsButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gameDetailListsSignInTitle": "Inicia sesión para guardar juegos",
+  "gameDetailListsSignInSubtitle": "Necesitas una cuenta para añadir videojuegos a tus listas.",
+  "gameDetailListsSheetTitle": "Guardar en listas",
+  "gameDetailListsExclusiveSection": "Estado (solo una a la vez)",
+  "gameDetailListsExclusiveHelper": "Un juego solo puede estar en Backlog, Jugando o Terminados. Al elegir otra se moverá automáticamente.",
+  "gameDetailListsOtherSection": "Favoritos y personalizadas",
+  "gameDetailListsNoExclusive": "Sin estado",
+  "profilePublicListsManageButton": "Gestionar en Mi biblioteca",
+  "commonCancel": "Cancelar",
+  "commonSave": "Guardar",
+  "commonRetry": "Reintentar"
 }

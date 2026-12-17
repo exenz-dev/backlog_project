@@ -1,10 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/auth_session.dart';
 import '../../../core/errors/app_failure.dart';
 import '../../../core/errors/failure_message.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/lists/lists_ports.dart';
+import '../../../core/router/app_routes.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/app_state_views.dart';
 import '../domain/game.dart';
@@ -82,7 +86,7 @@ class GameDetailScreen extends ConsumerWidget {
   }
 }
 
-class _GameDetailContent extends StatelessWidget {
+class _GameDetailContent extends ConsumerWidget {
   const _GameDetailContent({
     required this.game,
     required this.isRefreshing,
@@ -100,11 +104,61 @@ class _GameDetailContent extends StatelessWidget {
     return DateFormat.yMMMMd('es').format(date);
   }
 
+  Future<void> _handleAddToListsTap(BuildContext context, WidgetRef ref) async {
+    final session = ref.read(authSessionProvider);
+    final l10n = context.l10n;
+    if (session == null) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext dialogContext) {
+          return AlertDialog(
+            title: Text(l10n.gameDetailListsSignInTitle),
+            content: Text(l10n.gameDetailListsSignInSubtitle),
+            actions: <Widget>[
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                key: const ValueKey<String>('game-detail-sign-in-button'),
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  context.push(AppRoutes.login);
+                },
+                child: Text(l10n.authLoginTitle),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      useSafeArea: true,
+      builder: (BuildContext sheetContext) {
+        return _GameListsBottomSheet(game: game);
+      },
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final colorScheme = context.colorScheme;
+    final session = ref.watch(authSessionProvider);
+    final membershipsAsync = session == null
+        ? const AsyncData<List<GameListMembership>>(<GameListMembership>[])
+        : ref.watch(gameMembershipsProvider(game.igdbId));
+    final activeMemberships = (membershipsAsync.asData?.value ??
+            const <GameListMembership>[])
+        .where((GameListMembership m) => m.containsGame)
+        .toList(growable: false);
+
     final developer = (game.developer != null && game.developer!.isNotEmpty)
         ? game.developer!
         : l10n.gameDetailUnknownValue;
@@ -155,6 +209,42 @@ class _GameDetailContent extends StatelessWidget {
               ),
             ),
           ),
+          SizedBox(height: spacing.md),
+          FilledButton.icon(
+            key: const ValueKey<String>('game-detail-add-to-lists-button'),
+            onPressed: () => _handleAddToListsTap(context, ref),
+            icon: Icon(
+              activeMemberships.isEmpty
+                  ? Icons.playlist_add
+                  : Icons.playlist_add_check,
+            ),
+            label: Text(
+              activeMemberships.isEmpty
+                  ? l10n.gameDetailAddToListsButton
+                  : l10n.gameDetailManageListsButton(activeMemberships.length),
+            ),
+          ),
+          if (activeMemberships.isNotEmpty) ...<Widget>[
+            SizedBox(height: spacing.sm),
+            Wrap(
+              spacing: spacing.xs,
+              runSpacing: spacing.xs,
+              children: <Widget>[
+                for (final membership in activeMemberships)
+                  Chip(
+                    key: ValueKey<String>(
+                      'game-detail-membership-chip-${membership.listId}',
+                    ),
+                    avatar: Icon(
+                      _iconForMembershipKind(membership.kind),
+                      size: spacing.iconSm,
+                    ),
+                    label: Text(membership.listName),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ],
           if (game.platforms.isNotEmpty) ...<Widget>[
             SizedBox(height: spacing.lg),
             _DetailSectionHeader(title: l10n.gameDetailPlatformsSection),
@@ -288,6 +378,229 @@ class _MetadataLine extends StatelessWidget {
         SizedBox(height: context.spacing.xs),
         Text(value, style: context.textTheme.bodyMedium),
       ],
+    );
+  }
+}
+
+IconData _iconForMembershipKind(String kind) {
+  return switch (kind) {
+    'backlog' => Icons.inbox_outlined,
+    'playing' => Icons.sports_esports_outlined,
+    'finished' => Icons.check_circle_outline,
+    'favorites' => Icons.favorite_outline,
+    _ => Icons.collections_bookmark_outlined,
+  };
+}
+
+class _GameListsBottomSheet extends ConsumerStatefulWidget {
+  const _GameListsBottomSheet({required this.game});
+
+  final Game game;
+
+  @override
+  ConsumerState<_GameListsBottomSheet> createState() =>
+      _GameListsBottomSheetState();
+}
+
+class _GameListsBottomSheetState extends ConsumerState<_GameListsBottomSheet> {
+  bool _busy = false;
+
+  GameListEntrySnapshot get _snapshot => GameListEntrySnapshot(
+    igdbId: widget.game.igdbId,
+    title: widget.game.title,
+    coverUrl: widget.game.coverUrl,
+    developer: widget.game.developer,
+    releaseDate: widget.game.releaseDate,
+  );
+
+  void _showSnackBar(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _toggleExclusive(GameListMembership membership) async {
+    if (_busy) {
+      return;
+    }
+    final port = ref.read(gameListsActionPortProvider);
+    if (port == null) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      if (membership.containsGame) {
+        await port.setGameInList(
+          igdbId: widget.game.igdbId,
+          listId: membership.listId,
+          include: false,
+          gameSnapshot: _snapshot,
+        );
+        _showSnackBar(l10n.listsEntryRemovedMessage(membership.listName));
+      } else {
+        final outcome = await port.setExclusiveList(
+          igdbId: widget.game.igdbId,
+          targetListId: membership.listId,
+          gameSnapshot: _snapshot,
+        );
+        if (outcome.wasMoved) {
+          _showSnackBar(
+            l10n.listsEntryMovedMessage(
+              outcome.previousListName!,
+              outcome.targetListName,
+            ),
+          );
+        } else {
+          _showSnackBar(l10n.listsEntryAddedMessage(outcome.targetListName));
+        }
+      }
+    } catch (error) {
+      _showSnackBar(localizedFailureMessage(error, l10n));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _toggleNonExclusive(
+    GameListMembership membership,
+    bool include,
+  ) async {
+    if (_busy) {
+      return;
+    }
+    final port = ref.read(gameListsActionPortProvider);
+    if (port == null) {
+      return;
+    }
+    final l10n = context.l10n;
+    setState(() => _busy = true);
+    try {
+      await port.setGameInList(
+        igdbId: widget.game.igdbId,
+        listId: membership.listId,
+        include: include,
+        gameSnapshot: _snapshot,
+      );
+      _showSnackBar(
+        include
+            ? l10n.listsEntryAddedMessage(membership.listName)
+            : l10n.listsEntryRemovedMessage(membership.listName),
+      );
+    } catch (error) {
+      _showSnackBar(localizedFailureMessage(error, l10n));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final spacing = context.spacing;
+    final colorScheme = context.colorScheme;
+    final membershipsAsync = ref.watch(
+      gameMembershipsProvider(widget.game.igdbId),
+    );
+
+    return SingleChildScrollView(
+      key: const ValueKey<String>('game-detail-lists-sheet'),
+      padding: EdgeInsets.fromLTRB(spacing.md, 0, spacing.md, spacing.lg),
+      child: membershipsAsync.when(
+        loading: () => Padding(
+          padding: EdgeInsets.symmetric(vertical: spacing.xl),
+          child: const Center(child: CircularProgressIndicator()),
+        ),
+        error: (Object error, StackTrace _) => Padding(
+          padding: EdgeInsets.symmetric(vertical: spacing.md),
+          child: Text(
+            localizedFailureMessage(error, l10n),
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.error,
+            ),
+          ),
+        ),
+        data: (List<GameListMembership> memberships) {
+          final exclusive = memberships
+              .where((GameListMembership m) => m.isExclusive)
+              .toList(growable: false);
+          final others = memberships
+              .where((GameListMembership m) => !m.isExclusive)
+              .toList(growable: false);
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.gameDetailListsSheetTitle,
+                style: context.textTheme.titleMedium,
+              ),
+              SizedBox(height: spacing.sm),
+              Text(
+                l10n.gameDetailListsExclusiveSection,
+                style: context.textTheme.labelLarge?.copyWith(
+                  color: colorScheme.primary,
+                ),
+              ),
+              SizedBox(height: spacing.xs),
+              Text(
+                l10n.gameDetailListsExclusiveHelper,
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: spacing.sm),
+              for (final item in exclusive)
+                ListTile(
+                  key: ValueKey<String>('detail-list-exclusive-${item.listId}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(_iconForMembershipKind(item.kind)),
+                  title: Text(item.listName),
+                  trailing: Icon(
+                    item.containsGame
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: item.containsGame
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                  enabled: !_busy,
+                  onTap: () => _toggleExclusive(item),
+                ),
+              if (others.isNotEmpty) ...<Widget>[
+                const Divider(),
+                SizedBox(height: spacing.xs),
+                Text(
+                  l10n.gameDetailListsOtherSection,
+                  style: context.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.primary,
+                  ),
+                ),
+                for (final item in others)
+                  CheckboxListTile(
+                    key: ValueKey<String>('detail-list-other-${item.listId}'),
+                    contentPadding: EdgeInsets.zero,
+                    secondary: Icon(_iconForMembershipKind(item.kind)),
+                    title: Text(item.listName),
+                    value: item.containsGame,
+                    onChanged: _busy
+                        ? null
+                        : (bool? checked) =>
+                            _toggleNonExclusive(item, checked == true),
+                  ),
+              ],
+            ],
+          );
+        },
+      ),
     );
   }
 }

@@ -200,7 +200,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profilePublicListsEmptySubtitle =>
-      'Cuando configures tus listas en el próximo hito, las públicas aparecerán aquí en el orden que elijas.';
+      'Haz pública cualquier lista desde «Mi biblioteca» para mostrarla aquí en el orden que elijas.';
 
   @override
   String get editProfileTitle => 'Editar perfil';
@@ -678,4 +678,208 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get searchFilterIncludeFangamesSubtitle =>
       'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.';
+
+  @override
+  String get listsErrorDuplicateName => 'Ya tienes una lista con ese nombre.';
+
+  @override
+  String get listsErrorFixedProtected =>
+      'Las listas fijas no se pueden renombrar ni eliminar.';
+
+  @override
+  String get listsErrorExclusiveConflict =>
+      'Un juego solo puede estar a la vez en Backlog, Jugando o Terminados.';
+
+  @override
+  String get listsErrorNotFound => 'No se ha encontrado la lista solicitada.';
+
+  @override
+  String get listsErrorOfflineWrite =>
+      'Sin conexión a internet. No se han guardado los cambios.';
+
+  @override
+  String get listsGuestTitle => 'Tu biblioteca de videojuegos';
+
+  @override
+  String get listsGuestSubtitle =>
+      'Inicia sesión para organizar tus juegos en Backlog, Jugando, Terminados, Favoritos y tus listas personalizadas.';
+
+  @override
+  String get listsOfflineBanner =>
+      'Mostrando tu biblioteca guardada sin conexión. Para hacer cambios necesitas internet.';
+
+  @override
+  String get listsCreateButton => 'Nueva lista';
+
+  @override
+  String get listsCreateDialogTitle => 'Crear lista';
+
+  @override
+  String get listsRenameDialogTitle => 'Renombrar lista';
+
+  @override
+  String get listsNameLabel => 'Nombre de la lista';
+
+  @override
+  String get listsNameHint => 'Por ejemplo: Must-play';
+
+  @override
+  String get listsNameRequired => 'Escribe un nombre para la lista.';
+
+  @override
+  String get listsNameTooLong => 'Máximo 60 caracteres.';
+
+  @override
+  String get listsVisibilityPublicLabel => 'Lista pública';
+
+  @override
+  String get listsVisibilityPublicSubtitle =>
+      'Visible en tu perfil en el orden que elijas.';
+
+  @override
+  String get listsVisibilityPublicBadge => 'Pública';
+
+  @override
+  String get listsVisibilityPrivateBadge => 'Privada';
+
+  @override
+  String get listsMakePublicAction => 'Hacer pública';
+
+  @override
+  String get listsMakePrivateAction => 'Hacer privada';
+
+  @override
+  String get listsRenameAction => 'Renombrar';
+
+  @override
+  String get listsDeleteAction => 'Eliminar lista';
+
+  @override
+  String get listsDeleteDialogTitle => 'Eliminar lista';
+
+  @override
+  String listsDeleteDialogMessage(String name) {
+    return '¿Seguro que quieres eliminar «$name»? Los juegos se quitarán de esta lista, pero no de tus demás listas.';
+  }
+
+  @override
+  String get listsDeletedMessage => 'Lista eliminada.';
+
+  @override
+  String get listsCreatedMessage => 'Lista creada.';
+
+  @override
+  String get listsRenamedMessage => 'Lista renombrada.';
+
+  @override
+  String get listsVisibilityUpdatedMessage =>
+      'Privacidad de la lista actualizada.';
+
+  @override
+  String get listsReorderHint =>
+      'Mantén pulsado y arrastra para cambiar el orden (también en tu perfil).';
+
+  @override
+  String get listsReorderToggleTooltip => 'Reordenar listas';
+
+  @override
+  String get listsReorderDoneButton => 'Listo';
+
+  @override
+  String listsGamesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count juegos',
+      one: '1 juego',
+      zero: 'Sin juegos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listsFixedKindBacklog => 'Backlog';
+
+  @override
+  String get listsFixedKindPlaying => 'Jugando';
+
+  @override
+  String get listsFixedKindFinished => 'Terminados';
+
+  @override
+  String get listsFixedKindFavorites => 'Favoritos';
+
+  @override
+  String get listsDetailEmptyTitle => 'Esta lista está vacía';
+
+  @override
+  String get listsDetailEmptySubtitle =>
+      'Busca videojuegos en el catálogo y añádelos a esta lista desde su ficha.';
+
+  @override
+  String get listsDetailGoToSearch => 'Buscar juegos';
+
+  @override
+  String get listsEntryRemoveAction => 'Quitar de esta lista';
+
+  @override
+  String get listsEntryMoveAction => 'Mover a otra lista';
+
+  @override
+  String listsEntryRemovedMessage(String listName) {
+    return 'Juego quitado de «$listName».';
+  }
+
+  @override
+  String listsEntryAddedMessage(String listName) {
+    return 'Añadido a «$listName».';
+  }
+
+  @override
+  String listsEntryMovedMessage(String fromList, String toList) {
+    return 'Movido de «$fromList» a «$toList».';
+  }
+
+  @override
+  String get gameDetailAddToListsButton => 'Añadir a listas';
+
+  @override
+  String gameDetailManageListsButton(int count) {
+    return 'En tus listas ($count)';
+  }
+
+  @override
+  String get gameDetailListsSignInTitle => 'Inicia sesión para guardar juegos';
+
+  @override
+  String get gameDetailListsSignInSubtitle =>
+      'Necesitas una cuenta para añadir videojuegos a tus listas.';
+
+  @override
+  String get gameDetailListsSheetTitle => 'Guardar en listas';
+
+  @override
+  String get gameDetailListsExclusiveSection => 'Estado (solo una a la vez)';
+
+  @override
+  String get gameDetailListsExclusiveHelper =>
+      'Un juego solo puede estar en Backlog, Jugando o Terminados. Al elegir otra se moverá automáticamente.';
+
+  @override
+  String get gameDetailListsOtherSection => 'Favoritos y personalizadas';
+
+  @override
+  String get gameDetailListsNoExclusive => 'Sin estado';
+
+  @override
+  String get profilePublicListsManageButton => 'Gestionar en Mi biblioteca';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonRetry => 'Reintentar';
 }

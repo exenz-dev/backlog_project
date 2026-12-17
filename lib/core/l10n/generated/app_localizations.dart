@@ -424,7 +424,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilePublicListsEmptySubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Cuando configures tus listas en el próximo hito, las públicas aparecerán aquí en el orden que elijas.'**
+  /// **'Haz pública cualquier lista desde «Mi biblioteca» para mostrarla aquí en el orden que elijas.'**
   String get profilePublicListsEmptySubtitle;
 
   /// No description provided for @editProfileTitle.
@@ -1284,6 +1284,354 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Muestra juegos hechos por fans y versiones no oficiales etiquetadas en IGDB.'**
   String get searchFilterIncludeFangamesSubtitle;
+
+  /// No description provided for @listsErrorDuplicateName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una lista con ese nombre.'**
+  String get listsErrorDuplicateName;
+
+  /// No description provided for @listsErrorFixedProtected.
+  ///
+  /// In es, this message translates to:
+  /// **'Las listas fijas no se pueden renombrar ni eliminar.'**
+  String get listsErrorFixedProtected;
+
+  /// No description provided for @listsErrorExclusiveConflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Un juego solo puede estar a la vez en Backlog, Jugando o Terminados.'**
+  String get listsErrorExclusiveConflict;
+
+  /// No description provided for @listsErrorNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha encontrado la lista solicitada.'**
+  String get listsErrorNotFound;
+
+  /// No description provided for @listsErrorOfflineWrite.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión a internet. No se han guardado los cambios.'**
+  String get listsErrorOfflineWrite;
+
+  /// No description provided for @listsGuestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu biblioteca de videojuegos'**
+  String get listsGuestTitle;
+
+  /// No description provided for @listsGuestSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para organizar tus juegos en Backlog, Jugando, Terminados, Favoritos y tus listas personalizadas.'**
+  String get listsGuestSubtitle;
+
+  /// No description provided for @listsOfflineBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrando tu biblioteca guardada sin conexión. Para hacer cambios necesitas internet.'**
+  String get listsOfflineBanner;
+
+  /// No description provided for @listsCreateButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva lista'**
+  String get listsCreateButton;
+
+  /// No description provided for @listsCreateDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear lista'**
+  String get listsCreateDialogTitle;
+
+  /// No description provided for @listsRenameDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar lista'**
+  String get listsRenameDialogTitle;
+
+  /// No description provided for @listsNameLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la lista'**
+  String get listsNameLabel;
+
+  /// No description provided for @listsNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: Must-play'**
+  String get listsNameHint;
+
+  /// No description provided for @listsNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un nombre para la lista.'**
+  String get listsNameRequired;
+
+  /// No description provided for @listsNameTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo 60 caracteres.'**
+  String get listsNameTooLong;
+
+  /// No description provided for @listsVisibilityPublicLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista pública'**
+  String get listsVisibilityPublicLabel;
+
+  /// No description provided for @listsVisibilityPublicSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible en tu perfil en el orden que elijas.'**
+  String get listsVisibilityPublicSubtitle;
+
+  /// No description provided for @listsVisibilityPublicBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Pública'**
+  String get listsVisibilityPublicBadge;
+
+  /// No description provided for @listsVisibilityPrivateBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Privada'**
+  String get listsVisibilityPrivateBadge;
+
+  /// No description provided for @listsMakePublicAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer pública'**
+  String get listsMakePublicAction;
+
+  /// No description provided for @listsMakePrivateAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer privada'**
+  String get listsMakePrivateAction;
+
+  /// No description provided for @listsRenameAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Renombrar'**
+  String get listsRenameAction;
+
+  /// No description provided for @listsDeleteAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar lista'**
+  String get listsDeleteAction;
+
+  /// No description provided for @listsDeleteDialogTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar lista'**
+  String get listsDeleteDialogTitle;
+
+  /// No description provided for @listsDeleteDialogMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Seguro que quieres eliminar «{name}»? Los juegos se quitarán de esta lista, pero no de tus demás listas.'**
+  String listsDeleteDialogMessage(String name);
+
+  /// No description provided for @listsDeletedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista eliminada.'**
+  String get listsDeletedMessage;
+
+  /// No description provided for @listsCreatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista creada.'**
+  String get listsCreatedMessage;
+
+  /// No description provided for @listsRenamedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista renombrada.'**
+  String get listsRenamedMessage;
+
+  /// No description provided for @listsVisibilityUpdatedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad de la lista actualizada.'**
+  String get listsVisibilityUpdatedMessage;
+
+  /// No description provided for @listsReorderHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mantén pulsado y arrastra para cambiar el orden (también en tu perfil).'**
+  String get listsReorderHint;
+
+  /// No description provided for @listsReorderToggleTooltip.
+  ///
+  /// In es, this message translates to:
+  /// **'Reordenar listas'**
+  String get listsReorderToggleTooltip;
+
+  /// No description provided for @listsReorderDoneButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get listsReorderDoneButton;
+
+  /// No description provided for @listsGamesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin juegos} =1{1 juego} other{{count} juegos}}'**
+  String listsGamesCount(int count);
+
+  /// No description provided for @listsFixedKindBacklog.
+  ///
+  /// In es, this message translates to:
+  /// **'Backlog'**
+  String get listsFixedKindBacklog;
+
+  /// No description provided for @listsFixedKindPlaying.
+  ///
+  /// In es, this message translates to:
+  /// **'Jugando'**
+  String get listsFixedKindPlaying;
+
+  /// No description provided for @listsFixedKindFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminados'**
+  String get listsFixedKindFinished;
+
+  /// No description provided for @listsFixedKindFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos'**
+  String get listsFixedKindFavorites;
+
+  /// No description provided for @listsDetailEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta lista está vacía'**
+  String get listsDetailEmptyTitle;
+
+  /// No description provided for @listsDetailEmptySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Busca videojuegos en el catálogo y añádelos a esta lista desde su ficha.'**
+  String get listsDetailEmptySubtitle;
+
+  /// No description provided for @listsDetailGoToSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar juegos'**
+  String get listsDetailGoToSearch;
+
+  /// No description provided for @listsEntryRemoveAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de esta lista'**
+  String get listsEntryRemoveAction;
+
+  /// No description provided for @listsEntryMoveAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Mover a otra lista'**
+  String get listsEntryMoveAction;
+
+  /// No description provided for @listsEntryRemovedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Juego quitado de «{listName}».'**
+  String listsEntryRemovedMessage(String listName);
+
+  /// No description provided for @listsEntryAddedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadido a «{listName}».'**
+  String listsEntryAddedMessage(String listName);
+
+  /// No description provided for @listsEntryMovedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Movido de «{fromList}» a «{toList}».'**
+  String listsEntryMovedMessage(String fromList, String toList);
+
+  /// No description provided for @gameDetailAddToListsButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Añadir a listas'**
+  String get gameDetailAddToListsButton;
+
+  /// No description provided for @gameDetailManageListsButton.
+  ///
+  /// In es, this message translates to:
+  /// **'En tus listas ({count})'**
+  String gameDetailManageListsButton(int count);
+
+  /// No description provided for @gameDetailListsSignInTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para guardar juegos'**
+  String get gameDetailListsSignInTitle;
+
+  /// No description provided for @gameDetailListsSignInSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitas una cuenta para añadir videojuegos a tus listas.'**
+  String get gameDetailListsSignInSubtitle;
+
+  /// No description provided for @gameDetailListsSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar en listas'**
+  String get gameDetailListsSheetTitle;
+
+  /// No description provided for @gameDetailListsExclusiveSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado (solo una a la vez)'**
+  String get gameDetailListsExclusiveSection;
+
+  /// No description provided for @gameDetailListsExclusiveHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'Un juego solo puede estar en Backlog, Jugando o Terminados. Al elegir otra se moverá automáticamente.'**
+  String get gameDetailListsExclusiveHelper;
+
+  /// No description provided for @gameDetailListsOtherSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos y personalizadas'**
+  String get gameDetailListsOtherSection;
+
+  /// No description provided for @gameDetailListsNoExclusive.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin estado'**
+  String get gameDetailListsNoExclusive;
+
+  /// No description provided for @profilePublicListsManageButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Gestionar en Mi biblioteca'**
+  String get profilePublicListsManageButton;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get commonSave;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get commonRetry;
 }
 
 class _AppLocalizationsDelegate

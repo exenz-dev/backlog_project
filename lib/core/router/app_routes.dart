@@ -12,6 +12,8 @@ abstract final class AppRoutes {
   static const String settings = '$profile/$settingsSegment';
   static const String blockedUsersSegment = 'blocked-users';
   static const String blockedUsers = '$settings/$blockedUsersSegment';
+  static const String feedbackSegment = 'feedback';
+  static const String feedback = '$settings/$feedbackSegment';
   static const String publicProfilePattern = '/user/:userId';
   static String publicProfile(String userId) => '/user/$userId';
 

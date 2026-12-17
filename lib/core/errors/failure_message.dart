@@ -59,6 +59,16 @@ String localizedFailureMessage(Object error, AppLocalizations l10n) {
       ModerationFailureCode.unknown => l10n.stateErrorSubtitle,
     };
   }
+  if (error is FeedbackFailure) {
+    return switch (error.code) {
+      FeedbackFailureCode.invalidDescription => l10n.feedbackDescriptionRequired,
+      FeedbackFailureCode.dailyLimitReached => l10n.feedbackErrorDailyLimit,
+      FeedbackFailureCode.serviceNotConfigured =>
+        l10n.feedbackErrorNotConfigured,
+      FeedbackFailureCode.deliveryFailed => l10n.feedbackErrorDeliveryFailed,
+      FeedbackFailureCode.unknown => l10n.stateErrorSubtitle,
+    };
+  }
   if (error is ValidationFailure) {
     return error.message.isNotEmpty ? error.message : l10n.authErrorGeneric;
   }

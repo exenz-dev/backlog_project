@@ -333,6 +333,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ],
           SizedBox(height: spacing.lg),
+          _SectionHeader(title: l10n.settingsFeedbackSection),
+          SizedBox(height: spacing.sm),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: const ValueKey<String>('settings-feedback-tile'),
+              leading: const Icon(Icons.feedback_outlined),
+              title: Text(l10n.settingsSendFeedbackTitle),
+              subtitle: Text(l10n.settingsSendFeedbackSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.feedback),
+            ),
+          ),
+          SizedBox(height: spacing.lg),
           _SectionHeader(title: l10n.supabaseStatusSection),
           SizedBox(height: spacing.sm),
           Card(
